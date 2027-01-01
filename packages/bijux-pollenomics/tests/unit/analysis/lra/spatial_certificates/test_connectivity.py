@@ -50,3 +50,10 @@ def test_disconnected_path_strict_equality_and_invalid_graph() -> None:
         connection_probability(
             ((1,), ()), ((F(1), (F(1), F(1))),), frozenset({0}), frozenset({1})
         )
+
+
+def test_boolean_region_identity_is_not_a_cell_index() -> None:
+    with pytest.raises(ValueError, match="regions"):
+        connection_probability(
+            ((1,), (0,)), ((F(1), (F(1), F(1))),), frozenset({True}), frozenset({0})
+        )

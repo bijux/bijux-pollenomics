@@ -18,6 +18,7 @@ def connection_probability(
         not n
         or not start
         or not end
+        or any(isinstance(i, bool) or not isinstance(i, int) for i in (*start, *end))
         or not start <= set(range(n))
         or not end <= set(range(n))
     ):

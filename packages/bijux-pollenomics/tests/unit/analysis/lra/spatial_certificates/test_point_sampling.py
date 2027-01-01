@@ -31,3 +31,8 @@ def test_saturation_zero_smoothness_and_complete_sampling() -> None:
     assert point_witnesses(grid, grid, F(1))[2] == 0
     with pytest.raises(ValueError):
         point_witnesses(grid, (), F(1))
+
+
+def test_sample_identity_must_be_an_exact_coordinate() -> None:
+    with pytest.raises(ValueError, match="Samples"):
+        point_witnesses((F(0), F(1)), (True,), F(1))  # type: ignore[arg-type]

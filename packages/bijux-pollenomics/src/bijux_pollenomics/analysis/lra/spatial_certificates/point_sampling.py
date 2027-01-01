@@ -21,6 +21,7 @@ def point_witnesses(
         raise ValueError("Grid coordinates must be distinct exact fractions")
     if (
         not samples
+        or any(not isinstance(x, Fraction) for x in samples)
         or len(set(samples)) != len(samples)
         or not set(samples) <= set(grid)
     ):
