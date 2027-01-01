@@ -19,6 +19,9 @@ engine. The frozen OpenAPI description is narrower still: it specifies shapes
 that a future HTTP adapter must preserve, but there is no server process or
 deployed endpoint in the current package.
 
+The internal [rounded-percentage witness guide](rounded-pollen-percentages.md)
+describes a bounded scientific check; it is not an observed-count source.
+
 ## Contract Layers
 
 ```mermaid
