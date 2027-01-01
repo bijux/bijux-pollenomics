@@ -76,6 +76,24 @@ def test_tiny_singular_anticorrelation_retains_positive_variance() -> None:
     assert result.age_covariance[2][2] == pytest.approx(2e-32, rel=1e-14)
 
 
+def test_high_precision_anticorrelation_matches_independent_calculation() -> None:
+    value = F(123456789, 10**57)
+    result = positive_increment_moments(
+        (F(0), F(0)), ((value, -value), (-value, value))
+    )
+    # Independently evaluated with 300-digit decimal precision from
+    # 2 exp(c) [exp(c) + exp(-c) - 2].
+    assert result.age_covariance[2][2] == pytest.approx(
+        3.0483157500381042e-98, rel=1e-13
+    )
+
+
+def test_small_increment_variance_retains_significant_digits() -> None:
+    value = F(123456789, 10**107)
+    result = positive_increment_moments((F(0),), ((value,),))
+    assert result.increment_covariance[0][0] == pytest.approx(1.23456789e-99, rel=1e-14)
+
+
 def test_random_initial_age_may_be_correlated_with_log_increment() -> None:
     result = positive_increment_moments(
         (F(0),), ((F(1),),), initial_variance=F(1), initial_log_covariance=(F(1, 2),)

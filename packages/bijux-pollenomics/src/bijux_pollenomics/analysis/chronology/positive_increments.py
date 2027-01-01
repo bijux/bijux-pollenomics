@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal, DecimalException, localcontext
 from fractions import Fraction
-from math import isfinite
+from math import isclose, isfinite
 
 
 def _positive_semidefinite(matrix: tuple[tuple[Fraction, ...], ...]) -> bool:
@@ -91,46 +91,82 @@ def positive_increment_moments(
     )
     if not _positive_semidefinite(joint):
         raise ValueError("Joint covariance must be positive semidefinite")
+    parameters = (
+        *log_mean,
+        *(v for row in log_covariance for v in row),
+        initial_age,
+        initial_variance,
+        *cross,
+    )
+    precision = max(
+        100,
+        3
+        * max(
+            max(len(str(abs(v.numerator))), len(str(v.denominator))) for v in parameters
+        )
+        + 40,
+    )
+    if precision > 1000:
+        raise ValueError("Moment calculation exceeds finite numerical range")
+    previous: tuple[float, ...] | None = None
     try:
-        with localcontext() as context:
-            context.prec = 100
-            means = tuple(
-                (_decimal(log_mean[i]) + _decimal(log_covariance[i][i]) / 2).exp()
-                for i in range(n)
-            )
-            inc_cov = tuple(
-                tuple(
-                    means[i] * means[j] * (_decimal(log_covariance[i][j]).exp() - 1)
-                    for j in range(n)
+        for digits in (precision, precision + 50):
+            with localcontext() as context:
+                context.prec = digits
+                means = tuple(
+                    (_decimal(log_mean[i]) + _decimal(log_covariance[i][i]) / 2).exp()
+                    for i in range(n)
                 )
-                for i in range(n)
-            )
-            initial_cross = tuple(_decimal(cross[i]) * means[i] for i in range(n))
-            ages = tuple(
-                _decimal(initial_age) + sum(means[:i], Decimal(0)) for i in range(n + 1)
-            )
-            prefix = [[Decimal(0)] * (n + 1)]
-            for row in inc_cov:
-                row_sum = Decimal(0)
-                partial = [Decimal(0)]
-                for j, value in enumerate(row, start=1):
-                    row_sum += value
-                    partial.append(prefix[-1][j] + row_sum)
-                prefix.append(partial)
-            age_cov = tuple(
-                tuple(
-                    _decimal(initial_variance)
-                    + sum(initial_cross[:i], Decimal(0))
-                    + sum(initial_cross[:j], Decimal(0))
-                    + prefix[i][j]
-                    for j in range(n + 1)
+                inc_cov = tuple(
+                    tuple(
+                        means[i] * means[j] * (_decimal(log_covariance[i][j]).exp() - 1)
+                        for j in range(n)
+                    )
+                    for i in range(n)
                 )
-                for i in range(n + 1)
-            )
-            converted_means = tuple(float(v) for v in means)
-            converted_ages = tuple(float(v) for v in ages)
-            converted_inc = tuple(tuple(float(v) for v in row) for row in inc_cov)
-            converted_age_cov = tuple(tuple(float(v) for v in row) for row in age_cov)
+                initial_cross = tuple(_decimal(cross[i]) * means[i] for i in range(n))
+                ages = tuple(
+                    _decimal(initial_age) + sum(means[:i], Decimal(0))
+                    for i in range(n + 1)
+                )
+                prefix = [[Decimal(0)] * (n + 1)]
+                for row in inc_cov:
+                    row_sum = Decimal(0)
+                    partial = [Decimal(0)]
+                    for j, value in enumerate(row, start=1):
+                        row_sum += value
+                        partial.append(prefix[-1][j] + row_sum)
+                    prefix.append(partial)
+                age_cov = tuple(
+                    tuple(
+                        _decimal(initial_variance)
+                        + sum(initial_cross[:i], Decimal(0))
+                        + sum(initial_cross[:j], Decimal(0))
+                        + prefix[i][j]
+                        for j in range(n + 1)
+                    )
+                    for i in range(n + 1)
+                )
+                converted_means = tuple(float(v) for v in means)
+                converted_ages = tuple(float(v) for v in ages)
+                converted_inc = tuple(tuple(float(v) for v in row) for row in inc_cov)
+                converted_age_cov = tuple(
+                    tuple(float(v) for v in row) for row in age_cov
+                )
+                current = (
+                    *converted_means,
+                    *converted_ages,
+                    *(v for row in converted_inc for v in row),
+                    *(v for row in converted_age_cov for v in row),
+                )
+                if previous is not None and any(
+                    not isclose(a, b, rel_tol=1e-13, abs_tol=0.0)
+                    for a, b in zip(previous, current, strict=True)
+                ):
+                    raise ValueError(
+                        "Moment calculation exceeds finite numerical range"
+                    )
+                previous = current
     except (DecimalException, OverflowError) as exc:
         raise ValueError("Moment calculation exceeds finite numerical range") from exc
     values = (
