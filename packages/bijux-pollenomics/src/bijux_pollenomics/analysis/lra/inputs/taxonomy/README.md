@@ -10,8 +10,11 @@ association are preserved as assertions and do not establish identity or
 category membership. Cyclic inclusion and unversioned relation assertions are
 refused.
 
-A crosswalk declares source labels, explicit relation kinds, and zero or more
-possible hierarchy targets. Counts are assigned to a category only for declared
+A crosswalk declares its source and version, an exact hierarchy source and
+version and assertion fingerprint, source labels, explicit relation kinds, and
+zero or more possible hierarchy targets. A hierarchy identity or assertion
+mismatch is refused. The fingerprint binds declared inputs but does not certify
+their correctness or source authority. Counts are assigned to a category only for declared
 exact-synonym or child-to-parent inclusion relations, and only when every
 alternative supports the same single category. Similarity or ecological
 association alone cannot resolve an identity. Missing targets and conflicting categories remain unresolved;

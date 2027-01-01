@@ -38,6 +38,9 @@ class Crosswalk:
 
     source: str
     version: str
+    hierarchy_source: str
+    hierarchy_version: str
+    hierarchy_sha256: str
     entries: tuple[CrosswalkEntry, ...]
 
     def __post_init__(self) -> None:
@@ -46,6 +49,13 @@ class Crosswalk:
             or not self.source.strip()
             or type(self.version) is not str
             or not self.version.strip()
+            or type(self.hierarchy_source) is not str
+            or not self.hierarchy_source.strip()
+            or type(self.hierarchy_version) is not str
+            or not self.hierarchy_version.strip()
+            or type(self.hierarchy_sha256) is not str
+            or len(self.hierarchy_sha256) != 64
+            or any(char not in "0123456789abcdef" for char in self.hierarchy_sha256)
             or type(self.entries) is not tuple
             or any(type(entry) is not CrosswalkEntry for entry in self.entries)
         ):
@@ -63,6 +73,7 @@ class CrosswalkResult:
     crosswalk_version: str
     hierarchy_source: str
     hierarchy_version: str
+    hierarchy_sha256: str
     hierarchy_relations: tuple[Relation, ...]
     hierarchy_categories: tuple[tuple[str, str], ...]
     category_counts: tuple[tuple[str, int], ...]
@@ -89,6 +100,13 @@ def evaluate_crosswalk(
         for name, count in observations.items()
     ):
         raise ValueError("Observations require nonnegative integer source counts")
+    if (crosswalk.hierarchy_source, crosswalk.hierarchy_version) != (
+        hierarchy.source,
+        hierarchy.version,
+    ):
+        raise ValueError("Crosswalk hierarchy identity does not match")
+    if crosswalk.hierarchy_sha256 != hierarchy.fingerprint():
+        raise ValueError("Crosswalk hierarchy assertions do not match")
     mappings = {entry.source_name: entry for entry in crosswalk.entries}
     if any(
         target not in hierarchy.names
@@ -135,6 +153,7 @@ def evaluate_crosswalk(
         crosswalk.version,
         hierarchy.source,
         hierarchy.version,
+        hierarchy.fingerprint(),
         hierarchy.relations,
         hierarchy.categories,
         tuple(sorted(category_counts.items())),

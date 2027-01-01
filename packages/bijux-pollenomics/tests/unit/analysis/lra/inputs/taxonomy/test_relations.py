@@ -45,6 +45,19 @@ def entry(
     return CrosswalkEntry(name, relation, targets)
 
 
+def make_crosswalk(
+    source: str,
+    version: str,
+    entries: tuple[CrosswalkEntry, ...],
+    *,
+    graph: Hierarchy | None = None,
+) -> Crosswalk:
+    graph = graph if graph is not None else hierarchy()
+    return Crosswalk(
+        source, version, graph.source, graph.version, graph.fingerprint(), entries
+    )
+
+
 def test_synonym_and_child_inclusion_have_distinct_direction() -> None:
     graph = hierarchy()
     assert graph.synonyms("grain") == {"grain", "grain-alias"}
@@ -76,7 +89,7 @@ def test_similarity_closure_would_wrongly_classify_non_cereal() -> None:
 def test_uncertain_crosswalk_relation_never_establishes_identity(
     kind: RelationKind,
 ) -> None:
-    walk = Crosswalk("synthetic", "v1", (entry("x", "cereal", relation=kind),))
+    walk = make_crosswalk("synthetic", "v1", (entry("x", "cereal", relation=kind),))
     result = evaluate_crosswalk(hierarchy(), walk, {"x": 3})
     assert result.category_counts == ()
     assert result.unresolved_count == 3
@@ -86,7 +99,7 @@ def test_uncertain_crosswalk_relation_never_establishes_identity(
 
 
 def test_child_to_parent_crosswalk_uses_declared_universal_category() -> None:
-    walk = Crosswalk(
+    walk = make_crosswalk(
         "synthetic", "v1", (entry("x", "cereal", relation=RelationKind.INCLUDED_IN),)
     )
     result = evaluate_crosswalk(hierarchy(), walk, {"x": 3})
@@ -98,7 +111,9 @@ def test_conflicting_categories_and_unspecified_names_remain_unresolved() -> Non
     graph = replace(
         hierarchy(), categories=(("cereal", "cereal"), ("grain-alias", "other"))
     )
-    walk = Crosswalk("synthetic-observations", "v1", (entry("x", "grain"), entry("y")))
+    walk = make_crosswalk(
+        "synthetic-observations", "v1", (entry("x", "grain"), entry("y")), graph=graph
+    )
     result = evaluate_crosswalk(graph, walk, {"x": 3, "y": 2, "not-mapped": 4})
     assert result.category_counts == ()
     assert result.unresolved_count == 9
@@ -117,7 +132,7 @@ def test_conflicting_categories_and_unspecified_names_remain_unresolved() -> Non
 
 
 def test_alternative_with_unknown_category_is_not_assigned() -> None:
-    walk = Crosswalk("synthetic", "v1", (entry("x", "grain", "forb"),))
+    walk = make_crosswalk("synthetic", "v1", (entry("x", "grain", "forb"),))
     result = evaluate_crosswalk(hierarchy(), walk, {"x": 6})
     assert result.category_counts == ()
     assert result.unresolved_count == 6
@@ -128,8 +143,10 @@ def test_alternative_with_unknown_category_is_not_assigned() -> None:
 
 def test_version_change_alone_can_create_an_apparent_category_trend() -> None:
     graph = hierarchy()
-    before = Crosswalk("synthetic-observations", "v1", (entry("type-x", "grain"),))
-    after = Crosswalk("synthetic-observations", "v2", (entry("type-x", "wild-grass"),))
+    before = make_crosswalk("synthetic-observations", "v1", (entry("type-x", "grain"),))
+    after = make_crosswalk(
+        "synthetic-observations", "v2", (entry("type-x", "wild-grass"),)
+    )
     left, right, changed = compare_crosswalks(graph, before, after, {"type-x": 7})
     assert left.category_counts == (("cereal", 7),)
     assert right.category_counts == (("non-cereal", 7),)
@@ -141,8 +158,8 @@ def test_version_change_alone_can_create_an_apparent_category_trend() -> None:
 
 def test_exact_synonym_change_preserves_the_category() -> None:
     graph = hierarchy()
-    before = Crosswalk("synthetic-observations", "v1", (entry("x", "grain"),))
-    after = Crosswalk("synthetic-observations", "v2", (entry("x", "grain-alias"),))
+    before = make_crosswalk("synthetic-observations", "v1", (entry("x", "grain"),))
+    after = make_crosswalk("synthetic-observations", "v2", (entry("x", "grain-alias"),))
     left, right, changed = compare_crosswalks(graph, before, after, {"x": 4})
     assert left.category_counts == right.category_counts == (("cereal", 4),)
     assert left.unresolved_count == right.unresolved_count == 0
@@ -151,10 +168,10 @@ def test_exact_synonym_change_preserves_the_category() -> None:
 
 
 def test_crosswalk_entry_order_is_not_a_different_version() -> None:
-    before = Crosswalk(
+    before = make_crosswalk(
         "synthetic", "v1", (entry("x", "grain", "grain-alias"), entry("y", "forb"))
     )
-    after = Crosswalk(
+    after = make_crosswalk(
         "synthetic", "v1", (entry("y", "forb"), entry("x", "grain-alias", "grain"))
     )
     left, right, changed = compare_crosswalks(hierarchy(), before, after, {"x": 1})
@@ -163,16 +180,43 @@ def test_crosswalk_entry_order_is_not_a_different_version() -> None:
 
 
 def test_zero_observations_do_not_create_a_category_change() -> None:
-    before = Crosswalk("synthetic", "v1", (entry("x", "grain"),))
-    after = Crosswalk("synthetic", "v2", (entry("x", "wild-grass"),))
+    before = make_crosswalk("synthetic", "v1", (entry("x", "grain"),))
+    after = make_crosswalk("synthetic", "v2", (entry("x", "wild-grass"),))
     left, right, changed = compare_crosswalks(hierarchy(), before, after, {"x": 0})
     assert left.category_counts == right.category_counts == ()
     assert not changed
 
 
+@pytest.mark.parametrize("field", ["hierarchy_source", "hierarchy_version"])
+def test_crosswalk_rejects_a_different_hierarchy_identity(field: str) -> None:
+    walk = make_crosswalk("synthetic", "v1", (entry("x", "grain"),))
+    with pytest.raises(ValueError, match="hierarchy identity"):
+        evaluate_crosswalk(hierarchy(), replace(walk, **{field: "other"}), {})
+
+
+def test_crosswalk_rejects_changed_assertions_under_same_hierarchy_label() -> None:
+    graph = hierarchy()
+    walk = make_crosswalk("synthetic", "v1", (entry("x", "grain"),), graph=graph)
+    changed = replace(graph, categories=(("cereal", "non-cereal"),))
+    assert (changed.source, changed.version) == (graph.source, graph.version)
+    with pytest.raises(ValueError, match="hierarchy assertions"):
+        evaluate_crosswalk(changed, walk, {"x": 1})
+
+
+def test_hierarchy_fingerprint_ignores_assertion_order() -> None:
+    graph = hierarchy()
+    reordered = replace(
+        graph,
+        names=tuple(reversed(graph.names)),
+        relations=tuple(reversed(graph.relations)),
+        categories=tuple(reversed(graph.categories)),
+    )
+    assert graph.fingerprint() == reordered.fingerprint()
+
+
 def test_counts_are_conserved_for_every_finite_control() -> None:
     graph = hierarchy()
-    walk = Crosswalk(
+    walk = make_crosswalk(
         "synthetic-observations",
         "v1",
         (
@@ -198,7 +242,7 @@ def test_conflicting_categories_remain_alternatives_for_existing_allocator() -> 
         enumerate_allocations,
     )
 
-    walk = Crosswalk("synthetic", "v1", (entry("x", "grain", "wild-grass"),))
+    walk = make_crosswalk("synthetic", "v1", (entry("x", "grain", "wild-grass"),))
     result = evaluate_crosswalk(hierarchy(), walk, {"x": 3})
     assert result.unresolved_count == 3
     source, count, _, _, alternatives, decision = result.lineage[0]
@@ -217,11 +261,11 @@ def test_conflicting_categories_remain_alternatives_for_existing_allocator() -> 
 
 def test_unknown_targets_invalid_counts_and_inclusion_cycles_refuse() -> None:
     graph = hierarchy()
-    walk = Crosswalk("synthetic", "v1", (entry("x", "missing"),))
+    walk = make_crosswalk("synthetic", "v1", (entry("x", "missing"),))
     with pytest.raises(ValueError, match="undeclared"):
         evaluate_crosswalk(graph, walk, {})
     with pytest.raises(ValueError, match="nonnegative integer"):
-        evaluate_crosswalk(graph, Crosswalk("synthetic", "v1", ()), {"x": True})
+        evaluate_crosswalk(graph, make_crosswalk("synthetic", "v1", ()), {"x": True})
     with pytest.raises(ValueError, match="cycle"):
         replace(
             graph,
@@ -241,7 +285,7 @@ def test_mutable_or_untyped_assertion_inputs_are_refused() -> None:
     with pytest.raises(ValueError, match="version and distinct"):
         replace(hierarchy(), names=["cereal"])
     with pytest.raises(ValueError, match="source and version"):
-        Crosswalk("synthetic", "v1", [entry("x", "grain")])
+        make_crosswalk("synthetic", "v1", [entry("x", "grain")])
     with pytest.raises(ValueError, match="targets"):
         CrosswalkEntry("x", RelationKind.EXACT_SYNONYM, ["grain"])
     with pytest.raises(ValueError, match="relation kind"):

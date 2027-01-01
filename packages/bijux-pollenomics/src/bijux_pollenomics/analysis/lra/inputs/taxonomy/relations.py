@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+from hashlib import sha256
+import json
 
 
 class RelationKind(str, Enum):
@@ -110,6 +112,24 @@ class Hierarchy:
                     result.add(other)
                     pending.append(other)
         return frozenset(result)
+
+    def fingerprint(self) -> str:
+        """Bind a hierarchy identity to its declared assertions, not just its label."""
+        payload = {
+            "source": self.source,
+            "version": self.version,
+            "names": sorted(self.names),
+            "relations": sorted(
+                (edge.subject, edge.kind.value, edge.object, edge.source, edge.version)
+                for edge in self.relations
+            ),
+            "categories": sorted(self.categories),
+        }
+        return sha256(
+            json.dumps(
+                payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+            ).encode("utf-8")
+        ).hexdigest()
 
     def _ancestors(self, name: str) -> frozenset[str]:
         """Follow child-to-parent inclusion and reject cycles between synonym classes."""
