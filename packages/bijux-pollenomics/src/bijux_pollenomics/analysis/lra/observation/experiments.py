@@ -9,6 +9,8 @@ from typing import TypeAlias
 Rational: TypeAlias = Fraction
 Matrix: TypeAlias = tuple[tuple[Rational, ...], ...]
 
+MAX_EXHAUSTIVE_RULES = 100_000
+
 
 def probability_rows(rows: Matrix) -> Matrix:
     """Admit finite nonempty stochastic rows on a common observation axis."""
@@ -85,6 +87,13 @@ def exhaustive_rule_risks(
 ) -> tuple[Rational, ...]:
     """Enumerate deterministic risks for independent finite-certificate checks."""
     bayes_optimal_risk(experiment, prior, losses)
+    rule_count = 1
+    for _ in experiment[0]:
+        if rule_count > MAX_EXHAUSTIVE_RULES // len(losses[0]):
+            raise ValueError(
+                "Finite decision-rule enumeration exceeds the supported bound"
+            )
+        rule_count *= len(losses[0])
     return tuple(
         sum(
             (
