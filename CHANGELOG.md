@@ -13,6 +13,7 @@ Repository changes are recorded by pull request, newest merge first.
 - [#2891](https://github.com/bijux/bijux-pollenomics/issues/2891) Reconcile modeled atlas refusals with independently replayed, pinned LandClim source rows before rendering.
 - [#2740](https://github.com/bijux/bijux-pollenomics/issues/2740) Check exact synthetic kernel mixtures against nonlinear and convex families, distinguishing kernel equality from one-source prediction equality.
 - [#2738](https://github.com/bijux/bijux-pollenomics/issues/2738) Derive and check synthetic radial-kernel integrability and a bounded capped-kernel error, without asserting physical kernel validity.
+- [#2741](https://github.com/bijux/bijux-pollenomics/issues/2741) Bound detection error for an explicitly finite synthetic lead-210 design, including unknown and zero-variance cases.
 - [#2752](https://github.com/bijux/bijux-pollenomics/issues/2752) Check synthetic, versioned taxon relations and crosswalks while keeping similarity and unresolved mappings separate from qualified identities.
 - [#1881](https://github.com/bijux/bijux-pollenomics/issues/1881) Correct package test guidance and report both alias and runtime versions.
 - [#2887](https://github.com/bijux/bijux-pollenomics/issues/2887) Define the compatibility contract and preserve nested runtime imports.
