@@ -194,3 +194,57 @@ def test_retained_source_reconciliation_preserves_eleven_sole_label_sites():
     assert site_4519["reconciled"]["declared_interval_bp"] == [None, None]
     assert site_4519["reconciled"]["summary_label"] == "CAL_-550_AD"
     assert site_4519["reconciled"]["interval_bp"] is None
+
+    # Exercise the actual retained site through the same projection and browser
+    # filter used by the map. The reconciled envelope is diagnostic, not a
+    # replacement for the historical product or permission to publish it.
+    from copy import deepcopy
+    import shutil
+    import subprocess
+
+    from bijux_pollenomics.collection.exports.context_points import (
+        context_points_geojson,
+    )
+    from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.refresh import (
+        refresh_sead_repository_rows,
+    )
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.site_context import (
+        normalize_sead_rows,
+    )
+    from bijux_pollenomics.reporting.context.points.external import (
+        build_external_point_layer,
+    )
+    from bijux_pollenomics.reporting.map_document.template import MAP_DOCUMENT_TEMPLATE
+    from bijux_pollenomics.reporting.map_document.temporal_admission import (
+        feature_temporal_admission,
+    )
+
+    row = deepcopy(retained[4519])
+    refresh_sead_repository_rows([row], legacy_historical_years=True)
+    row["time_start_bp"], row["time_end_bp"] = changes_by_site[4519]["revised"]
+    boundaries = load_repository_country_boundaries(root.parent)
+    points = normalize_sead_rows([row], boundaries)
+    [feature] = build_external_point_layer(context_points_geojson(points))["features"]
+    assert feature["evidence_row_id"] == "4519"
+    assert feature_temporal_admission(feature) == ("contextual", None)
+    assert feature["temporal_semantics"]["summary_label"] == "CAL_-550_AD"
+    node = shutil.which("node")
+    assert node is not None, "Node.js is required to verify browser temporal filtering"
+    start = MAP_DOCUMENT_TEMPLATE.index("function finiteTimeValue")
+    end = MAP_DOCUMENT_TEMPLATE.index("function pointFeatureInTimeWindow", start)
+    script = (
+        "const TIME_HAS_DATA=true;let timeStartBp=1400;"
+        "function timeWindowEndBp(){return timeStartBp+20;}"
+        "function timeFilterUsesFullExtent(){return false;}"
+        + MAP_DOCUMENT_TEMPLATE[start:end]
+        + "\nconst feature="
+        + json.dumps(feature)
+        + ";console.log(JSON.stringify({admission:featureTimeAdmission(feature),"
+        "visible:featureInTimeWindow({applies_time_filter:true},feature)}));"
+    )
+    completed = subprocess.run(
+        [node, "-"], input=script, capture_output=True, text=True, check=True
+    )
+    browser = json.loads(completed.stdout)
+    assert browser["admission"] == {"status": "contextual", "window": None}
+    assert browser["visible"] is False
