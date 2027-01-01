@@ -67,3 +67,21 @@ and 3/4. The tests check unchanged, value-only, area-only and joint changes,
 as well as refusal when a positive denominator is not guaranteed. Tile identity,
 land mask, area units and simplification errors must be qualified before this
 formula is applied to a Swedish atlas.
+
+## Regional redistribution and national total
+
+For finite disjoint regions with nonnegative areas and equal national totals,
+allow movement between every pair of regions and retain as much as possible
+within each region. The minimum transferred area is the sum of regional
+decreases, equivalently the sum of increases. Every feasible flow must export
+at least each decrease; the greedy surplus-to-deficit flow attains this lower
+bound. The certificate applies to this complete-graph accounting model, not to
+restricted routes or observed physical parcel movement.
+
+A synthetic regional bridge has `(A,B,C)` areas `(3,1,2)` before and `(1,4,1)`
+after, in common area units: A and C decrease by 2 and 1, B increases by 3,
+and the national total stays 6. The flow witness transfers 3 into B. A national
+decline such as `(2,1)→(1,1)` has unequal totals and is refused by the balanced
+model; it needs an explicit removal sink, not invented transfer. Within-region
+turnover, crop identity and actual parcel paths are not identified. Qualified
+Swedish regional masks, temporal support and area units remain necessary.
