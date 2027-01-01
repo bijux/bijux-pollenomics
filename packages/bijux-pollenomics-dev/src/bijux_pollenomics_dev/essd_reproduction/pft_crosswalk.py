@@ -207,7 +207,7 @@ def _verified_sources(repository: Path) -> tuple[bytes, list[dict[str, object]]]
         inputs.append(
             {"path": relative.as_posix(), "bytes": len(data), "sha256": expected}
         )
-    receipt = json.loads((repository / SOURCE_RECEIPT).read_text())
+    receipt = json.loads((repository / SOURCE_RECEIPT).read_text(encoding="utf-8"))
     if not any(
         dataset["dataset_id"] == "937075"
         and dataset["doi"] == "https://doi.org/10.1594/PANGAEA.937075"
