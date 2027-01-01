@@ -283,7 +283,11 @@ def verify(repository: Path, report_path: Path, protocol_path: Path) -> dict[str
             expected = _npy(saved.read(spec["id"] + ".npy"))
             csv_rows = list(
                 csv.DictReader(
-                    io.StringIO((root / "oracle" / (spec["id"] + ".csv")).read_text())
+                    io.StringIO(
+                        (root / "oracle" / (spec["id"] + ".csv")).read_text(
+                            encoding="utf-8"
+                        )
+                    )
                 )
             )
             actual = [
@@ -316,7 +320,9 @@ def verify(repository: Path, report_path: Path, protocol_path: Path) -> dict[str
             float(r["value"].replace("NA", "nan"))
             for r in csv.DictReader(
                 io.StringIO(
-                    (root / "source-domains" / (spec["id"] + "-R.csv")).read_text()
+                    (root / "source-domains" / (spec["id"] + "-R.csv")).read_text(
+                        encoding="utf-8"
+                    )
                 )
             )
         ]
@@ -387,7 +393,7 @@ def main(argv: list[str] | None = None) -> int:
         current = current.parent
     result = verify(root, args.report, args.protocol)
     output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("x") as stream:
+    with output.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
         stream.write("\n")
     return 0

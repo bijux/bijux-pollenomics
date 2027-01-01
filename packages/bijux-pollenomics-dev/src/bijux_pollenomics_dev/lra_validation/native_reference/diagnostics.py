@@ -134,7 +134,7 @@ def vector_diagnostics(
 
 
 def _csv_vector(path: Path, *, strings: bool) -> NDArray[Any]:
-    rows = list(csv.DictReader(io.StringIO(path.read_text())))
+    rows = list(csv.DictReader(io.StringIO(path.read_text(encoding="utf-8"))))
     values = [row["value"] for row in rows]
     if strings:
         return np.asarray(values, dtype=str)
@@ -299,7 +299,7 @@ def main(argv: list[str] | None = None) -> int:
         raise ValueError("Diagnostics output must be absent")
     result = build_diagnostics(repository, args.protocol)
     output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("x") as stream:
+    with output.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
         stream.write("\n")
     return 0 if result["status"] == "passed" else 1

@@ -3,6 +3,19 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2875](https://github.com/bijux/bijux-pollenomics/pull/2875) — Qualify scientific source and replay boundaries
+
+- [#1646](https://github.com/bijux/bijux-pollenomics/issues/1646) Expose native bibliography identities and relationship counts, and reproduce their ranking sensitivity; distinct publication identity remains qualified.
+- [#1643](https://github.com/bijux/bijux-pollenomics/issues/1643) Expose retained SEAD method and element definitions; a positive pollen control remains.
+- [#1650](https://github.com/bijux/bijux-pollenomics/issues/1650) Keep the recorded dataset method and abundance element separate in the pollen-name review; domain qualification remains.
+- [#1642](https://github.com/bijux/bijux-pollenomics/issues/1642) Preserve fractional relative-period and geochronology values at the bounded projection.
+- [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481) Trace the retained site 4519 reconciliation through map projection and browser time filtering; deployed-reader reconciliation remains.
+- [#1742](https://github.com/bijux/bijux-pollenomics/issues/1742) Withhold closed geochronology intervals when source errors are absent; source interpretation remains.
+- [#1647](https://github.com/bijux/bijux-pollenomics/issues/1647) Account for retained geochronology uncertainty identities; calibration and provider semantics remain.
+- [#1858](https://github.com/bijux/bijux-pollenomics/issues/1858) Bind sequence depth and age claims to archived source bytes, test precision and ordering, and independently replay the retained cohort.
+- [#2341](https://github.com/bijux/bijux-pollenomics/issues/2341) Specify UTF-8 in selected replay text readers; source-pinned readers remain.
+- [#2524](https://github.com/bijux/bijux-pollenomics/issues/2524) Bind numerical regression controls to their intended failures and exercise them in the hosted Linux workflow.
+
 ### [#2869](https://github.com/bijux/bijux-pollenomics/pull/2869) — Preserve LRA draw support and paired uncertainty evidence
 
 - [#2790](https://github.com/bijux/bijux-pollenomics/issues/2790) Verify finite paired-coupling variance, random-stream mismatch and retained LOVE repeat identities.

@@ -60,10 +60,11 @@ def test_forward_refuses_complex_measurements_on_each_input(
         reason = (
             "local_cover must contain numeric values"
             if field == "local_cover" and kind in {"native", "object_python"}
-            else "complex measurements"
+            else f"{field} cannot contain complex measurements"
         )
-        with pytest.raises(ValidationError, match=reason):
+        with pytest.raises(ValidationError, match=reason) as failure:
             forward_deposition(**inputs)
+    assert failure.value.reason_code == "invalid_input"
     assert observed == []
 
 

@@ -39,7 +39,7 @@ class FoldFits:
 
 
 def _table(path: Path) -> list[dict[str, str]]:
-    with path.open(newline="") as stream:
+    with path.open(newline="", encoding="utf-8") as stream:
         reader = csv.DictReader(stream)
         fields = reader.fieldnames
         if not fields or len(set(fields)) != len(fields):

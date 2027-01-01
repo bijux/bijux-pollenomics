@@ -242,7 +242,7 @@ quit(status=if({native_contract})0L else 1L)
 
 def read_r(path: Path, population: str = DEFAULT_POPULATION) -> list[dict[str, str]]:
     """Read the complete ordered scalar records for the declared R cases."""
-    with path.open(newline="") as handle:
+    with path.open(newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
         if reader.fieldnames != [
             "case_id",
@@ -335,7 +335,7 @@ def _source(repository: Path) -> tuple[str, dict[str, Any]]:
         if path.resolve(strict=True) != path or Path(module.__file__ or "") != path:
             raise ValueError("Canonical consumed kernel source required")
         paths.append(relative)
-    lock = json.loads((repository / LOCK).read_text())
+    lock = json.loads((repository / LOCK).read_text(encoding="utf-8"))
     ref = lock["reference"]
     if ref["package"] != "disqover" or ref["version"] != "0.9.14":
         raise ValueError("Original DISQOVER source profile required")
@@ -386,7 +386,7 @@ def execute(
     try:
         python = python_values(deadline, population)
         script = output / "oracle-command.R"
-        script.write_text(r_script(library, output, lock, population))
+        script.write_text(r_script(library, output, lock, population), encoding="utf-8")
         environment = {
             "R_LIBS_USER": str(library),
             "R_LIBS_SITE": "",
@@ -417,7 +417,9 @@ def execute(
         rows = comparison_rows(
             read_r(output / "r-values.csv", population), python, population
         )
-        with (output / "comparison.csv").open("x", newline="") as handle:
+        with (output / "comparison.csv").open(
+            "x", newline="", encoding="utf-8"
+        ) as handle:
             writer = csv.DictWriter(
                 handle, fieldnames=list(rows[0]), lineterminator="\n"
             )

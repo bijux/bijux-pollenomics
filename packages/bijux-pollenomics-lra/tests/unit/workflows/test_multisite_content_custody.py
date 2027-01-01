@@ -43,7 +43,10 @@ def computed(inputs: MultisiteRevealsInput) -> Any:
     ],
 )
 def test_changed_result_content_refuses_before_writing(
-    publication_inputs: MultisiteRevealsInput, tmp_path: Path, field: str
+    publication_inputs: MultisiteRevealsInput,
+    tmp_path: Path,
+    field: str,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     result = computed(publication_inputs)
     if field == "cover_scaled":
@@ -75,8 +78,17 @@ def test_changed_result_content_refuses_before_writing(
             result.manifest, parameters={**result.manifest.parameters, "mutated": True}
         )
     destination = tmp_path / field
+    writer = publication.write_multisite_result
+    calls: list[Path] = []
+
+    def record_writer(value: Any, path: Path) -> Path:
+        calls.append(path)
+        return writer(value, path)
+
+    monkeypatch.setattr(publication, "write_multisite_result", record_writer)
     with pytest.raises(ValueError):
         result.write(destination)
+    assert calls == [destination]
     assert not destination.exists()
 
 

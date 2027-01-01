@@ -57,9 +57,27 @@ Every site enters one of four transparent tiers:
 4. inventory only.
 
 Within a tier, sites are ordered by chronology-kind breadth, represented
-chronology source-record count, bibliography count, dataset count, then stable
-name and SEAD identifier. The order helps a reader find sites for which the
-repository can already support a deeper evidence review.
+chronology source-record count, bibliography relationship count, dataset count,
+then stable name and SEAD identifier. The relationship count is retained as a
+rough indicator of linked-record review workload. It is not a count of distinct
+publications or an indicator of research quality; this interpretation leaves
+the existing ranking policy unchanged.
+
+New discovery exports also report the distinct native SEAD bibliography IDs,
+the IDs themselves, and the number of relationships without an ID. The native
+ID count distinguishes multiple links to one source record, but separate SEAD
+records can still describe the same publication. An unidentified link is not
+counted as a distinct identified record. Previously retained downloads remain
+at their recorded source epoch until rebuilt and published.
+
+For the retained Nordic site capture (SHA-256
+`d864d2636763c76c8ffe51983a9e5c6f8d517a0aae33ea640635bd911f7960a6`)
+and receipt-bound Nordic boundaries, 686 of the 1,925 Swedish sites have
+repeated relationships to a native bibliography ID. Holding each readiness
+tier and all other ranking keys fixed, substituting the native-ID count for the
+relationship count changes 841 ranks, with a largest absolute shift of 341
+places. This is a sensitivity comparison, not an adopted ranking policy or a
+count of distinct scholarly works.
 
 It must not be relabelled “best sites,” “most important sites,” or “active
 sites.” A low-ranked site may be archaeologically exceptional but poorly

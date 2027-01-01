@@ -13,6 +13,7 @@ from pathlib import Path
 from .....core.files import write_json
 from ....contracts.models import ContextPointRecord
 from ....exports.context_points import write_context_points_geojson
+from ..acquisition.identifiers import optional_sead_identifier
 from .discovery_temporal import unresolved_discovery_semantics
 
 DISCOVERY_LAYER_KEY = "sweden-archaeology-site-discovery"
@@ -82,7 +83,20 @@ def build_sweden_archaeology_site_discovery(
             raise ValueError(f"SEAD discovery site {site_id} is missing site_uuid")
         raw = raw_by_site.get(site_id, {})
         chronology = temporal_by_site.get(site_id, [])
-        bibliography_count = _list_count(raw.get("bibliography_rows"))
+        bibliography = raw.get("bibliography_rows")
+        bibliography_count = _list_count(bibliography)
+        bibliography_ids: set[int] = set()
+        unidentified_bibliography_count = 0
+        for relation in bibliography if isinstance(bibliography, list) else []:
+            identity = (
+                optional_sead_identifier(relation.get("biblio_id"))
+                if isinstance(relation, Mapping)
+                else None
+            )
+            if identity is None:
+                unidentified_bibliography_count += 1
+            else:
+                bibliography_ids.add(identity)
         chronology_kinds = sorted(
             {
                 str((item.temporal_semantics or {}).get("evidence_class", ""))
@@ -115,6 +129,10 @@ def build_sweden_archaeology_site_discovery(
                 "chronology_kind_count": len(chronology_kinds),
                 "chronology_kinds": chronology_kinds,
                 "bibliography_count": bibliography_count,
+                "bibliography_relationship_count": bibliography_count,
+                "bibliography_distinct_native_id_count": len(bibliography_ids),
+                "bibliography_native_ids": sorted(bibliography_ids),
+                "bibliography_unidentified_relationship_count": unidentified_bibliography_count,
                 "dataset_count": _integer(raw.get("dataset_count")),
                 "sample_group_count": _integer(raw.get("sample_group_count")),
                 "physical_sample_count": _integer(raw.get("physical_sample_count")),
@@ -170,10 +188,16 @@ def build_sweden_archaeology_site_discovery(
         "within_tier_order": [
             "chronology kind count descending",
             "chronology source-record count descending",
-            "bibliography count descending",
+            "bibliography relationship count descending",
             "dataset count descending",
             "site name and SEAD site identifier ascending",
         ],
+        "bibliography_rule": (
+            "Rank uses linked bibliography relationship rows as a discovery-workload "
+            "indicator, preserving historical order; distinct SEAD bibliography IDs "
+            "are a source-record count, not independently deduplicated publications. "
+            "Relationships without an ID are reported separately."
+        ),
         "raa_density_role": (
             "context only; RAÄ density never changes rank, identifies no individual site, "
             "and supplies no chronology"
@@ -241,16 +265,18 @@ def render_sweden_archaeology_site_discovery(
         "2. A site without linked numeric chronology remains visible with an unresolved temporal posture.",
         "3. RAÄ density is coarse context only. It neither identifies a site nor changes discovery rank.",
         "4. Current excavation, sampling, and research activity are not captured by these repository sources.",
+        "5. Rank uses linked bibliography relationships as a discovery-workload indicator, not publication quality. Distinct native SEAD bibliography IDs may still describe the same work; unidentified relationships are counted separately.",
         "",
         "## Highest discovery readiness",
         "",
-        "| Rank | Site | Readiness | Chronology intervals | Bibliography | Datasets |",
-        "| ---: | --- | --- | ---: | ---: | ---: |",
+        "| Rank | Site | Readiness | Chronology intervals | Bibliography relationships | Distinct native bibliography IDs | Unidentified relationships | Datasets |",
+        "| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     for row in discovery.site_rows[:40]:
         lines.append(
             "| {discovery_rank} | [{site_name}]({source_url}) | {discovery_readiness} | "
-            "{chronology_interval_count} | {bibliography_count} | {dataset_count} |".format(
+            "{chronology_interval_count} | {bibliography_relationship_count} | "
+            "{bibliography_distinct_native_id_count} | {bibliography_unidentified_relationship_count} | {dataset_count} |".format(
                 **row
             )
         )
@@ -275,7 +301,18 @@ def _map_records_for_site(
             "Discovery readiness",
             str(registry_row["discovery_readiness"]).replace("_", " "),
         ),
-        ("Linked bibliography records", str(registry_row["bibliography_count"])),
+        (
+            "Bibliography relationships",
+            str(registry_row["bibliography_relationship_count"]),
+        ),
+        (
+            "Distinct native bibliography IDs",
+            str(registry_row["bibliography_distinct_native_id_count"]),
+        ),
+        (
+            "Unidentified bibliography relationships",
+            str(registry_row["bibliography_unidentified_relationship_count"]),
+        ),
         ("Linked chronology kinds", str(registry_row["chronology_kind_count"])),
         (
             "RAÄ density context",
