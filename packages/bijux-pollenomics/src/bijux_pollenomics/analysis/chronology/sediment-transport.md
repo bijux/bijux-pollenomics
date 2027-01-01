@@ -2,12 +2,12 @@
 
 On unit-spaced depth cells, the steady model balances downward upwind advection,
 conservative nearest-neighbour diffusive flux, shared upwind advective interface
-flux and a nonnegative first-order
-loss. Concentration is fixed at the surface and lower boundary. The first
+flux and a nonnegative first-order loss. Concentration is fixed at the surface
+and lower boundary. The first
 `m` cell interfaces have a specified common diffusivity, and the remaining
-interfaces have zero diffusivity. Each positive velocity defines the outgoing advective flux for its cell; the
-same flux enters the next cell. The
-tracer observation operator selects specified cells, with a declared Euclidean
+interfaces have zero diffusivity. Each positive velocity defines the outgoing
+advective flux for its cell; the same flux enters the next cell. The tracer
+observation operator selects specified cells, with a declared Euclidean
 error radius. The linear system is solved using exact rational arithmetic.
 The model is a finite discretization; its physical rates, boundary conditions,
 loss and grid resolution need separate qualification.
