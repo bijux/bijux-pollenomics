@@ -14,6 +14,25 @@ CONTRACT = Path("data/source_family_contracts.json")
 STAGES = Path("data/source_family_evidence_stage_matrix.json")
 
 
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate capability evidence field: {key}")
+        result[key] = value
+    return result
+
+
+def _reject_nonfinite(value: str) -> None:
+    raise ValueError(f"Nonfinite capability evidence value: {value}")
+
+
+def _load_json(raw: bytes) -> Any:
+    return json.loads(
+        raw, object_pairs_hook=_unique_object, parse_constant=_reject_nonfinite
+    )
+
+
 def _digest(path: Path) -> dict[str, int | str]:
     digest = hashlib.sha256()
     size = 0
@@ -27,7 +46,7 @@ def _digest(path: Path) -> dict[str, int | str]:
 def _read(root: Path, relative: Path) -> tuple[dict[str, Any], dict[str, int | str]]:
     path = root / relative
     raw = path.read_bytes()
-    value = json.loads(raw)
+    value = _load_json(raw)
     if not isinstance(value, dict):
         raise ValueError(f"Expected object: {relative}")
     return value, {
@@ -291,7 +310,7 @@ def main() -> None:
     mode.add_argument("--verify-retained", type=Path)
     args = parser.parse_args()
     if args.verify_retained is not None:
-        reference = json.loads(args.verify_retained.read_bytes())
+        reference = _load_json(args.verify_retained.read_bytes())
         findings = compare_retained_evidence(args.repository.resolve(), reference)
         print(json.dumps(findings, indent=2, sort_keys=True))
         if any(findings[key] for key in ("changed", "missing", "unexpected_presence")):
