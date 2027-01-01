@@ -18,7 +18,6 @@ watch:
   - docs
   - docs/assets
   - docs/overrides
-  - .bijux/shared/bijux-docs
   - mkdocs.yml
   - mkdocs.shared.yml
   - packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/docs
@@ -51,7 +50,7 @@ extra:
     interactive_report_owner: configs/docs/maps/report-owner.json
     publication_adapter:
       path: configs/docs/publication/admission.py
-      sha256: d3cbf285471dca0df44b56d53aab1ccb0e432ad00ed8297e7d1e2621cae9e409
+      sha256: b6afc4e011a7217694b5aceb2cc660a03626969896375a399eb05daea7fb6cf7
     publication_downloads:
       path: configs/docs/publication/downloads.json
       sha256: eb4487e3dc9f7fd488c2c84f128026dd4d4871cb1e652121f3c6131f92075e0e

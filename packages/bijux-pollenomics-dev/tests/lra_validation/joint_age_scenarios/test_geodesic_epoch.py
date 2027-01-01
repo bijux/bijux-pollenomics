@@ -120,6 +120,25 @@ def test_current_event_input_producer_is_pinned_independently_of_reference(
         geodesic._snapshot(ROOT)
 
 
+def test_current_documentation_links_preserve_the_historical_account() -> None:
+    """Only the two source links differ from the pinned historical document."""
+    path = historical.REPORT + "README.md"
+    current = (ROOT / path).read_bytes()
+    assert (
+        hashlib.sha256(current).hexdigest() == geodesic.CURRENT_DOCUMENTATION_PINS[path]
+    )
+    base = b"https://github.com/bijux/bijux-pollenomics/blob/c1ca7b83112d25ab987b7433db4442d334d66afa/"
+    links = (
+        b"packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/joint_propagation.py",
+        b"packages/bijux-pollenomics-dev/tests/lra_validation/test_joint_propagation.py",
+    )
+    for link in links:
+        assert current.count(base + link) == 1
+        current = current.replace(base + link, b"../../../../" + link)
+    assert hashlib.sha256(current).hexdigest() == geodesic.GEODESIC_REFERENCE_PINS[path]
+    assert geodesic.GEODESIC_REFERENCE_PINS[path] == historical.PINS[path]
+
+
 def test_geodesic_epoch_uses_the_audited_joint_age_checker() -> None:
     """Run represented cases only under an authenticated formal build."""
     checker = os.environ.get("BIJUX_LRA_JOINT_AGE_SCENARIO_CHECKER")

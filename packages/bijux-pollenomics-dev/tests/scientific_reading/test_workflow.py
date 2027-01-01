@@ -97,6 +97,22 @@ def test_automatic_privileged_or_unbound_workflow_is_refused(
         verify_workflow(document)
 
 
+def test_ui_source_materialization_cannot_be_removed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    document, _ = workflow(monkeypatch)
+    step = next(
+        item
+        for item in document["jobs"]["reading"]["steps"]
+        if item.get("name") == "Admit exact documentation UI source"
+    )
+    step["run"] = step["run"].replace(
+        "bash .bijux/shared/bijux-checks/scripts/materialize-ui-source.sh", "true"
+    )
+    with pytest.raises(ValueError, match="accepted UI source"):
+        verify_workflow(document)
+
+
 def test_browser_path_parser_refuses_outside_routes() -> None:
     script = (
         ROOT

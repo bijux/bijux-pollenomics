@@ -13,7 +13,6 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
-SHARED = ROOT / ".bijux/shared/bijux-docs"
 EVIDENCE = "artifacts/website-security"
 OWNED_ADAPTER = "configs/docs/publication/admission.py"
 OWNED_MANIFEST = "configs/docs/publication/downloads.json"
@@ -108,8 +107,29 @@ def download_policy(root: Path, site: Path, source_sha: str,
     return result
 
 
+def shared_root() -> Path:
+    """Select the exact, materialized UI source declared by this checkout."""
+    value = os.environ.get("BIJUX_UI_ROOT", "")
+    require(bool(value) and Path(value).is_absolute(), "Accepted UI source is required")
+    ui_root = Path(value).resolve(strict=True)
+    pin_path = ROOT / ".github/standards/bijux-ui.sha"
+    require(all(not p.is_symlink() for p in (ROOT / ".github", pin_path.parent, pin_path))
+            and pin_path.is_file(), "UI source pin must be a regular file")
+    subprocess.run(["git", "-C", str(ROOT), "ls-files", "--error-unmatch",
+                    ".github/standards/bijux-ui.sha"], check=True, stdout=subprocess.DEVNULL)
+    pin = pin_path.read_text().strip()
+    require(len(pin) == 40 and all(c in "0123456789abcdef" for c in pin),
+            "UI source requires a full tracked revision")
+    actual = subprocess.check_output(["git", "-C", str(ui_root), "rev-parse", "HEAD"], text=True).strip()
+    origin = subprocess.check_output(["git", "-C", str(ui_root), "remote", "get-url", "origin"], text=True).strip()
+    status = subprocess.check_output(["git", "-C", str(ui_root), "status", "--porcelain", "--untracked-files=all"], text=True)
+    require(actual == pin and origin in {"https://github.com/bijux/bijux-ui.git", "git@github.com:bijux/bijux-ui.git"}
+            and not status, "UI source differs from its clean accepted pin")
+    return ui_root / "v1/shared/bijux-docs"
+
+
 def shared_module(name: str):
-    spec = importlib.util.spec_from_file_location("bijux_" + name, SHARED / "security" / (name + ".py"))
+    spec = importlib.util.spec_from_file_location("bijux_" + name, shared_root() / "security" / (name + ".py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -156,7 +176,7 @@ def effective_policy() -> tuple[Path, dict]:
     committed = committed_hashes(ROOT, source["repository_source"]["sha"], paths)
     require(all(committed[p] == digest(regular(ROOT, p).read_bytes()) for p in paths[:2]),
             "Download authority adapter/manifest differs from committed source")
-    base = json.loads((SHARED / "security/policy.json").read_text())
+    base = json.loads((shared_root() / "security/policy.json").read_text())
     policy = download_policy(ROOT, ROOT / SITE, source["repository_source"]["sha"], base, manifest, committed)
     selected = ROOT / POLICY
     selected.write_text(json.dumps(policy, indent=2) + "\n")
@@ -164,7 +184,7 @@ def effective_policy() -> tuple[Path, dict]:
               "source_sha": source["repository_source"]["sha"], "standard_sha": source["standard"]["sha"],
               "configuration": source["config"], "adapter": metadata["publication_adapter"],
               "manifest": metadata["publication_downloads"],
-              "base_policy_sha256": digest((SHARED / "security/policy.json").read_bytes()),
+              "base_policy_sha256": digest((shared_root() / "security/policy.json").read_bytes()),
               "effective_policy_sha256": digest(selected.read_bytes()), "download_count": len(manifest["files"])}
     (ROOT / EVIDENCE / "download-policy-authority.json").write_text(json.dumps(record, indent=2) + "\n")
     return selected, source
@@ -194,7 +214,7 @@ def main() -> int:
                                BIJUX_DOCS_INTERACTIVE_REPORT_OWNER="configs/docs/maps/report-owner.json",
                                BIJUX_DOCS_READER_SOURCE_SHA=source["repository_source"]["sha"])
             environment.pop("BIJUX_DOCS_READER_OWNER", None)
-            subprocess.run(["bash", str(SHARED / "tooling/scripts/verify_bijux_docs_site.sh")],
+            subprocess.run(["bash", str(shared_root() / "tooling/scripts/verify_bijux_docs_site.sh")],
                            cwd=ROOT, env=environment, check=True)
             arguments = ["admit", "--site-dir", SITE, "--site-url", URL,
                          "--source-sha", source["repository_source"]["sha"], "--source-identity", SOURCE,
@@ -203,7 +223,7 @@ def main() -> int:
                          "--csp-report", EVIDENCE + "/csp.json", "--output", EVIDENCE + "/publication.json"]
         else:
             arguments = ["verify", "--manifest", EVIDENCE + "/publication.json", "--require-qualified"]
-        subprocess.run([sys.executable, str(SHARED / "security/publication.py"), *arguments,
+        subprocess.run([sys.executable, str(shared_root() / "security/publication.py"), *arguments,
                         "--policy", str(policy)], cwd=ROOT, env=environment, check=True)
         return 0
     except (MkDocsException, ValueError, OSError, KeyError, subprocess.CalledProcessError) as error:

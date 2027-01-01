@@ -79,7 +79,7 @@ Abborrtjärnen membership graph and checks the six exact paired equal-bin MAE
 ranges against a governed Lean certificate. For each range it returns sample
 identities for two attainable shared chronologies. The retained graph has
 35, 49, 49 and 72 blocks; its 123,480 scored paths and all six ranges agree
-with the [enumerated account](../../../../../reports/science/chronology/abborrtjarne-joint-prediction-age-sensitivity.json).
+with the [enumerated account](https://github.com/bijux/bijux-pollenomics/blob/c1ca7b83112d25ab987b7433db4442d334d66afa/reports/science/chronology/abborrtjarne-joint-prediction-age-sensitivity.json).
 
 ```sh
 python -m bijux_pollenomics_dev.source_completion.pollen_age_support.depth_order.joint_score_certification \
