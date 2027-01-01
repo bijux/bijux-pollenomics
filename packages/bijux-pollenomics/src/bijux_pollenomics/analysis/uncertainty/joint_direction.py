@@ -51,14 +51,15 @@ def opposite_direction(rows: tuple[JointTrend, ...]) -> OppositeDirection:
             row.identity for row in rows if row.regional is None or row.local is None
         )
     )
-    opposite = []
-    nonopposite = []
+    opposite: list[str] = []
+    nonopposite: list[str] = []
     for row in rows:
         if row.regional is None or row.local is None:
             continue
         (opposite if row.regional * row.local < 0 else nonopposite).append(row.identity)
     opposite.sort()
     nonopposite.sort()
+    status: Literal["required", "possible", "impossible", "unresolved"]
     if opposite and nonopposite:
         status = "possible"
     elif missing:
