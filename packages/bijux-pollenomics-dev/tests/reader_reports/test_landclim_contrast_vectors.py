@@ -89,13 +89,13 @@ def test_centered_alignment_cancellation_and_invalid_sd() -> None:
 
 def test_exact_gram_contrast_preserves_signed_weights_and_marginals() -> None:
     terms = [(Fraction(1), "3"), (Fraction(-1), "2"), (Fraction(1), "1")]
-    aligned = [
+    aligned: list[tuple[Fraction, ...]] = [
         (Fraction(3), Fraction(0)),
         (Fraction(2), Fraction(0)),
         (Fraction(1), Fraction(0)),
     ]
     assert evidence.gram_contrast_variance(terms, aligned) == Fraction(4)
-    orthogonal = [
+    orthogonal: list[tuple[Fraction, ...]] = [
         (Fraction(3), Fraction(0)),
         (Fraction(0), Fraction(2)),
         (Fraction(1), Fraction(0)),
