@@ -64,7 +64,7 @@ def test_target_window_roster_matches_authenticated_published_archive() -> None:
         == "c585f0691ad95342b8aba083b90fe91dc398f985b6b7fbc19561299389c4fb86"
     )
     rows = _synthesis_rows(REPOSITORY / SYNTHESIS)
-    by_target = {}
+    by_target: dict[str, list[dict[str, str]]] = {}
     for row in rows:
         by_target.setdefault(row["target_name"], []).append(row)
     assert len(by_target) == 6
