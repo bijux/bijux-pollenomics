@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
-from math import log
+from math import isfinite, log
 
 
 @dataclass(frozen=True)
@@ -78,6 +78,7 @@ def weighted_mean(entropies: tuple[float, ...], weights: tuple[Fraction, ...]) -
     if (
         len(entropies) != len(weights)
         or not weights
+        or any(not isfinite(value) or value < 0 for value in entropies)
         or any(type(w) is not Fraction or w < 0 for w in weights)
         or sum(weights, Fraction()) != 1
     ):

@@ -66,3 +66,10 @@ def test_overlapping_and_missing_taxa_are_rejected() -> None:
         aggregate((F(1, 2), F(1, 2)), ((0,), (0,)))
     with pytest.raises(ValueError):
         aggregate((F(1, 2), F(1, 2)), ((0,),))
+
+
+def test_nonfinite_site_entropy_is_refused() -> None:
+    with pytest.raises(ValueError):
+        weighted_mean((float("nan"),), (F(1),))
+    with pytest.raises(ValueError):
+        weighted_mean((float("inf"),), (F(1),))

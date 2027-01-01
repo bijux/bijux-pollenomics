@@ -17,11 +17,16 @@ class Observation:
 
     def __post_init__(self) -> None:
         if (
-            not self.source
+            type(self.source) is not str
+            or not self.source
+            or self.source != self.source.strip()
             or not self.taxa
             or len(self.taxa) != len(self.shares)
+            or any(
+                type(name) is not str or not name or name != name.strip()
+                for name in self.taxa
+            )
             or len(set(self.taxa)) != len(self.taxa)
-            or any(not name for name in self.taxa)
         ):
             raise ValueError("unique named taxa and source are required")
         aggregate(self.shares, self.groups)
@@ -42,7 +47,8 @@ def distance(
     """
     names = {(obs.source, name) for obs in (first, second) for name in obs.taxa}
     if not names.issubset(crosswalk) or any(
-        not target for target in crosswalk.values()
+        type(target) is not str or not target or target != target.strip()
+        for target in crosswalk.values()
     ):
         raise ValueError("a complete explicit concept crosswalk is required")
 

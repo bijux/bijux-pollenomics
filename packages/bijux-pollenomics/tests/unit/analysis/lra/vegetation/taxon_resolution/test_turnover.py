@@ -111,3 +111,12 @@ def test_different_count_denominators_and_reporting_resolutions() -> None:
     assert bounds(((first, second),), crosswalk)[:2] == (F(1, 4), F(1, 4))
     with pytest.raises(ValueError):
         distance(first, second, {("one", "a"): "a", ("one", "b"): "b"})
+
+
+def test_unqualified_source_and_crosswalk_names_are_refused() -> None:
+    with pytest.raises(ValueError):
+        Observation(("a",), (F(1),), ((0,),), " source ")
+    first = Observation(("a",), (F(1),), ((0,),), "one")
+    second = Observation(("a",), (F(1),), ((0,),), "two")
+    with pytest.raises(ValueError):
+        distance(first, second, {("one", "a"): "a", ("two", "a"): " a "})
