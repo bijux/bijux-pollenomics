@@ -5,7 +5,7 @@ from typing import Literal
 
 
 def profile_minimum(
-    observation: Fraction, case: Literal["jump", "continuous"]
+    observation: Fraction, case: Literal["jump", "continuous", "empty"]
 ) -> Fraction:
     """Minimize L(t)=t over one of two explicit nonempty compact fibers.
 
@@ -19,4 +19,6 @@ def profile_minimum(
         return Fraction(0) if observation == 0 else Fraction(1)
     if case == "continuous":
         return observation
+    if case == "empty":
+        raise ValueError("profile infeasible: empty fiber")
     raise ValueError("unknown correspondence")

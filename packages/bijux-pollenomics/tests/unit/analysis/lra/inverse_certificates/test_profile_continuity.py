@@ -25,5 +25,7 @@ def test_outside_domain_and_unknown_case_refuse() -> None:
         profile_minimum(F(-1), "jump")
     with pytest.raises(ValueError):
         profile_minimum(F(2), "continuous")
+    with pytest.raises(ValueError, match="profile infeasible: empty fiber"):
+        profile_minimum(F(0), "empty")
     with pytest.raises(ValueError):
         profile_minimum(F(0), "missing")  # type: ignore[arg-type]
