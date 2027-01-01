@@ -106,3 +106,23 @@ risks are `7/20` and `13/80`, so B is the global finite minimizer. This does not
 establish a continuous-lake optimum, bathymetry, focusing model, access or
 sediment suitability. Those require qualified physical inputs and lake/core
 identity.
+
+## Endpoint-compatible paths
+
+A finite time-expanded model conserves one positive cover mass from an initial
+node to a final node along one directed path. Edge durations are positive,
+capacities constrain that mass, and source and removal terms are explicitly
+zero. The finite deadline bounds route length, so the feasible set is finite
+and a minimum exists whenever it is nonempty. The enumerator refuses more than
+100,000 pending or completed routes rather than returning a partial optimum.
+The model excludes split flows and within-node changes; an optimum therefore
+applies only to these encoded constraints.
+
+In the synthetic network `A→B→D` and `A→C→D`, both routes use two time units
+and carry the same mass between the same endpoints. Their total `(travel,
+disturbance)` costs are `(1,4)` and `(4,1)`. Travel-only weighting selects B;
+disturbance-only weighting selects C; equal weighting ties them. Deadline one
+or capacity below the required mass makes both infeasible. The two path
+witnesses demonstrate that endpoints do not determine intermediate routes.
+Qualified Swedish temporal maps, movement restrictions and physical meaning of
+costs are missing; mathematical cover transfer is not observed migration.
