@@ -15,7 +15,7 @@ class Event:
 
 @dataclass(frozen=True, slots=True)
 class Edge:
-    """A declared earlier/later relation, either strict or contemporaneous."""
+    """A declared earlier/later relation, either strict or permitting equal dates."""
 
     earlier: str
     later: str

@@ -4,9 +4,9 @@ from math import log
 import pytest
 
 from bijux_pollenomics.analysis.lra.vegetation.diversity import (
+    comparison_svg,
     normalized_response,
     shannon,
-    comparison_svg,
 )
 
 
