@@ -27,6 +27,7 @@ Repository changes are recorded by pull request, newest merge first.
 - [#2341](https://github.com/bijux/bijux-pollenomics/issues/2341) Specify UTF-8 for native reference configuration and receipts.
 - [#2344](https://github.com/bijux/bijux-pollenomics/issues/2344) Bound the native compiler runtime probe and retain failure diagnostics.
 - Regenerate the fixed-site covariance reader with its verified retained evidence identity.
+- Preserve the historical EMPD2–NFI pairing capture while verifying a separately identified current-producer replay.
 
 Source-custody qualification and the remaining issue acceptance are in progress.
 
