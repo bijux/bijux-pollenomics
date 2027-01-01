@@ -190,6 +190,9 @@ def time_density_matches_nodes(
     """Recompute incidence from uniquely owned source nodes for exact comparison."""
     if len({node.node_id for node in nodes}) != len(nodes):
         return False
+    observations = [identity for node in nodes for identity in node.observation_ids]
+    if len(set(observations)) != len(observations):
+        return False
     if not isinstance(density, Mapping) or not time_density_matches_facet(
         density, density
     ):

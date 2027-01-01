@@ -52,8 +52,10 @@ def test_source_incidence_detects_fabricated_bins_and_duplicate_owner() -> None:
         if node.node_level == "source_sample_presence"
     )
     nodes = [
-        replace(source, node_id="a", younger_bp=0, older_bp=0),
-        replace(source, node_id="b", younger_bp=120, older_bp=120),
+        replace(source, node_id="a", observation_ids=("a",), younger_bp=0, older_bp=0),
+        replace(
+            source, node_id="b", observation_ids=("b",), younger_bp=120, older_bp=120
+        ),
     ]
     density = build_time_density(nodes)
     assert time_density_matches_nodes(density, nodes)
@@ -63,6 +65,10 @@ def test_source_incidence_detects_fabricated_bins_and_duplicate_owner() -> None:
     assert not time_density_matches_nodes(changed, nodes)
     assert not time_density_matches_nodes(
         build_time_density([nodes[0], nodes[0]]), [nodes[0], nodes[0]]
+    )
+    duplicate_observation = [nodes[0], replace(nodes[1], observation_ids=("a",))]
+    assert not time_density_matches_nodes(
+        build_time_density(duplicate_observation), duplicate_observation
     )
 
 
