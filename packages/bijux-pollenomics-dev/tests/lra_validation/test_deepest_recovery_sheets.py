@@ -139,6 +139,7 @@ def test_source_binding_uses_the_retained_inventory(
     )
     assert result["source_identity"] == "archive"
     assert result["sheet_cost"] == 3
+    assert result["sheets"] == (RecoverySheet("sheet", "a", 3, ("v",)),)
     assert result["plans"][0][1].remaining_predecessors == ()
     with pytest.raises(ValueError, match="variable identity"):
         source_sheet_zero_plans(

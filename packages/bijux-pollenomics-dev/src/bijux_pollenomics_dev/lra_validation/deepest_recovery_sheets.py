@@ -36,6 +36,7 @@ class SheetPlans:
     plans: tuple[tuple[str, ZeroResolutionPlan], ...]
     sheet_cost: int
     already_zero: tuple[tuple[str, str], ...]
+    sheets: tuple[RecoverySheet, ...]
 
 
 def _canonical(value: object) -> bool:
@@ -125,6 +126,7 @@ def checked_sheet_zero_plans(
         tuple((row.variable_id, plan) for row, plan in zip(series, plans, strict=True)),
         total,
         tuple(already),
+        sheets,
     )
 
 
@@ -157,6 +159,7 @@ def source_sheet_zero_plans(
         "site_id": site_id,
         "sheet_cost": result.sheet_cost,
         "already_zero": result.already_zero,
+        "sheets": result.sheets,
         "plans": result.plans,
         "assumption": "Only the explicitly specified sheet cells hypothetically resolve to zero.",
         "limitations": "The sheet findings and their costs are caller-supplied, not verified archive evidence; no ecological event is established.",
