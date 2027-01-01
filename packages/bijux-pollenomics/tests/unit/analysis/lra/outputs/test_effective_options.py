@@ -502,7 +502,10 @@ def test_unsupported_love_ring_refuses_claimed_raw_or_conditioned_draws(
         "local": {"basin": {"diameter_m": 20.0}},
         "configuration": {"love": {"repeats": 2, "max_ring": 1}},
     }
-    contract = {"method": "analytical", "analytical_cover_policy": "clip-and-renormalize"}
+    contract = {
+        "method": "analytical",
+        "analytical_cover_policy": "clip-and-renormalize",
+    }
     archive = tmp_path / "monte_carlo_samples.npz"
     np.savez_compressed(archive, raw_cover=missing, cover=missing)
     _, populations = assess_love_draw_means(tmp_path, payload, contract)
@@ -523,7 +526,9 @@ def test_love_draw_status_must_match_source_support(tmp_path: Path) -> None:
     from bijux_pollenomics.analysis.lra.outputs.love_draws import assess_love_draw_means
 
     draws = np.full((1, 1, 1), np.nan)
-    np.savez_compressed(tmp_path / "monte_carlo_samples.npz", raw_cover=draws, cover=draws)
+    np.savez_compressed(
+        tmp_path / "monte_carlo_samples.npz", raw_cover=draws, cover=draws
+    )
     (tmp_path / "aux_cover_draw_status.csv").write_text("draw,ring_1\n0,unsupported\n")
     (tmp_path / "aux_cover_draw_accounting.csv").write_text(
         "index,ring,radius_m,supported,attempted,valid,zero_positive_mass,nonfinite,failed\n"
@@ -536,7 +541,10 @@ def test_love_draw_status_must_match_source_support(tmp_path: Path) -> None:
         "local": {"basin": {"diameter_m": 20.0}},
         "configuration": {"love": {"repeats": 1, "max_ring": 1}},
     }
-    contract = {"method": "analytical", "analytical_cover_policy": "clip-and-renormalize"}
+    contract = {
+        "method": "analytical",
+        "analytical_cover_policy": "clip-and-renormalize",
+    }
     assert assess_love_draw_means(tmp_path, payload, contract)[1][0].attempted == 0
     payload["configuration"]["love"]["analytical_deposition_profile"] = (
         "ordered-radial-partition-v1"
@@ -545,5 +553,6 @@ def test_love_draw_status_must_match_source_support(tmp_path: Path) -> None:
         assess_love_draw_means(tmp_path, payload, contract)
     del payload["local"]
     assert assess_love_draw_means(tmp_path, payload, contract) == (
-        "unverified_source_support_unavailable", ()
+        "unverified_source_support_unavailable",
+        (),
     )
