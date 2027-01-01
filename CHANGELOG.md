@@ -29,8 +29,6 @@ Repository changes are recorded by pull request, newest merge first.
 - Regenerate the fixed-site covariance reader with its verified retained evidence identity.
 - Preserve the historical EMPD2–NFI pairing capture while verifying a separately identified current-producer replay.
 
-Source-custody qualification and the remaining issue acceptance are in progress.
-
 ### [#2902](https://github.com/bijux/bijux-pollenomics/pull/2902) — Preserve source evidence and chronology boundaries
 
 - [#1074](https://github.com/bijux/bijux-pollenomics/issues/1074) Require explicit Boolean transfer assumptions.
