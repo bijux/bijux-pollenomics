@@ -62,12 +62,25 @@ def merge_duplicate_samples(
     )
     merged_interval = date_envelope(claims)
     disjoint = has_date_gap(claims)
+    numeric_postures = {
+        "sample_precise_point",
+        "sample_precise_interval",
+        "sample_approximate_or_modeled",
+        "contextual_interval",
+        "sample_coverage_envelope",
+    }
+    distinct_bounds = len({(claim.younger_bp, claim.older_bp) for claim in claims}) > 1
+    aggregate = disjoint or (
+        distinct_bounds
+        and existing.chronology.precision_posture in numeric_postures
+        and sample.chronology.precision_posture in numeric_postures
+    )
     original_text = (
         refused.original_text
         if refused is not None
         else pick_time_label(existing, sample, merged_interval)
     )
-    if disjoint and merged_interval is not None:
+    if aggregate and merged_interval is not None:
         original_text = (
             f"{build_bp_interval_label(*merged_interval)} "
             "(envelope of separate date claims)"
@@ -119,19 +132,19 @@ def merge_duplicate_samples(
             time_end_bp=merged_interval[1] if merged_interval is not None else None,
             time_mean_bp=(
                 None
-                if refusal_reason or disjoint
+                if refusal_reason or aggregate
                 else mean_bp_from_samples(existing, sample, merged_interval)
             ),
             date_stddev_bp=(
                 ""
-                if disjoint
+                if aggregate
                 else refused.date_stddev_bp
                 if refused is not None
                 else pick_value(existing.date_stddev_bp, sample.date_stddev_bp)
             ),
             source_mean_bp_text=(
                 ""
-                if disjoint
+                if aggregate
                 else refused.source_mean_bp_text
                 if refused is not None
                 else pick_value(
@@ -155,7 +168,7 @@ def merge_duplicate_samples(
                 refused.precision_posture
                 if refused is not None
                 else "sample_coverage_envelope"
-                if disjoint
+                if aggregate
                 else pick_value(
                     _source_precision(existing),
                     _source_precision(sample),
