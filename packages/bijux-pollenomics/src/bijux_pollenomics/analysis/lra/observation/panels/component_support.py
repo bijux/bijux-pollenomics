@@ -66,7 +66,11 @@ def component_decisions(
         ):
             raise ValueError("unknown evidence status")
     by_taxon = {row.taxon: row for row in support}
-    if not components or any(not isinstance(c, Component) for c in components):
+    if (
+        not isinstance(components, tuple)
+        or not components
+        or any(not isinstance(c, Component) for c in components)
+    ):
         raise ValueError("a nonempty component roster is required")
     names: set[str] = set()
     decisions: list[ComponentDecision] = []

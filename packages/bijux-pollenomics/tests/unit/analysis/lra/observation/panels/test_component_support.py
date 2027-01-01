@@ -47,3 +47,10 @@ def test_empty_support_retains_each_component_refusal() -> None:
     result = component_decisions((Component("cereal", ("cereal",)),), ())
     assert not result[0].requirements_met
     assert result[0].reasons == (("cereal", "no_record"),)
+
+
+def test_non_tuple_component_rosters_are_refused() -> None:
+    component = Component("cereal", ("cereal",))
+    for roster in ([component], iter((component,))):
+        with pytest.raises(ValueError):
+            component_decisions(roster, ())
