@@ -10,7 +10,6 @@ from bijux_pollenomics_dev.essd_reproduction.pft_covariance.finite_moment_suppor
     validate_moments,
 )
 
-
 HALF = (F(1, 2), F(1, 2))
 QUARTERS = ((F(1, 4), F(1, 4)), (F(1, 4), F(1, 4)))
 VERTICES = ((F(1), F(0)), (F(0), F(1)))
@@ -48,3 +47,9 @@ def test_invalid_inputs_and_missing_support() -> None:
         is_witness(VERTICES, HALF, QUARTERS, (F(-1), F(2)))
     with pytest.raises(ValueError):
         is_separating_certificate(VERTICES, HALF, QUARTERS, (F(1),))
+    with pytest.raises(ValueError, match="cross moments"):
+        validate_moments(HALF, None)
+    with pytest.raises(ValueError, match="simplex grid"):
+        is_separating_certificate(
+            iter(VERTICES), HALF, QUARTERS, (F(0), F(0), F(0), F(0), F(-1), F(0), F(0))
+        )  # type: ignore[arg-type]

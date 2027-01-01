@@ -27,8 +27,10 @@ def _determinant(matrix: Matrix) -> Fraction:
     return result
 
 
-def validate_moments(means: Vector, second: Matrix) -> None:
+def validate_moments(means: Vector, second: Matrix | None) -> None:
     """Check necessary closed-composition moment conditions, not sufficiency."""
+    if not isinstance(means, tuple) or not isinstance(second, tuple):
+        raise ValueError("complete retained means and cross moments are required")
     n = len(means)
     if (
         not 1 <= n <= 6
@@ -36,7 +38,9 @@ def validate_moments(means: Vector, second: Matrix) -> None:
         or sum(means, Fraction()) != 1
         or len(second) != n
         or any(
-            len(row) != n or any(type(x) is not Fraction or x < 0 for x in row)
+            not isinstance(row, tuple)
+            or len(row) != n
+            or any(type(x) is not Fraction or x < 0 for x in row)
             for row in second
         )
     ):
@@ -61,11 +65,16 @@ def _features(point: Vector) -> Vector:
 
 
 def _columns(grid: tuple[Vector, ...], n: int) -> tuple[Vector, ...]:
-    if not grid or any(
-        len(point) != n
-        or any(type(x) is not Fraction or x < 0 for x in point)
-        or sum(point, Fraction()) != 1
-        for point in grid
+    if (
+        not isinstance(grid, tuple)
+        or not grid
+        or any(
+            not isinstance(point, tuple)
+            or len(point) != n
+            or any(type(x) is not Fraction or x < 0 for x in point)
+            or sum(point, Fraction()) != 1
+            for point in grid
+        )
     ):
         raise ValueError("nonempty exact simplex grid required")
     return tuple(_features(point) for point in grid)
@@ -81,8 +90,10 @@ def is_witness(
     """Check exact nonnegative masses realize each mean and cross moment."""
     validate_moments(means, second)
     columns = _columns(grid, len(means))
-    if len(weights) != len(columns) or any(
-        type(w) is not Fraction or w < 0 for w in weights
+    if (
+        not isinstance(weights, tuple)
+        or len(weights) != len(columns)
+        or any(type(w) is not Fraction or w < 0 for w in weights)
     ):
         raise ValueError("nonnegative exact grid weights required")
     target = _target(means, second)
@@ -103,7 +114,11 @@ def is_separating_certificate(
     validate_moments(means, second)
     columns = _columns(grid, len(means))
     target = _target(means, second)
-    if len(dual) != len(target) or any(type(x) is not Fraction for x in dual):
+    if (
+        not isinstance(dual, tuple)
+        or len(dual) != len(target)
+        or any(type(x) is not Fraction for x in dual)
+    ):
         raise ValueError("exact dual coefficients must match all moment axes")
     return (
         all(

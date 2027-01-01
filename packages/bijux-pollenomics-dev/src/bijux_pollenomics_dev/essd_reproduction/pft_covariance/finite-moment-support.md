@@ -25,10 +25,16 @@ same target on the enlarged grid. A separate equally weighted vertex draw
 population realizes `M=diag(1/2,1/2)`. The tests check asymmetric input,
 negative centered variance, failed closure, missing support and bad masses.
 
-This is a synthetic two-category example with unitless fractions and exact
-moment axes. LandClim source edition, spatial support, draw semantics and
-cross moments are not established. A source supplying only means or marginal
-errors does not determine the joint matrix. The existing formal
-`Pollenomics.Statistics.CompositionMoments` establishes a different scoped
-five-category nonrealizability theorem; this finite-grid dual has not yet
-been bound to its own verified Lean contract. See #1052 and #2134.
+This is the synthetic `two-category-rational-support` edition: its ordered
+axes are cereal and remaining cover, units are dimensionless fractions, and
+`M` is the raw second moment, not covariance. The exact Python consumer checks
+the rational certificate. The Lean contract in
+`Pollenomics.Statistics.FiniteMomentSeparation` proves that nonnegative masses
+and support scores cannot equal a negative target score, and checks the
+two-vertex positive-cross-moment exclusion. Rational coefficients and masses
+can be represented by a common positive integer scale; the Lean result is a
+finite integer contract, not a claim about real-valued approximation.
+LandClim source edition, spatial support, draw semantics and cross moments
+are not established. A source supplying only means or marginal errors does
+not determine the joint matrix and is refused as incomplete. See #1052 and
+#2134.
