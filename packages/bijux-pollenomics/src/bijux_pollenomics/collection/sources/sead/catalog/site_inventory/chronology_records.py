@@ -21,6 +21,7 @@ from .temporal import (
     sead_dating_interval,
     sead_invalid_historical_year,
     sead_rounding_hides_negative_bp,
+    sead_year_loses_integer_precision,
 )
 from .values import parse_optional_int
 
@@ -32,9 +33,13 @@ def _source_year_value(
     bounded: bool = False,
     legacy_historical_years: bool = False,
 ) -> object:
-    if sead_rounding_hides_negative_bp(value, age_type=age_type) or (
-        not legacy_historical_years
-        and sead_invalid_historical_year(value, age_type=age_type)
+    if (
+        sead_rounding_hides_negative_bp(value, age_type=age_type)
+        or (
+            not legacy_historical_years
+            and sead_invalid_historical_year(value, age_type=age_type)
+        )
+        or (bounded and sead_year_loses_integer_precision(value))
     ):
         return copy.deepcopy(value)
     parsed = parse_optional_int(value)
@@ -155,6 +160,7 @@ def _build_analysis_entity_age_row(
     entity_age: dict[str, object],
     *,
     relation_identity: dict[str, int | None],
+    bounded: bool = False,
 ) -> dict[str, object]:
     """Retain source age fields without assigning an unqualified BP basis."""
     return {
@@ -171,6 +177,17 @@ def _build_analysis_entity_age_row(
         "age_older": parse_optional_int(entity_age.get("age_older")),
         "age_younger": parse_optional_int(entity_age.get("age_younger")),
         "age_range": clean_optional_text(entity_age.get("age_range")),
+        **(
+            {
+                "source_age_values": {
+                    field: copy.deepcopy(entity_age[field])
+                    for field in ("age", "age_younger", "age_older", "age_range")
+                    if field in entity_age
+                }
+            }
+            if bounded
+            else {}
+        ),
         "time_start_bp": None,
         "time_end_bp": None,
     }

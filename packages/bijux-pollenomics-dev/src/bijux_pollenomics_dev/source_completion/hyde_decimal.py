@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 from decimal import Decimal, InvalidOperation
+import re
 
 _MAX_TOKEN_LENGTH = 512
 _MAX_DIGITS = 256
 _MAX_EXPONENT = 1024
+_AREA_TOKEN = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?\Z")
 
 
 def parse_area(token: str) -> Decimal:
     """Admit finite nonnegative source areas at a bounded decimal scale."""
     if len(token) > _MAX_TOKEN_LENGTH:
         raise ValueError("HYDE area token exceeds the supported length")
+    if _AREA_TOKEN.fullmatch(token) is None:
+        raise ValueError("HYDE area token is not a supported decimal numeral")
     try:
         value = Decimal(token)
     except InvalidOperation as error:

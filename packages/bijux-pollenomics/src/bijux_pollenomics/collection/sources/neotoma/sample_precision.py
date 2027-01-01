@@ -1,4 +1,4 @@
-"""Refuse changed IDs in native dataset sample rows."""
+"""Refuse changed identities and depths in native dataset sample rows."""
 
 from decimal import Decimal, InvalidOperation
 import json
@@ -20,7 +20,7 @@ def _rows(value: object) -> list[Any]:
     return value if isinstance(value, list) else []
 
 
-def _sample_ids(payload: object) -> list[object]:
+def _sample_values(payload: object, field: str) -> list[object]:
     obj = _mapping(payload)
     roots = _rows(obj.get("rows")) + _rows(obj.get("data"))
     if "site" in obj:
@@ -30,38 +30,44 @@ def _sample_ids(payload: object) -> list[object]:
         site = _mapping(_mapping(root).get("site"))
         dataset = _mapping(native_dataset(site))
         for sample in _rows(dataset.get("samples")):
-            values.append(_mapping(sample).get("sampleid"))
+            values.append(_mapping(sample).get(field))
     return values
 
 
-def _check(value: object) -> None:
+def _check(value: object, field: str) -> None:
     if not isinstance(value, _FloatToken):
         return
     number = float(value)
     if not math.isfinite(number):
-        raise ValueError("Neotoma sample identity loses precision before admission")
+        raise ValueError(f"Neotoma sample {field} loses precision before admission")
     if number == 0:
         mantissa = value.lower().split("e", 1)[0]
         if any(digit in "123456789" for digit in mantissa):
-            raise ValueError("Neotoma sample identity loses precision before admission")
+            raise ValueError(f"Neotoma sample {field} loses precision before admission")
         return
     try:
         normalized = (
             Decimal(int(number)) if number.is_integer() else Decimal(str(number))
         )
         if Decimal(value) != normalized:
-            raise ValueError("Neotoma sample identity loses precision before admission")
+            raise ValueError(f"Neotoma sample {field} loses precision before admission")
     except InvalidOperation as error:
         raise ValueError(
-            "Neotoma sample identity precision exponent is unsupported"
+            f"Neotoma sample {field} precision exponent is unsupported"
         ) from error
 
 
 def check_native_sample_tokens(content: bytes | str, parsed: object) -> None:
-    """Check source IDs in nested collection-unit samples before projection."""
-    if any(isinstance(value, float) for value in _sample_ids(parsed)):
+    """Refuse numeric IDs or depths whose decimal value changed on decoding."""
+    fields = (("sampleid", "identity"), ("depth", "depth"))
+    if any(
+        isinstance(value, float)
+        for field, _ in fields
+        for value in _sample_values(parsed, field)
+    ):
         tokens = json.loads(
             content, parse_float=_FloatToken, parse_constant=_FloatToken
         )
-        for value in _sample_ids(tokens):
-            _check(value)
+        for field, label in fields:
+            for value in _sample_values(tokens, field):
+                _check(value, label)

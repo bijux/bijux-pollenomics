@@ -15,6 +15,7 @@ from bijux_pollenomics.collection.sources.sead.evidence.normalization.site_conte
     normalize_sead_rows,
 )
 from bijux_pollenomics.reporting.map_document.evidence_projection.sead.partial_period_comparison import (
+    _declared_interval_disposition,
     compare_partial_period_sites,
 )
 
@@ -96,7 +97,27 @@ def test_comparison_uses_native_projection_without_mutating_inputs():
     assert site["reconciled"]["admission"] == "contextual"
     assert site["reconciled"]["summary_label"] == "Quaternary"
     assert site["reconciled"]["time_label"] == ""
+    assert site["declared_interval_disposition"] == "withdrawn"
     assert "caller validates" in result["scope"]
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "admission", "expected"),
+    [
+        ([100, 200], [100, 200], "contextual", "unchanged"),
+        ([100, 200], [101, 200], "contextual", "changed"),
+        ([100, 200], [None, None], "contextual", "withdrawn"),
+        ([None, None], [100, 200], "contextual", "introduced"),
+        ([None, None], [None, None], "contextual", "unavailable"),
+        ([100, 200], [100, 200], "refused", "incomparable"),
+    ],
+)
+def test_declared_interval_disposition_does_not_imply_admitted_support(
+    before, after, admission, expected
+):
+    retained = {"declared_interval_bp": before, "admission": admission}
+    reconciled = {"declared_interval_bp": after, "admission": "contextual"}
+    assert _declared_interval_disposition(retained, reconciled) == expected
 
 
 @pytest.mark.parametrize(

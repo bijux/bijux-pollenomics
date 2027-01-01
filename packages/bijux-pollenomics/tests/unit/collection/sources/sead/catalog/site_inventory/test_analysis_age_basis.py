@@ -129,3 +129,32 @@ def test_comparable_dating_range_remains_when_entity_age_is_unresolved(
     ) == (300, 400)
     refresh_sead_repository_rows([site])
     assert (site["numeric_time_start_bp"], site["numeric_time_end_bp"]) == (300, 400)
+
+
+def test_bounded_entity_age_keeps_literal_values_and_unresolved_ownership() -> None:
+    tables = _tables()
+    age = tables["tbl_analysis_entity_ages"][0]
+    age.update(
+        age=100.5,
+        age_younger=None,
+        age_older="101.25",
+        dating_specifier="Chosen_Period",
+        chronology_id=None,
+    )
+    sites = deepcopy(tables["tbl_sites"])
+    populate_sead_site_inventory_from_reader(
+        sites, reader=MappingSeadTableReader(tables), bounded=True
+    )
+    row = sites[0]["analysis_entity_age_rows"][0]
+    assert row["source_age_values"]["age"] == 100.5
+    assert row["source_age_values"]["age_younger"] is None
+    assert row["source_age_values"]["age_older"] == "101.25"
+    claim = next(
+        c
+        for c in normalize_sead_chronology_claims(
+            [sites[0]], provenance_record_id="fixture", build_id="fixture", bounded=True
+        )
+        if c["claim_type"] == "analysis_entity_age"
+    )
+    assert claim["source_age_value"]["source_age_values"] == row["source_age_values"]
+    assert claim["chronology_eligibility"] == "refused"

@@ -104,6 +104,8 @@ def time_density_matches_facet(
     time_max_bp = _nonnegative_number(facet.get("time_max_bp"))
     if node_count is None or observation_denominator is None:
         return False
+    if (node_count == 0) != (observation_denominator == 0):
+        return False
     if node_count == 0:
         if facet.get("time_min_bp") is not None or facet.get("time_max_bp") is not None:
             return False
@@ -118,8 +120,25 @@ def time_density_matches_facet(
     previous_younger: float | int | None = None
     covered_node_references = 0
     covered_observation_references = 0
+    boundaries = (
+        [
+            time_min_bp + ((time_max_bp - time_min_bp) * index / TIME_DENSITY_BIN_COUNT)
+            for index in range(TIME_DENSITY_BIN_COUNT + 1)
+        ]
+        if expected_bin_count == TIME_DENSITY_BIN_COUNT
+        and time_min_bp is not None
+        and time_max_bp is not None
+        else []
+    )
+    if boundaries:
+        boundaries[0] = time_min_bp
+        boundaries[-1] = time_max_bp
     for ordinal, row in enumerate(bins):
-        if not isinstance(row, Mapping) or row.get("ordinal") != ordinal:
+        if (
+            not isinstance(row, Mapping)
+            or type(row.get("ordinal")) is not int
+            or row.get("ordinal") != ordinal
+        ):
             return False
         younger_bp = _nonnegative_number(row.get("younger_bp"))
         older_bp = _nonnegative_number(row.get("older_bp"))
@@ -141,6 +160,16 @@ def time_density_matches_facet(
             return False
         if ordinal == 0 and older_bp != time_max_bp:
             return False
+        if boundaries and (
+            younger_bp != boundaries[TIME_DENSITY_BIN_COUNT - ordinal - 1]
+            or older_bp != boundaries[TIME_DENSITY_BIN_COUNT - ordinal]
+        ):
+            return False
+        if node_count == 1 and (
+            bin_node_count != 1
+            or bin_observation_denominator != observation_denominator
+        ):
+            return False
         if previous_younger is not None and older_bp != previous_younger:
             return False
         previous_younger = younger_bp
@@ -153,6 +182,22 @@ def time_density_matches_facet(
             and covered_observation_references >= observation_denominator
         )
     )
+
+
+def time_density_matches_nodes(
+    density: object, nodes: Sequence[SourceChronologyNode]
+) -> bool:
+    """Recompute incidence from uniquely owned source nodes for exact comparison."""
+    if len({node.node_id for node in nodes}) != len(nodes):
+        return False
+    observations = [identity for node in nodes for identity in node.observation_ids]
+    if len(set(observations)) != len(observations):
+        return False
+    if not isinstance(density, Mapping) or not time_density_matches_facet(
+        density, density
+    ):
+        return False
+    return dict(density) == build_time_density(nodes)
 
 
 def _nonnegative_integer(value: object) -> int | None:
@@ -225,4 +270,5 @@ __all__ = [
     "TIME_DENSITY_SCHEMA_VERSION",
     "build_time_density",
     "time_density_matches_facet",
+    "time_density_matches_nodes",
 ]

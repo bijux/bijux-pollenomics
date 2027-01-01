@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from math import isfinite
-from typing import Final
+from typing import Final, cast
 
 from bijux_pollenomics.analysis.propagation.source_chronology import (
     SourceChronologyNode,
@@ -16,7 +17,7 @@ from .source_label_presets import (
     NEOTOMA_SOURCE_LABEL_TAXA,
     build_neotoma_source_label_preset_catalog,
 )
-from .time_density import time_density_matches_facet
+from .time_density import time_density_matches_facet, time_density_matches_nodes
 
 FACET_SCHEMA_VERSION: Final = "neotoma-source-chronology-facets.v4"
 PRESET_ACCOUNTABILITY_SCHEMA_VERSION: Final = (
@@ -43,6 +44,7 @@ def validate_facet_accountability(
     expected_node_level: str,
     source_snapshot_id: str,
     build_id: str,
+    source_nodes: Sequence[SourceChronologyNode] | None = None,
 ) -> None:
     """Validate the complete identity-bound v4 facet-accountability contract."""
     if expected_node_level not in _NODE_LEVELS:
@@ -54,6 +56,10 @@ def validate_facet_accountability(
         raise ValueError("facet accountability schema or node level changed")
     _validate_no_scientific_promotion(metadata)
     _validate_aggregate(metadata, density_required=True)
+    if source_nodes is not None and not time_density_matches_nodes(
+        metadata.get("time_density"), source_nodes
+    ):
+        raise ValueError("facet time density differs from source-node incidence")
     for key in ("source_ecological_codes", "source_taxa"):
         rows = metadata.get(key)
         if not isinstance(rows, list):
@@ -81,6 +87,54 @@ def validate_facet_accountability(
         source_snapshot_id=source_snapshot_id,
         build_id=build_id,
     )
+    if source_nodes is not None:
+        if any(
+            node.node_level != expected_node_level
+            or node.source_snapshot_id != source_snapshot_id
+            or node.build_id != build_id
+            for node in source_nodes
+        ):
+            raise ValueError("facet source-node identity differs")
+        by_code: dict[object, list[SourceChronologyNode]] = defaultdict(list)
+        by_taxon: dict[tuple[object, object, object], list[SourceChronologyNode]] = (
+            defaultdict(list)
+        )
+        by_taxon_id: dict[object, list[SourceChronologyNode]] = defaultdict(list)
+        for node in source_nodes:
+            by_code[node.source_ecological_group].append(node)
+            by_taxon[
+                (node.feature_key, str(node.source_taxon_id), node.source_reported_name)
+            ].append(node)
+            by_taxon_id[node.source_taxon_id].append(node)
+        for row in cast(list[Mapping[str, object]], code_rows):
+            selected = by_code.get(row["value"], [])
+            if not time_density_matches_nodes(row.get("time_density"), selected):
+                raise ValueError(
+                    "facet time density differs from source-node incidence"
+                )
+        for row in cast(list[Mapping[str, object]], taxon_rows):
+            selected = by_taxon.get(
+                (row["value"], row["source_taxon_id"], row["label"]), []
+            )
+            if not time_density_matches_nodes(row.get("time_density"), selected):
+                raise ValueError(
+                    "facet time density differs from source-node incidence"
+                )
+        if expected_node_level == "source_taxon":
+            accountability = cast(
+                Mapping[str, object], metadata["source_label_preset_accountability"]
+            )
+            presets = cast(list[Mapping[str, object]], accountability["presets"])
+            union = cast(Mapping[str, object], accountability["union"])
+            for row in [*presets, union]:
+                members = cast(list[int], row["member_taxon_ids"])
+                selected = [
+                    node for member in members for node in by_taxon_id.get(member, [])
+                ]
+                if not time_density_matches_nodes(row.get("time_density"), selected):
+                    raise ValueError(
+                        "facet time density differs from source-node incidence"
+                    )
 
 
 def _validate_aggregate(

@@ -151,7 +151,7 @@ def materialize_repository_collection_snapshot(
     """Refresh the checked-in collection summary and contract surfaces in place."""
     summary = build_repository_collection_summary(output_root, version=version)
     write_data_contract_surfaces(summary)
-    write_collection_summary(summary)
+    write_collection_summary(summary, validate_stage=True)
     return summary
 
 
@@ -164,5 +164,5 @@ def materialize_repository_source_summary_products(
     summary = build_repository_collection_summary(output_root, version=version)
     write_source_family_contract(summary)
     write_source_family_state_matrix(summary)
-    write_collection_summary(summary)
+    write_collection_summary(summary, validate_stage=True)
     return summary

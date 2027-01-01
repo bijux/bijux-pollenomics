@@ -71,6 +71,7 @@ def build_facet_metadata(
         expected_node_level=node_level,
         source_snapshot_id=source_snapshot_id,
         build_id=build_id,
+        source_nodes=selected,
     )
     return metadata
 

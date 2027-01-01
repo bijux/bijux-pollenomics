@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from typing import TypedDict
 
+import pytest
+
 from bijux_pollenomics.collection.contracts.capabilities import (
     build_source_capability_contract_payload,
 )
@@ -290,7 +292,8 @@ def test_reference_metrics_reject_corrupt_identity_and_denominators(
             for row in build_source_family_state_rows(output_root, counts={})
             if row.source_key == "empd2"
         )
-        assert row.reviewed_status == "missing"
+        assert row.reviewed_status == "invalid"
+        assert "invalid_review_surface" in row.blocking_reasons
 
 
 def test_reference_review_requires_canonical_unique_json_keys(tmp_path: Path) -> None:
@@ -313,8 +316,35 @@ def test_reference_review_requires_canonical_unique_json_keys(tmp_path: Path) ->
                 for row in build_source_family_state_rows(output_root, counts={})
                 if row.source_key == source_key
             )
-            assert row.reviewed_status == "missing"
+            assert row.reviewed_status == "invalid"
             assert set(row.coverage_metrics.values()) == {None}
+
+
+@pytest.mark.parametrize("source_key", ["empd2", "nfi"])
+def test_reference_review_distinguishes_absent_invalid_and_valid(
+    tmp_path: Path, source_key: str
+) -> None:
+    output_root = tmp_path / "data"
+    path = output_root / source_key / "review/country_coverage_evidence.json"
+
+    def state():
+        return next(
+            row
+            for row in build_source_family_state_rows(output_root, counts={})
+            if row.source_key == source_key
+        )
+
+    assert state().reviewed_status == "missing"
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"not-json")
+    invalid = state()
+    assert invalid.reviewed_status == "invalid"
+    assert "invalid_review_surface" in invalid.blocking_reasons
+    assert invalid.authority_status == "review_required"
+    path.write_bytes(_canonical_bytes(_coverage_evidence(source_key)))
+    valid = state()
+    assert valid.reviewed_status == "present"
+    assert valid.authority_status == "review_required"
 
 
 def test_reference_review_hook_does_not_change_existing_family_layers(

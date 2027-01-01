@@ -86,6 +86,7 @@ def project_site_chronology(
         analysis_entity_age_rows_by_site.setdefault(site_id, []).append(
             _build_analysis_entity_age_row(
                 entity_age,
+                bounded=bounded,
                 relation_identity=_analysis_entity_relation_identity(
                     analysis_entity_id,
                     physical_sample_id_by_analysis_entity_id=relations.physical_sample_by_analysis_entity,

@@ -11,9 +11,65 @@ from bijux_pollenomics.reporting.source_chronology.time_density import (
     TIME_DENSITY_BIN_COUNT,
     build_time_density,
     time_density_matches_facet,
+    time_density_matches_nodes,
 )
 
 from .support import source_result
+
+
+def test_empty_facet_cannot_claim_observations() -> None:
+    density = build_time_density([])
+    density["observation_denominator"] = 5
+    assert not time_density_matches_facet(density, density)
+
+
+def test_single_node_requires_canonical_grid_and_continuous_incidence() -> None:
+    source = next(
+        node
+        for node in source_result().nodes
+        if node.node_level == "source_sample_presence"
+    )
+    node = replace(source, younger_bp=0, older_bp=120)
+    density = build_time_density([node])
+    assert time_density_matches_facet(density, density)
+    assert time_density_matches_nodes(density, [node])
+    hole = deepcopy(density)
+    hole["bins"][4]["node_count"] = 0
+    hole["bins"][4]["observation_denominator"] = 0
+    assert not time_density_matches_facet(hole, density)
+    assert not time_density_matches_nodes(hole, [node])
+    shifted = deepcopy(density)
+    shifted["bins"][0]["younger_bp"] = 115
+    shifted["bins"][1]["older_bp"] = 115
+    assert not time_density_matches_facet(shifted, density)
+    assert not time_density_matches_nodes(shifted, [node])
+
+
+def test_source_incidence_detects_fabricated_bins_and_duplicate_owner() -> None:
+    source = next(
+        node
+        for node in source_result().nodes
+        if node.node_level == "source_sample_presence"
+    )
+    nodes = [
+        replace(source, node_id="a", observation_ids=("a",), younger_bp=0, older_bp=0),
+        replace(
+            source, node_id="b", observation_ids=("b",), younger_bp=120, older_bp=120
+        ),
+    ]
+    density = build_time_density(nodes)
+    assert time_density_matches_nodes(density, nodes)
+    changed = deepcopy(density)
+    for row in changed["bins"]:
+        row["node_count"] = row["observation_denominator"] = 2
+    assert not time_density_matches_nodes(changed, nodes)
+    assert not time_density_matches_nodes(
+        build_time_density([nodes[0], nodes[0]]), [nodes[0], nodes[0]]
+    )
+    duplicate_observation = [nodes[0], replace(nodes[1], observation_ids=("a",))]
+    assert not time_density_matches_nodes(
+        build_time_density(duplicate_observation), duplicate_observation
+    )
 
 
 def test_empty_density_has_no_invented_extent_or_bins() -> None:

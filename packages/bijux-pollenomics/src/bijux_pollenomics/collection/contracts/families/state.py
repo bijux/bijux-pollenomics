@@ -137,7 +137,7 @@ def _layer_status(output_root: Path, contract: SourceFamilyLayerContract) -> str
         return (
             "present"
             if valid_reference_review_bytes(content, source_key)
-            else "missing"
+            else "invalid"
         )
     has_evidence = all(
         _path_has_governed_content(_resolve_repository_path(output_root, artifact_path))
@@ -228,6 +228,8 @@ def _blocking_reasons(
         reasons.append("missing_normalized_outputs")
     if reviewed_status == "missing":
         reasons.append("missing_review_surface")
+    elif reviewed_status == "invalid":
+        reasons.append("invalid_review_surface")
     if published_status == "missing":
         reasons.append("missing_published_surface")
     if authority_status == "refused":

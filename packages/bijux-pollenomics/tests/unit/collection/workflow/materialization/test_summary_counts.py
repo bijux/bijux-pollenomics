@@ -118,3 +118,31 @@ def test_stage_matrix_keeps_the_summary_population_after_source_changes(
         }
         for row in persisted["source_family_state_rows"]
     ]
+
+
+def test_checked_summary_refuses_another_stage_generation(tmp_path: Path) -> None:
+    from bijux_pollenomics.collection.workflow.materialization.contracts import (
+        write_source_family_state_matrix,
+    )
+    from bijux_pollenomics.collection.workflow.materialization.repository_snapshot import (
+        build_repository_collection_summary,
+    )
+
+    root = tmp_path / "data"
+    root.mkdir()
+    before = build_repository_collection_summary(root)
+    before.summary_path.write_bytes(b"previous summary")
+    normalized = root / "neotoma/normalized/nordic_pollen_sites.geojson"
+    normalized.parent.mkdir(parents=True)
+    normalized.write_text(
+        '{"type":"FeatureCollection","features":[]}', encoding="utf-8"
+    )
+    after = build_repository_collection_summary(root)
+    write_source_family_state_matrix(after)
+    with pytest.raises(ValueError, match="Source-family shared field differs"):
+        write_collection_summary(before, validate_stage=True)
+    assert before.summary_path.read_bytes() == b"previous summary"
+    write_collection_summary(after, validate_stage=True)
+    assert validate_collection_summary_file(after.summary_path)[
+        "source_family_state_rows"
+    ]

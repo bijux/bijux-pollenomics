@@ -10,6 +10,9 @@ from pathlib import Path
 
 import pytest
 
+from bijux_pollenomics.collection.sources.landclim.published_inventory import (
+    read_landclim_published_inventory,
+)
 from bijux_pollenomics.core.geospatial.distance import EARTH_RADIUS_KM
 from bijux_pollenomics_dev.source_completion.swedish_model_lineage import (
     COHORT,
@@ -48,6 +51,36 @@ def test_published_grid_lineage_is_replayable(tmp_path: Path) -> None:
         for row in report["targets"]
         if row["independent_model_validation"] == "unassessed"
     } == {"Finjasjön"}
+
+
+def test_target_window_roster_matches_authenticated_published_archive() -> None:
+    inventory = read_landclim_published_inventory(
+        REPOSITORY / "data/landclim/raw",
+        predecessor_receipt=REPOSITORY
+        / "data/landclim/provenance/landclim-raw-predecessor.json",
+    )
+    assert (
+        inventory.archive_sha256
+        == "c585f0691ad95342b8aba083b90fe91dc398f985b6b7fbc19561299389c4fb86"
+    )
+    rows = _synthesis_rows(REPOSITORY / SYNTHESIS)
+    by_target: dict[str, list[dict[str, str]]] = {}
+    for row in rows:
+        by_target.setdefault(row["target_name"], []).append(row)
+    assert len(by_target) == 6
+    for target_rows in by_target.values():
+        grids = {row["landclim_grid_record_id"] for row in target_rows}
+        assert len(grids) == 1
+        source = [record for record in inventory.records if record.cell_id in grids]
+        assert len(source) == 25
+        published_windows = {
+            record.time_window.removesuffix(" BP") for record in source
+        }
+        projected_windows = {
+            f"{row['time_start_bp']}-{row['time_end_bp']}" for row in target_rows
+        }
+        assert len(target_rows) == len(published_windows) == 25
+        assert projected_windows == published_windows
 
 
 def test_changed_site_sample_count_refuses_identity(tmp_path: Path) -> None:
@@ -196,6 +229,49 @@ def _replace_csv(path: Path, rows: list[dict[str, str]]) -> None:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+
+
+def test_coupled_record_changes_cannot_override_grid_and_window_identity(
+    tmp_path: Path,
+) -> None:
+    _stage_lineage_inputs(tmp_path)
+    rows = _synthesis_rows(tmp_path / SYNTHESIS)
+    original = rows[0]["landclim_record_id"]
+    foreign = "937075:999:0-100-bp"
+    for row in rows:
+        if row["landclim_record_id"] == original:
+            row["landclim_record_id"] = foreign
+    _replace_csv(tmp_path / SYNTHESIS, rows)
+    path = tmp_path / MODELED_WINDOWS
+    data = json.loads(path.read_bytes())
+    feature = next(
+        f for f in data["features"] if f["properties"]["record_id"] == original
+    )
+    feature["properties"]["record_id"] = foreign
+    path.unlink()
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="window.*identity"):
+        publish(tmp_path, tmp_path / "output")
+    assert not (tmp_path / "output").exists()
+
+
+def test_coupled_window_omission_is_not_a_complete_roster(tmp_path: Path) -> None:
+    _stage_lineage_inputs(tmp_path)
+    rows = _synthesis_rows(tmp_path / SYNTHESIS)
+    removed = rows[0]["landclim_record_id"]
+    _replace_csv(
+        tmp_path / SYNTHESIS, [r for r in rows if r["landclim_record_id"] != removed]
+    )
+    path = tmp_path / MODELED_WINDOWS
+    data = json.loads(path.read_bytes())
+    data["features"] = [
+        f for f in data["features"] if f["properties"]["record_id"] != removed
+    ]
+    path.unlink()
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="source window roster"):
+        publish(tmp_path, tmp_path / "output")
+    assert not (tmp_path / "output").exists()
 
 
 @pytest.mark.parametrize(

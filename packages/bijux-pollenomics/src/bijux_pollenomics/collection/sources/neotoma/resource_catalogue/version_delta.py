@@ -326,6 +326,15 @@ def _overlapping_sample_datums(
         comparisons.append(
             {"reported_identity": json.loads(key), "changed_fields": changes}
         )
+
+    def occurrences(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        values = [
+            {name: _field(row, name) for name in ("value", "units")} for row in rows
+        ]
+        return sorted(
+            values, key=lambda value: json.dumps(value, sort_keys=True, allow_nan=False)
+        )
+
     return {
         "status": "compared_reported_ids",
         "overlapping_ids": comparisons,
@@ -336,6 +345,16 @@ def _overlapping_sample_datums(
             json.loads(key) for key in sorted(set(b) - set(a) - ambiguous)
         ],
         "ambiguous_ids": [json.loads(key) for key in sorted(ambiguous)],
+        "ambiguous_occurrences": [
+            {
+                "reported_identity": json.loads(key),
+                "current_count": len(a.get(key, ())),
+                "doi_frozen_count": len(b.get(key, ())),
+                "current_occurrences": occurrences(a.get(key, [])),
+                "doi_frozen_occurrences": occurrences(b.get(key, [])),
+            }
+            for key in sorted(ambiguous)
+        ],
         "unresolved_taxon_ids": {"current": a_unknown, "doi_frozen": b_unknown},
     }
 

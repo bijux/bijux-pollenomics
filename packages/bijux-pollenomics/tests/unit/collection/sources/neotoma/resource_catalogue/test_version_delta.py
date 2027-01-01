@@ -157,6 +157,36 @@ def test_same_reported_datum_id_compares_values_and_qualifies_duplicates() -> No
     assert datums["unresolved_taxon_ids"]["doi_frozen"]["null_taxon_id"] == 1
 
 
+def test_ambiguous_datum_occurrences_keep_multiplicity_without_pairing() -> None:
+    first = {"taxonid": 7, "element": "pollen", "value": 1, "units": "NISP"}
+    second = {"taxonid": 7, "element": "pollen", "value": 1, "units": None}
+    left = [{"sampleid": 4, "datum": [first, first, second]}]
+    right = [{"sampleid": 4, "datum": [first, second]}]
+    result = version_delta.compare_payloads(*payloads(left, right))
+    datums = result["overlapping_id_fields"][0]["datum_ids"]
+    [group] = datums["ambiguous_occurrences"]
+    assert group["current_count"] == 3 and group["doi_frozen_count"] == 2
+    assert len(group["current_occurrences"]) == 3
+    assert (
+        group["current_occurrences"].count(
+            {
+                "value": {"present": True, "value": 1},
+                "units": {"present": True, "value": "NISP"},
+            }
+        )
+        == 2
+    )
+    assert datums["overlapping_ids"] == []
+    assert (
+        datums
+        == version_delta.compare_payloads(
+            *payloads(
+                [{"sampleid": 4, "datum": list(reversed(left[0]["datum"]))}], right
+            )
+        )["overlapping_id_fields"][0]["datum_ids"]
+    )
+
+
 def test_missing_and_null_datum_rosters_are_not_empty_observations() -> None:
     current, frozen = payloads(
         [{"sampleid": 1}, {"sampleid": 2, "datum": None}],

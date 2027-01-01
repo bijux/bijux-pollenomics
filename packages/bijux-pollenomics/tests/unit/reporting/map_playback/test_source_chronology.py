@@ -226,7 +226,10 @@ def test_density_refuses_a_missing_interior_feature_contribution(level: int) -> 
     assert isinstance(bins, list) and isinstance(bins[4], dict)
     bins[4]["node_count"] = 0
     bins[4]["observation_denominator"] = 0
-    with pytest.raises(PlaybackContractError, match="density differs from features"):
+    with pytest.raises(
+        PlaybackContractError,
+        match="density differs from features|facet accountability is incompatible",
+    ):
         build_source_chronology_storyboards(layers, countries=NORDIC_COUNTRIES)
 
 
