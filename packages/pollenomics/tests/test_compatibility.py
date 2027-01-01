@@ -72,6 +72,13 @@ class PollenomicsCompatibilityTests(unittest.TestCase):
             getattr(alias, missing_name)
 
     def test_import_surface_re_exports_runtime_api(self) -> None:
+        import bijux_pollenomics as runtime
+        import pollenomics as alias
+
+        self.assertEqual(alias.__all__, runtime.__all__)
+        for name in runtime.__all__:
+            if name != "__version__":
+                self.assertIs(getattr(alias, name), getattr(runtime, name), name)
         self.assertTrue(callable(collect_data))
         self.assertIsInstance(__version__, str)
 

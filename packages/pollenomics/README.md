@@ -73,7 +73,7 @@ Libraries and durable architecture records should normally use the canonical
 name. An application can use the short name consistently when its invocation
 provenance records both installed distributions.
 
-## Compatibility contract
+## Compatibility contract v1
 
 The short executable dispatches to the canonical command implementation. The
 short import resolver forwards runtime submodules and public names:
@@ -104,6 +104,14 @@ The compatibility promise covers command dispatch, import forwarding, and
 top-level public names for a compatible release pair. It does not create
 alias-specific artifact formats, identifiers, configuration, scientific
 decisions, write roots, or publication caveats.
+
+The supported top-level names are the canonical runtime's published `__all__`;
+`__version__` identifies the alias distribution, while the other names forward
+to the runtime. The documented submodules and local facades above are supported for the
+compatible release pair. Other forwarded implementation modules may be
+importable but are not an independent stability promise. A release that
+deprecates a supported alias must identify its replacement and migration in its
+release notes before removing it.
 
 ## Record A Short-Name Run
 
