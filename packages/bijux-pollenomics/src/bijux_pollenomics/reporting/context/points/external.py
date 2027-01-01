@@ -66,12 +66,12 @@ def build_external_point_layer(
             "latitude": latitude,
             "longitude": longitude,
             "country": _export_country(properties),
-            "title": native_title or str(properties.get("name", "")).strip(),
-            "subtitle": str(properties.get("category", "")).strip(),
+            "title": native_title or _optional_text(properties.get("name")),
+            "subtitle": _optional_text(properties.get("category")),
             "popup_rows": popup_rows,
-            "source_url": str(properties.get("source_url", "")).strip(),
+            "source_url": _optional_text(properties.get("source_url")),
             "evidence_row_id": native_record_id
-            or str(properties.get("record_id", "")).strip(),
+            or _optional_text(properties.get("record_id")),
             "media_links": normalize_media_links(properties.get("media_links", [])),
             **feature_time_payload(properties),
         }
@@ -126,6 +126,11 @@ def build_external_point_layer(
 __all__ = ["build_external_point_layer"]
 
 
+def _optional_text(value: object) -> str:
+    """Keep JSON null absent while preserving explicitly supplied text."""
+    return "" if value is None else str(value).strip()
+
+
 def _export_country(properties: dict[str, object]) -> str:
     """Retain declared native geography without coordinate or label inference."""
     schema = properties.get("schema_version")
@@ -135,7 +140,7 @@ def _export_country(properties: dict[str, object]) -> str:
         LOCALITY_SCHEMA,
         "adna-locality-summary-export.v1",
     }:
-        return str(properties.get("country", "")).strip()
+        return _optional_text(properties.get("country"))
     if schema == LOCALITY_SCHEMA:
         validate_locality_export_identity(properties)
     identity = properties.get("locality_identity", properties.get("identity"))
