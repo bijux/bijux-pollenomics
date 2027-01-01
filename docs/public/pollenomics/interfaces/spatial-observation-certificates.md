@@ -49,3 +49,21 @@ Swedish land mask. Tests also check a deterministic active path, a disconnected
 graph and equality to the threshold. Independence would be an additional
 assumption, not a consequence of marginal probabilities. No source-qualified
 joint field, Swedish mask or historical corridor is asserted here.
+
+## Area-weighted tile error
+
+For disjoint tiles on one declared common physical support, let original areas
+`aᵢ≥0`, cover `0≤vᵢ≤1`, `A=Σaᵢ>0`, and mean `m=Σaᵢvᵢ/A`. Suppose
+simplification changes area and value by at most `δaᵢ` and `δvᵢ`, and
+`Bmin=A−Σδaᵢ>0`. Both denominators are then positive. Without assuming errors
+are independent, the triangle inequality gives
+
+`|m'−m| ≤ [Σ(aᵢδvᵢ+δaᵢ|vᵢ|+δaᵢδvᵢ) + |m|Σδaᵢ] / Bmin`.
+
+This conservative bound need not be sharp, and it accounts only for declared
+simplification errors, not reconstruction uncertainty or unmodeled overlap.
+Synthetic support is two disjoint tiles A and B with areas 2 and 1, cover 1/4
+and 3/4. The tests check unchanged, value-only, area-only and joint changes,
+as well as refusal when a positive denominator is not guaranteed. Tile identity,
+land mask, area units and simplification errors must be qualified before this
+formula is applied to a Swedish atlas.
