@@ -57,7 +57,38 @@ def test_inconsistent_shapes_and_asymmetry_are_refused() -> None:
 
 
 def test_unrepresentable_moments_are_refused() -> None:
-    with pytest.raises(ValueError, match="floating-point range"):
+    with pytest.raises(ValueError, match="numerical range"):
         positive_increment_moments((F(-1000),), ((F(1),),))
-    with pytest.raises(ValueError, match="floating-point range"):
+    with pytest.raises(ValueError, match="numerical range"):
         positive_increment_moments((F(1000),), ((F(1),),))
+    with pytest.raises(ValueError, match="numerical range"):
+        positive_increment_moments((F(0),), ((F(0),),), initial_age=F(10**16))
+    with pytest.raises(ValueError, match="numerical range"):
+        positive_increment_moments((F(0),), ((F(0),),), initial_variance=F(1, 10**400))
+
+
+def test_tiny_singular_anticorrelation_retains_positive_variance() -> None:
+    value = F(1, 10**16)
+    result = positive_increment_moments(
+        (F(0), F(0)), ((value, -value), (-value, value))
+    )
+    # For Z2 = -Z1, Var(exp(Z1) + exp(-Z1)) / (2 c²) tends to 1.
+    assert result.age_covariance[2][2] == pytest.approx(2e-32, rel=1e-14)
+
+
+def test_random_initial_age_may_be_correlated_with_log_increment() -> None:
+    result = positive_increment_moments(
+        (F(0),), ((F(1),),), initial_variance=F(1), initial_log_covariance=(F(1, 2),)
+    )
+    assert result.age_covariance[0][1] == pytest.approx(1 + sqrt(e) / 2)
+    assert result.age_covariance[1][1] == pytest.approx(1 + sqrt(e) + e * (e - 1))
+    with pytest.raises(ValueError, match="positive semidefinite"):
+        positive_increment_moments(
+            (F(0),), ((F(1),),), initial_variance=F(1), initial_log_covariance=(F(2),)
+        )
+
+
+def test_large_deterministic_increment_does_not_overflow_zero_covariance() -> None:
+    result = positive_increment_moments((F(460),), ((F(0),),))
+    assert result.increment_mean[0] > 1e199
+    assert result.age_covariance[1][1] == 0

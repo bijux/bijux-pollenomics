@@ -10,12 +10,15 @@ For `E[Zi] = μi` and `Cov(Zi,Zj) = Cij`, the Gaussian exponential-moment
 identity gives `mi = exp(μi + Cii/2)` and
 `Cov(exp(Zi),exp(Zj)) = mi mj (exp(Cij) - 1)`. Consequently, if initial age
 `A0` is independent of the increments, `Cov(Ai,Aj)` is `Var(A0)` plus the
-double sum of the increment covariance over `k < i, l < j`. A fixed initial
-age has zero variance. Dependence between initial age and increments is not
-represented by this interface. Singular positive-semidefinite log covariance
-is admissible. The implementation checks rational input covariance exactly;
-the exponential results are ordinary floating-point calculations rather than
-outward-rounded enclosures.
+double sum of the increment covariance over `k < i, l < j`, plus the two
+appropriate sums of `Cov(A0, exp(Zk))`. When initial age and log increments
+are jointly Gaussian, that cross covariance is `Cov(A0, Zk) mk`. A fixed
+initial age has zero variance and zero cross covariance. Singular
+positive-semidefinite joint covariance is admissible. The implementation
+checks rational input covariance exactly and evaluates moments at 100-digit
+decimal precision before conversion to floating point; the results are not
+outward-rounded enclosures. It refuses outputs that lose positive increments
+or positive cumulative variances at the returned precision.
 
 For two increments with zero log means, unit log variances, and covariance
 `1/2`, the expected increments are both `sqrt(e)`, each variance is
