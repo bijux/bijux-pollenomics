@@ -70,6 +70,15 @@ records can still describe the same publication. An unidentified link is not
 counted as a distinct identified record. Previously retained downloads remain
 at their recorded source epoch until rebuilt and published.
 
+For the retained Nordic site capture (SHA-256
+`d864d2636763c76c8ffe51983a9e5c6f8d517a0aae33ea640635bd911f7960a6`)
+and receipt-bound Nordic boundaries, 686 of the 1,925 Swedish sites have
+repeated relationships to a native bibliography ID. Holding each readiness
+tier and all other ranking keys fixed, substituting the native-ID count for the
+relationship count changes 841 ranks, with a largest absolute shift of 341
+places. This is a sensitivity comparison, not an adopted ranking policy or a
+count of distinct scholarly works.
+
 It must not be relabelled “best sites,” “most important sites,” or “active
 sites.” A low-ranked site may be archaeologically exceptional but poorly
 represented by the captured relations. A high-ranked site may simply have a
