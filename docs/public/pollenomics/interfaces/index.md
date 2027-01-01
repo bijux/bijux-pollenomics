@@ -23,6 +23,8 @@ The internal [rounded-percentage witness guide](rounded-pollen-percentages.md)
 describes a bounded scientific check; it is not an observed-count source.
 The [sample-volume guide](pollen-count-volume.md) states a separate conditional
 count model and its measurement assumptions.
+The [stopped-count guide](pollen-count-stopping.md) describes a separate
+synthetic sequential counting protocol.
 The [residual-covariance guide](residual-covariance-order.md) describes a
 finite synthetic sensitivity comparison.
 The [chronology-order guide](chronology-order-probability.md) states the
