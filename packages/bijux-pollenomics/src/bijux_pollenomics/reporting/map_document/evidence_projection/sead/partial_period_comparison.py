@@ -23,6 +23,21 @@ from bijux_pollenomics.reporting.map_document.temporal_admission import (
 )
 
 
+def _declared_interval_disposition(
+    retained: Mapping[str, object], reconciled: Mapping[str, object]
+) -> str:
+    """Describe the declared envelopes, without claiming filter admission."""
+    if "refused" in (retained["admission"], reconciled["admission"]):
+        return "incomparable"
+    before = retained["declared_interval_bp"]
+    after = reconciled["declared_interval_bp"]
+    if before == [None, None]:
+        return "unavailable" if after == [None, None] else "introduced"
+    if after == [None, None]:
+        return "withdrawn"
+    return "unchanged" if before == after else "changed"
+
+
 def compare_partial_period_sites(
     cache: Mapping[str, Any],
     retained_sites: dict[str, object],
@@ -179,13 +194,18 @@ def compare_partial_period_sites(
                 for field in ("site_uuid", "country", "latitude", "longitude")
             ):
                 raise ValueError("SEAD partial-period site geography differs")
+        retained_description = describe(feature, declared_bounds[key])
+        reconciled_description = describe(revised[key], change["revised"])
         output.append(
             {
                 "site_id": site_id,
                 "site_uuid": change["site_uuid"],
-                "retained": describe(feature, declared_bounds[key]),
+                "retained": retained_description,
                 "refreshed": describe(refreshed[key], change["refreshed_baseline"]),
-                "reconciled": describe(revised[key], change["revised"]),
+                "reconciled": reconciled_description,
+                "declared_interval_disposition": _declared_interval_disposition(
+                    retained_description, reconciled_description
+                ),
             }
         )
     return {
