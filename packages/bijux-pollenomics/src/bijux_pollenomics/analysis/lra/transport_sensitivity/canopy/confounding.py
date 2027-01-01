@@ -20,21 +20,13 @@ def deposition(cover: Fraction, interception: Fraction) -> Fraction:
     return cover * (1 - interception)
 
 
-def fiber(
-    states: tuple[CanopyState, ...], observed: Fraction, anchor: Fraction | None = None
-) -> tuple[Fraction, Fraction, tuple[str, ...], tuple[str, ...]] | None:
-    """Find exact cover bounds over supplied joint states, optionally with canopy data."""
-    if (
-        not isinstance(states, tuple)
-        or not states
-        or type(observed) is not Fraction
-        or observed < 0
-    ):
-        raise ValueError("a finite state family and exact observation are required")
-    if anchor is not None and (type(anchor) is not Fraction or not 0 <= anchor <= 1):
-        raise ValueError("canopy anchor must lie in the unit interval")
+def _validated(
+    states: tuple[CanopyState, ...],
+) -> tuple[tuple[CanopyState, Fraction], ...]:
+    if not isinstance(states, tuple) or not states:
+        raise ValueError("a nonempty finite state family is required")
     names: set[str] = set()
-    matches: list[tuple[str, Fraction]] = []
+    result = []
     for state in states:
         if (
             not isinstance(state, CanopyState)
@@ -45,7 +37,34 @@ def fiber(
         ):
             raise ValueError("unique canonical state identities are required")
         names.add(state.identity)
-        actual = deposition(state.cover, state.interception)
+        result.append((state, deposition(state.cover, state.interception)))
+    return tuple(result)
+
+
+def deposition_bounds(
+    states: tuple[CanopyState, ...],
+) -> tuple[Fraction, Fraction, tuple[str, ...], tuple[str, ...]]:
+    """Optimize deposition over one jointly specified nonempty finite family."""
+    outcomes = _validated(states)
+    lo, hi = min(v for _, v in outcomes), max(v for _, v in outcomes)
+    return (
+        lo,
+        hi,
+        tuple(s.identity for s, v in outcomes if v == lo),
+        tuple(s.identity for s, v in outcomes if v == hi),
+    )
+
+
+def fiber(
+    states: tuple[CanopyState, ...], observed: Fraction, anchor: Fraction | None = None
+) -> tuple[Fraction, Fraction, tuple[str, ...], tuple[str, ...]] | None:
+    """Find exact cover bounds over supplied joint states, optionally with canopy data."""
+    if type(observed) is not Fraction or observed < 0:
+        raise ValueError("an exact nonnegative observation is required")
+    if anchor is not None and (type(anchor) is not Fraction or not 0 <= anchor <= 1):
+        raise ValueError("canopy anchor must lie in the unit interval")
+    matches: list[tuple[str, Fraction]] = []
+    for state, actual in _validated(states):
         if actual == observed and (anchor is None or state.interception == anchor):
             matches.append((state.identity, state.cover))
     if not matches:

@@ -7,6 +7,7 @@ import pytest
 from bijux_pollenomics.analysis.lra.transport_sensitivity.canopy.confounding import (
     CanopyState,
     deposition,
+    deposition_bounds,
     fiber,
     wind_response,
 )
@@ -16,6 +17,13 @@ def test_joint_canopy_fiber_and_independent_anchor() -> None:
     states = (
         CanopyState("no-canopy", Q(1, 4), Q(0)),
         CanopyState("intercepted", Q(1, 2), Q(1, 2)),
+    )
+    larger = CanopyState("larger", Q(1), Q(1, 4))
+    assert deposition_bounds(states + (larger,)) == (
+        Q(1, 4),
+        Q(3, 4),
+        ("no-canopy", "intercepted"),
+        ("larger",),
     )
     assert deposition(Q(1, 4), Q(0)) == deposition(Q(1, 2), Q(1, 2)) == Q(1, 4)
     assert fiber(states, Q(1, 4)) == (
