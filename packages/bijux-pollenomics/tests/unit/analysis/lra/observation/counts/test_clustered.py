@@ -51,3 +51,11 @@ def test_independent_marks_still_share_poisson_event_variation() -> None:
     independent_mark_covariance = Q(1, 4) - Q(1, 2) * Q(1, 2)
     assert independent_mark_covariance == 0
     assert cross_lake_covariance(Q(2), Q(2), Q(1, 2), Q(1, 2), Q(1, 4)) == Q(1, 2)
+
+
+def test_zero_event_rate_has_no_positive_mark_intensities() -> None:
+    assert (
+        compound_moments(Q(0), ((1, Q(1)),))
+        == compound_moments(Q(0), ((2, Q(1)),))
+        == (Q(0), Q(0), ())
+    )

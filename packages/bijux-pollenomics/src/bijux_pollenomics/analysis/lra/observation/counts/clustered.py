@@ -24,7 +24,7 @@ def compound_moments(
     mean = event_mean * sum((k * p for k, p in marks), Fraction(0))
     variance = event_mean * sum((k * k * p for k, p in marks), Fraction(0))
     intensities = tuple(
-        sorted((k, event_mean * p) for k, p in marks if k > 0 and p > 0)
+        sorted((k, event_mean * p) for k, p in marks if k > 0 and event_mean * p > 0)
     )
     return mean, variance, intensities
 
