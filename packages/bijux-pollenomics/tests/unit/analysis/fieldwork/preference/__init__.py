@@ -1,1 +1,0 @@
-"""Preference comparison controls."""
