@@ -202,6 +202,35 @@ def test_reveals_batch_preserves_rng_order_inputs_and_scalar_equation() -> None:
     np.testing.assert_array_equal(supplied_ppe, ppe_before)
 
 
+def test_supplied_reveals_draws_preserve_chunk_and_request_order() -> None:
+    params = pd.DataFrame({"ppe": [1.0, 2.0, 3.0], "ppe.error": [0.0, 0.0, 0.0]})
+    pollen = np.array(
+        [[20.0, 30.0, 50.0], [10.0, 20.0, 70.0], [50.0, 10.0, 40.0], [30.0, 50.0, 20.0]]
+    )
+    ppe = np.array([[1.0, 2.0, 3.0], [2.0, 2.0, 3.0], [1.0, 3.0, 3.0], [1.0, 2.0, 4.0]])
+    deposition = np.array([0.2, 0.3, 0.5])
+
+    def evaluate(indices: list[int]) -> np.ndarray:
+        return REVEALS(
+            [100, 20, 30, 50],
+            len(indices),
+            params,
+            deposition=deposition,
+            pollen_draws=pollen[indices],
+            ppe_draws=ppe[indices],
+            return_samples=True,
+        )["samples"]
+
+    whole = evaluate([0, 1, 2, 3])
+    np.testing.assert_array_equal(
+        whole, np.concatenate((evaluate([0]), evaluate([1, 2]), evaluate([3])))
+    )
+    order = [2, 0, 3, 1]
+    np.testing.assert_array_equal(evaluate(order), whole[order])
+    scalar = np.array([reveals_cover(pollen[i], ppe[i], deposition) for i in range(4)])
+    np.testing.assert_array_equal(whole, scalar)
+
+
 def test_reveals_batch_preserves_callback_order() -> None:
     events: list[str] = []
 
