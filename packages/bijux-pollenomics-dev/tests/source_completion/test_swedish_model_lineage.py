@@ -222,6 +222,25 @@ def test_coupled_record_changes_cannot_override_grid_and_window_identity(
     assert not (tmp_path / "output").exists()
 
 
+def test_coupled_window_omission_is_not_a_complete_roster(tmp_path: Path) -> None:
+    _stage_lineage_inputs(tmp_path)
+    rows = _synthesis_rows(tmp_path / SYNTHESIS)
+    removed = rows[0]["landclim_record_id"]
+    _replace_csv(
+        tmp_path / SYNTHESIS, [r for r in rows if r["landclim_record_id"] != removed]
+    )
+    path = tmp_path / MODELED_WINDOWS
+    data = json.loads(path.read_bytes())
+    data["features"] = [
+        f for f in data["features"] if f["properties"]["record_id"] != removed
+    ]
+    path.unlink()
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="source window roster"):
+        publish(tmp_path, tmp_path / "output")
+    assert not (tmp_path / "output").exists()
+
+
 @pytest.mark.parametrize(
     "changed", ["repeat", "foreign", "coordinates", "coordinates-reversed", "omission"]
 )

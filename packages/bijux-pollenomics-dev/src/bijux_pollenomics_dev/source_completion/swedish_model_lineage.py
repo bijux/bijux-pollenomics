@@ -18,6 +18,9 @@ from bijux_pollenomics.analysis.fieldwork.land_use.spatial import (
     polygon_contains,
     require_unique_grid_windows,
 )
+from bijux_pollenomics.collection.sources.landclim.catalog import (
+    time_window_from_tw_filename,
+)
 from bijux_pollenomics.core.geospatial.distance import haversine_km
 
 COHORT = Path("docs/report/pollen-reconstruction/swedish-direct-pollen/cohort.csv")
@@ -42,6 +45,16 @@ EXPECTED_COHORT = {
     "BOKE": (54001, 28872, "Bökesjön"),
 }
 NAMED_LAKE_RECORDS = frozenset({"937075:BUS", "937075:BOKE"})
+
+
+def _declared_windows() -> set[tuple[int, int]]:
+    """Use the published LandClim II window declarations, not projected rows."""
+    result = set()
+    for index in range(1, 26):
+        label = time_window_from_tw_filename(f"TW{index}.csv").removesuffix(" BP")
+        younger, older = label.split("-", 1)
+        result.add((int(younger), int(older)))
+    return result
 
 
 def _distance_km(lat_a: float, lon_a: float, lat_b: float, lon_b: float) -> float:
@@ -112,6 +125,10 @@ def _modeled_target_rows(
                     f"LandClim window record identity differs from grid and bounds: {key}"
                 )
             expected[key] = (grid, record)
+        if {
+            (key[1], key[2]) for key in expected if key[0] == name
+        } != _declared_windows():
+            raise ValueError(f"LandClim source window roster is incomplete: {name}")
     seen: set[tuple[str, int, int]] = set()
     by_target: dict[str, dict[str, str]] = {}
     for row in rows:
