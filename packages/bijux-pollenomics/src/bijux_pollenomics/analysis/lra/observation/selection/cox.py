@@ -76,6 +76,9 @@ def posterior(
             type(k) is not int or type(m) is not int or k < 0 or m < k
             for k, m in pollen
         )
+        or any(
+            count == 0 and m > 0 for count, (_, m) in zip(counts, pollen, strict=True)
+        )
     ):
         raise ValueError(
             "a normalized prior and aligned valid cell observations are required"

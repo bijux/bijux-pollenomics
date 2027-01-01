@@ -20,7 +20,9 @@ likelihood conditional on a state is
 The exponential includes the point-process integral over the entire admitted
 domain. The cell counts are the retained location observations; within-cell
 locations carry no further information under the piecewise-constant model.
-The state posterior sums this likelihood against the specified prior. In the
+A cell with no sampled sites cannot contribute pollen trials; the checker
+refuses that incompatible input. The state posterior sums this likelihood
+against the specified prior. In the
 comparison that ignores preferential selection, the pollen likelihood is
 combined with the original prior: this is not generally the correct Cox
 posterior conditional on the observed locations. The computation uses

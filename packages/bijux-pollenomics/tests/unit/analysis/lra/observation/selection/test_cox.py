@@ -57,3 +57,9 @@ def test_unrepresentable_values_fail_explicitly() -> None:
     tiny = State(F(1, 10**400), F(0), F(0), F(0), F(0))
     with pytest.raises(ValueError, match="numerical range"):
         posterior((tiny,), (F(1),), (F(0),), (F(1),), (1,), ((1, 1),))
+
+
+def test_pollen_requires_a_sampled_site_in_the_cell() -> None:
+    state = State(F(1, 2), F(0), F(0), F(0), F(0))
+    with pytest.raises(ValueError, match="cell observations"):
+        posterior((state,), (F(1),), (F(0),), (F(1),), (0,), ((1, 1),))
