@@ -42,3 +42,10 @@ def wind_coupling_bound(
     if type(drift_limit) is not Fraction or drift_limit < 0:
         raise ValueError("a finite nonnegative drift-difference bound is required")
     return duration * lipschitz * drift_limit
+
+
+def dirichlet_forward(source: Vector) -> Vector:
+    """Solve the two-interior-node centered discretization with spacing 1/3."""
+    _vector(source)
+    a, b = source
+    return (19 * a + 9 * b) / 280, (9 * a + 19 * b) / 280

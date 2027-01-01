@@ -34,3 +34,32 @@ def test_bounded_drift_and_shared_wind_control():
         wind_coupling_bound(F(3), F(2), None)
     with pytest.raises(ValueError):
         wind_coupling_bound(F(-1), F(2), F(1))
+
+
+def test_dirichlet_grid_adjoint_uses_the_same_discrete_inner_product():
+    from bijux_pollenomics.analysis.lra.transport_sensitivity.adjoint import (
+        dirichlet_forward,
+    )
+
+    direction, receiver = (F(1), F(2)), (F(3), F(5))
+    forward_direction = dirichlet_forward(direction)
+    # The exact 2-node Dirichlet matrix and its transpose coincide.
+    discrete_adjoint = dirichlet_forward(receiver)
+    left = (
+        sum((a * b for a, b in zip(receiver, forward_direction, strict=True)), F()) / 3
+    )
+    right = (
+        sum((a * b for a, b in zip(discrete_adjoint, direction, strict=True)), F()) / 3
+    )
+    assert left == right == F(173, 420)
+
+
+def test_random_shared_wind_coupling_has_nondegenerate_attaining_witness():
+    # B=0; common random drift is −1/8 or +1/8 equiprobably, while
+    # the paired alternative adds 1/8 in both worlds. Start at x=1/4.
+    def psi(x):
+        return 2 * min(x, 1 - x)
+
+    paired = ((F(1, 8), F(1, 4)), (F(3, 8), F(1, 2)))
+    mean_difference = sum((psi(b) - psi(a) for a, b in paired), F()) / 2
+    assert mean_difference == wind_coupling_bound(F(1), F(2), F(1, 8)) == F(1, 4)
