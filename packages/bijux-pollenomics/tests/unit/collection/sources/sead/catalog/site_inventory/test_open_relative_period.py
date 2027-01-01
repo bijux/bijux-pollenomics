@@ -438,3 +438,49 @@ def test_named_calendar_bounds_preserve_order(
     refresh_sead_repository_rows([site])
     assert row["source_age_bounds_status"] == status
     assert (row["time_start_bp"], row["time_end_bp"]) == interval
+
+
+@pytest.mark.parametrize("fraction", [100.4, 100.5, 100.6, "100.5"])
+@pytest.mark.parametrize("fractional_field", ["cal_age_younger", "cal_age_older"])
+def test_bounded_relative_period_preserves_fraction_without_creating_integer_span(
+    fraction: object, fractional_field: str
+) -> None:
+    bounds: dict[str, object] = {"cal_age_younger": 100, "cal_age_older": 200}
+    bounds[fractional_field] = fraction
+    row = _build_relative_period_row(
+        {"relative_date_id": 1},
+        site_id=1,
+        relative_age={"label": "CAL_PERIOD_200_100_BP", **bounds},
+        method={},
+        uncertainty={},
+        relation_identity={},
+        bounded=True,
+    )
+    assert row["source_age_bounds"] == bounds
+    assert row["source_age_bounds_status"] == "calendar"
+    assert row["interval_source"] == "unresolved"
+    assert row["time_start_bp"] is None and row["time_end_bp"] is None
+    site = {"site_id": 1, "relative_period_rows": [row]}
+    for _ in range(2):
+        refresh_sead_repository_rows([site], bounded=True)
+        assert row["source_age_bounds"] == bounds
+        assert row["time_start_bp"] is None and row["time_end_bp"] is None
+        assert site["contextual_time_start_bp"] is None
+        assert site["contextual_time_end_bp"] is None
+
+
+def test_bounded_relative_period_preserves_exact_integer_bounds() -> None:
+    row = _build_relative_period_row(
+        {"relative_date_id": 1},
+        site_id=1,
+        relative_age={
+            "label": "Example",
+            "cal_age_younger": 100.0,
+            "cal_age_older": 200,
+        },
+        method={},
+        uncertainty={},
+        relation_identity={},
+        bounded=True,
+    )
+    assert (row["time_start_bp"], row["time_end_bp"]) == (100, 200)

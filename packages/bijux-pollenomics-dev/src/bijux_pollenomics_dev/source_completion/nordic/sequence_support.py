@@ -21,6 +21,9 @@ import subprocess
 import time
 from typing import Any
 
+from bijux_pollenomics.collection.sources.neotoma.production.validation import (
+    canonical_digest,
+)
 from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
     require_absent_artifact_output,
 )
@@ -125,6 +128,106 @@ def _index(rows: Sequence[dict[str, Any]], field: str) -> dict[str, dict[str, An
     return result
 
 
+def _bind_native_age_claim(
+    claim: Mapping[str, Any], source_ages: Sequence[Mapping[str, Any]]
+) -> Any:
+    """Refuse a selected projection whose exact native age is not identifiable."""
+    matches = [
+        age for age in source_ages if equal_native_json(claim["source_payload"], age)
+    ]
+    _require(len(matches) == 1, "Selected native age claim does not uniquely match")
+    source_age = matches[0].get("age")
+    _require(
+        equal_native_json(claim["source_age_value"], source_age),
+        "Selected native age projection differs",
+    )
+    return source_age
+
+
+def _source_age_index(
+    repository: Path,
+    captured: Mapping[str, Mapping[str, Any]],
+    inputs: dict[str, str],
+) -> dict[str, list[Mapping[str, Any]]]:
+    """Reopen the source snapshot without losing numeric age token values."""
+    manifest_path = RAW / "manifest.json"
+    manifest = _read_json(
+        repository, manifest_path, inputs, None, "Raw manifest differs"
+    )
+    parts = manifest.get("parts")
+    _require(
+        isinstance(parts, list) and bool(parts), "Raw source parts are unavailable"
+    )
+    identities = []
+    result: dict[str, list[Mapping[str, Any]]] = {}
+    for number, part in enumerate(parts, 1):
+        _require(isinstance(part, dict), "Raw source part metadata differs")
+        filename = f"part-{number:03d}.json"
+        _require(
+            part.get("filename") == filename and part.get("part_number") == number,
+            "Raw source part identity differs",
+        )
+        relative = RAW / filename
+        document = _read_json(
+            repository, relative, inputs, None, "Raw source differs", exact=True
+        )
+        records = document.get("rows")
+        _require(
+            isinstance(records, list)
+            and type(part.get("row_count")) is int
+            and len(records) == part["row_count"],
+            "Raw source part row count differs",
+        )
+        identities.append(
+            {
+                "filename": filename,
+                "sha256": inputs[str(relative)],
+                "row_count": part["row_count"],
+            }
+        )
+        for record in records:
+            site = record["site"]
+            unit = site.get("collectionunit", {})
+            dataset = unit.get("dataset") or site.get("dataset") or {}
+            for sample in dataset.get("samples", []):
+                sid = f"neotoma:sample:{sample['sampleid']}"
+                if sid not in captured:
+                    continue
+                _require(sid not in result, "Duplicate raw sample identity")
+                native = captured[sid]
+                _require(
+                    native["site_id"] == f"neotoma:site:{site['siteid']}"
+                    and native["collection_unit_id"]
+                    == f"neotoma:collection-unit:{unit['collectionunitid']}"
+                    and native["dataset_id"]
+                    == f"neotoma:dataset:{dataset['datasetid']}",
+                    "Raw sample physical ownership differs",
+                )
+                _require(
+                    equal_native_json(sample.get("depth"), native["source_depth"]),
+                    "Raw sample depth projection differs",
+                )
+                ages = sample.get("ages", [])
+                _require(
+                    isinstance(ages, list)
+                    and all(isinstance(age, dict) for age in ages),
+                    "Raw sample age records differ",
+                )
+                result[sid] = ages
+        del document
+    identity = {
+        "schema": "neotoma-raw-content-identity.v1",
+        "manifest_sha256": inputs[str(manifest_path)],
+        "parts": identities,
+    }
+    _require(
+        f"sha256:{canonical_digest(identity)}" == SOURCE_SNAPSHOT,
+        "Raw source snapshot differs",
+    )
+    _require(set(result) == set(captured), "Raw source sample membership differs")
+    return result
+
+
 def _cohort(
     repository: Path, inputs: dict[str, str]
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any], dict[str, Any]]:
@@ -206,7 +309,7 @@ def _surfaces(
                 inputs,
                 part["sha256"],
                 f"Native source digest differs: {relative}",
-                exact=name == "age_claims",
+                exact=name in {"age_claims", "samples"},
             )
             _require(
                 len(document["rows"]) == part["row_count"], "Native part count differs"
@@ -365,6 +468,13 @@ def _revision(repository: Path) -> str:
     consumed = [
         source.relative_to(repository),
         (source.parents[1] / "nordic_direct_pollen.py").relative_to(repository),
+        (source.parents[1] / "swedish_source_use" / "neotoma_json.py").relative_to(
+            repository
+        ),
+        Path(
+            "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/"
+            "neotoma/production/validation.py"
+        ),
     ]
     subprocess.run(
         [*prefix, "ls-files", "--error-unmatch", "--", *map(str, consumed)],
@@ -421,32 +531,18 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
     for claim in rows("age_claims"):
         if claim["subject_type"] == "sample" and claim["subject_id"] in captured:
             claims_by_sample[claim["subject_id"]].append(claim)
-    # Sweden's existing producer used the sole raw source age, including signed
-    # values; it did not use the other countries' comparable/default selection.
-    swedish_raw: dict[str, dict[str, Any]] = {}
+    # Reopen all source ages from the exact raw snapshot: relational numeric
+    # serialization alone cannot establish the source's original precision.
+    raw_ages = _source_age_index(repository, captured, inputs)
     for filename, expected in swedish["swedish_source_sha256"].items():
-        relative = RAW / filename
-        document = _read_json(
-            repository,
-            relative,
-            inputs,
-            expected,
-            "Swedish raw source differs",
-            exact=True,
+        _require(
+            inputs.get(str(RAW / filename)) == expected, "Swedish raw source differs"
         )
-        for record in document["rows"]:
-            site = record["site"]
-            for sample in (
-                site.get("collectionunit", {}).get("dataset", {}).get("samples", [])
-            ):
-                sid = f"neotoma:sample:{sample['sampleid']}"
-                if sid in selected and selected[sid]["country"] == "SE":
-                    _require(
-                        sid not in swedish_raw and len(sample.get("ages", [])) == 1,
-                        "Swedish sole-source-age branch differs",
-                    )
-                    swedish_raw[sid] = sample["ages"][0]
-        del document
+    swedish_raw: dict[str, Mapping[str, Any]] = {}
+    for sid, cohort in selected.items():
+        if cohort["country"] == "SE":
+            _require(len(raw_ages[sid]) == 1, "Swedish sole-source-age branch differs")
+            swedish_raw[sid] = raw_ages[sid][0]
     _require(len(swedish_raw) == 228, "Swedish source-age sample membership differs")
     selected_claims: dict[str, dict[str, Any]] = {}
     for sid, cohort in selected.items():
@@ -512,7 +608,11 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
                 chosen_claim["chronology_id"] in chronologies,
                 "Age chronology parent missing",
             )
-        age = _decimal(chosen_claim["source_age_value"]) if chosen_claim else None
+        age = (
+            _decimal(_bind_native_age_claim(chosen_claim, raw_ages[sid]))
+            if chosen_claim
+            else None
+        )
         age_type = chosen_claim["source_age_type"] if chosen_claim else None
         age_unit = chosen_claim["source_age_unit"] if chosen_claim else None
         valid_age = (

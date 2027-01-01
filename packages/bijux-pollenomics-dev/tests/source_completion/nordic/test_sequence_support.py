@@ -168,9 +168,11 @@ def test_source_revision_guard_binds_the_consumed_count_predicate(
         assert _revision(repository) == "source-revision"
     assert len(commands) == 2
     for command in commands:
-        assert command[-2:] == [
+        assert command[-4:] == [
             "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/sequence_support.py",
             "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_direct_pollen.py",
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_source_use/neotoma_json.py",
+            "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/production/validation.py",
         ]
 
 
@@ -421,13 +423,28 @@ def test_publish_swedish_raw_uses_the_verified_snapshot(
     import hashlib
     import json
 
+    from bijux_pollenomics.collection.sources.neotoma.production.validation import (
+        canonical_digest,
+    )
     from bijux_pollenomics_dev.source_completion.nordic import sequence_support as owner
 
-    raw = tmp_path / owner.RAW / "swedish.json"
+    raw = tmp_path / owner.RAW / "part-001.json"
     raw.parent.mkdir(parents=True)
     body = json.dumps({"rows": [{"site": {}}]}).encode()
     raw.write_bytes(body)
     expected = hashlib.sha256(body).hexdigest()
+    manifest = json.dumps(
+        {"parts": [{"filename": raw.name, "part_number": 1, "row_count": 1}]}
+    ).encode()
+    (raw.parent / "manifest.json").write_bytes(manifest)
+    snapshot = {
+        "schema": "neotoma-raw-content-identity.v1",
+        "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+        "parts": [{"filename": raw.name, "sha256": expected, "row_count": 1}],
+    }
+    monkeypatch.setattr(
+        owner, "SOURCE_SNAPSHOT", f"sha256:{canonical_digest(snapshot)}"
+    )
     inputs_seen: dict[str, str] = {}
 
     def cohort(
@@ -460,7 +477,7 @@ def test_publish_swedish_raw_uses_the_verified_snapshot(
         owner.publish(tmp_path, tmp_path / "output")
     assert reads == [raw]
     assert inputs_seen[str(owner.RAW / raw.name)] == expected
-    with pytest.raises(ValueError, match="Swedish raw source differs"):
+    with pytest.raises(ValueError, match="Raw source part row count differs"):
         owner.publish(tmp_path, tmp_path / "output")
 
 

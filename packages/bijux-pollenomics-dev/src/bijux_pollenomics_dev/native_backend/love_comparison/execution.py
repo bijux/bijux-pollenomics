@@ -243,12 +243,12 @@ def run(repository: Path, output: Path, library: Path, rscript: Path) -> dict[st
             timing=timing(native_times.seconds.tolist()),
             stages=inputs.frame(output / "stages.csv").to_dict(orient="records"),
         )
-        if (
-            output / "all-undefined-refusal.txt"
-        ).read_text().strip() != "refused: all replay candidates invalid":
+        if (output / "all-undefined-refusal.txt").read_text(
+            encoding="utf-8"
+        ).strip() != "refused: all replay candidates invalid":
             raise ValueError("R all-undefined replay refusal differs")
         report["r"]["all_undefined_refusal"] = (
-            (output / "all-undefined-refusal.txt").read_text().strip()
+            (output / "all-undefined-refusal.txt").read_text(encoding="utf-8").strip()
         )
         report["comparison"] = comparison.compare(output, output / "input")
         report["status"] = (
@@ -280,7 +280,7 @@ def run(repository: Path, output: Path, library: Path, rscript: Path) -> dict[st
         ):
             report["status"] = "source_or_input_changed"
         (output / "report.json").write_text(
-            json.dumps(report, indent=2, allow_nan=False) + "\n"
+            json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
         )
     if report["status"] != "passed":
         raise ValueError("Current LOVE comparison did not pass")

@@ -350,9 +350,15 @@ def relative_period_source_interval(
     status: str,
     label: str,
     *,
+    bounded: bool = False,
     legacy_historical_years: bool = False,
 ) -> tuple[tuple[int, int] | None, str]:
     """Project only source-supported complete calendar intervals."""
+    if bounded and any(
+        sead_year_loses_integer_precision(bounds.get(field))
+        for field in ("cal_age_younger", "cal_age_older")
+    ):
+        return None, "unresolved"
     if not legacy_historical_years and sead_historical_label_is_unsupported(label):
         return None, "unresolved"
     if sead_relative_label_has_trailing_marker(label) or status in {

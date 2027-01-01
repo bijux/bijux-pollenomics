@@ -78,7 +78,7 @@ def refresh_sead_repository_rows(
             entity_age_row["time_start_bp"] = None
             entity_age_row["time_end_bp"] = None
         for geochronology_row in geochronology_rows:
-            interval = _geochronology_interval(geochronology_row)
+            interval = _geochronology_interval(geochronology_row, bounded=bounded)
             geochronology_row["time_start_bp"] = (
                 interval[0] if interval is not None else None
             )
@@ -141,6 +141,7 @@ def refresh_sead_repository_rows(
                     bounds,
                     current_status,
                     label,
+                    bounded=bounded,
                     legacy_historical_years=legacy_historical_years,
                 )
             else:

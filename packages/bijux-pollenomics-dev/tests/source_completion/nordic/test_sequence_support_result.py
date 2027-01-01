@@ -31,13 +31,30 @@ def _require(value: bool, message: str) -> None:
 
 
 def _finite(value: Any) -> Decimal | None:
-    if type(value) not in (str, int, float):
+    if type(value) not in (str, int, float, Decimal):
         return None
     try:
         number = Decimal(str(value))
     except InvalidOperation:
         return None
     return number if number.is_finite() else None
+
+
+def _same_source(left: Any, right: Any) -> bool:
+    """Compare parsed JSON values without equating booleans and numbers."""
+    if type(left) is bool or type(right) is bool:
+        return type(left) is bool and type(right) is bool and left == right
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(
+            _same_source(value, right[key]) for key, value in left.items()
+        )
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(
+            _same_source(a, b) for a, b in zip(left, right, strict=True)
+        )
+    if type(left) in (int, float, Decimal) and type(right) in (int, float, Decimal):
+        return Decimal(str(left)) == Decimal(str(right))
+    return type(left) is type(right) and left == right
 
 
 def _text(value: Any) -> str:
@@ -176,7 +193,9 @@ def verify(repository: Path, result: Path) -> dict[str, Any]:
     report = json.loads((result / "report.json").read_text())
     inputs: dict[str, str] = {}
 
-    def load(relative: Path, expected: str | None = None) -> Any:
+    def load(
+        relative: Path, expected: str | None = None, *, exact: bool = False
+    ) -> Any:
         path = repository / relative
         payload = path.read_bytes()
         digest = hashlib.sha256(payload).hexdigest()
@@ -185,7 +204,8 @@ def verify(repository: Path, result: Path) -> dict[str, Any]:
             f"Input identity differs: {relative}",
         )
         inputs[str(relative)] = digest
-        return json.loads(gzip.decompress(payload) if path.suffix == ".gz" else payload)
+        data = gzip.decompress(payload) if path.suffix == ".gz" else payload
+        return json.loads(data, parse_float=Decimal) if exact else json.loads(data)
 
     north = Path("docs/report/regions/nordic/author-target-pollen")
     sweden = Path("docs/report/regions/nordic/swedish-author-target-pollen")
@@ -237,7 +257,11 @@ def verify(repository: Path, result: Path) -> dict[str, Any]:
     def surface(name: str) -> Any:
         total = 0
         for part in native_manifest["surfaces"][name]["parts"]:
-            document = load(_RELATIVE / part["path"], part["sha256"])
+            document = load(
+                _RELATIVE / part["path"],
+                part["sha256"],
+                exact=name in {"age_claims", "samples"},
+            )
             _require(
                 len(document["rows"]) == part["row_count"],
                 "Native part row count differs",
@@ -283,34 +307,85 @@ def verify(repository: Path, result: Path) -> dict[str, Any]:
     by_sample: dict[str, list[dict[str, Any]]] = {}
     for claim in claims:
         by_sample.setdefault(claim["subject_id"], []).append(claim)
-    raw_ages = {}
-    for filename, digest in swedish["swedish_source_sha256"].items():
-        document = load(
-            Path("data/neotoma/raw/neotoma_pollen_dataset_downloads") / filename, digest
+    raw_root = Path("data/neotoma/raw/neotoma_pollen_dataset_downloads")
+    raw_manifest_path = raw_root / "manifest.json"
+    raw_manifest = load(raw_manifest_path)
+    raw_ages: dict[str, list[dict[str, Any]]] = {}
+    identities = []
+    for number, part in enumerate(raw_manifest["parts"], 1):
+        filename = f"part-{number:03d}.json"
+        _require(
+            part["filename"] == filename and part["part_number"] == number,
+            "Raw part identity differs",
+        )
+        relative = raw_root / filename
+        document = load(relative, exact=True)
+        _require(len(document["rows"]) == part["row_count"], "Raw row count differs")
+        identities.append(
+            {
+                "filename": filename,
+                "sha256": inputs[str(relative)],
+                "row_count": part["row_count"],
+            }
         )
         for record in document["rows"]:
-            for sample in (
-                record["site"]
-                .get("collectionunit", {})
-                .get("dataset", {})
-                .get("samples", [])
-            ):
+            site = record["site"]
+            unit = site.get("collectionunit", {})
+            dataset = unit.get("dataset") or site.get("dataset") or {}
+            for sample in dataset.get("samples", []):
                 sid = f"neotoma:sample:{sample['sampleid']}"
-                if sid in selected and selected[sid]["country"] == "SE":
-                    _require(
-                        sid not in raw_ages and len(sample["ages"]) == 1,
-                        "Swedish sole raw age identity differs",
-                    )
-                    raw_ages[sid] = sample["ages"][0]
+                if sid not in captured:
+                    continue
+                _require(sid not in raw_ages, "Repeated raw sample")
+                native = captured[sid]
+                _require(
+                    native["site_id"] == f"neotoma:site:{site['siteid']}"
+                    and native["collection_unit_id"]
+                    == f"neotoma:collection-unit:{unit['collectionunitid']}"
+                    and native["dataset_id"]
+                    == f"neotoma:dataset:{dataset['datasetid']}",
+                    "Raw sample physical owner differs",
+                )
+                _require(
+                    _same_source(sample.get("depth"), native["source_depth"]),
+                    "Raw sample depth projection differs",
+                )
+                raw_ages[sid] = sample.get("ages", [])
         del document
-    _require(len(raw_ages) == 228, "Swedish raw-age population differs")
+    identity = {
+        "schema": "neotoma-raw-content-identity.v1",
+        "manifest_sha256": inputs[str(raw_manifest_path)],
+        "parts": identities,
+    }
+    encoded = json.dumps(
+        identity, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    _require(
+        f"sha256:{hashlib.sha256(encoded).hexdigest()}"
+        == native_manifest["source_snapshot_id"]
+        == parent["source_snapshot_id"],
+        "Raw source snapshot identity differs",
+    )
+    _require(set(raw_ages) == set(captured), "Raw sample population differs")
+    for filename, digest in swedish["swedish_source_sha256"].items():
+        _require(
+            inputs[str(raw_root / filename)] == digest, "Swedish raw source differs"
+        )
+    _require(
+        sum(
+            cohort["country"] == "SE" and len(raw_ages[sid]) == 1
+            for sid, cohort in selected.items()
+        )
+        == 228,
+        "Swedish raw-age population differs",
+    )
     choices = {}
     for sid, cohort in selected.items():
         candidates = [
             c
             for c in by_sample.get(sid, [])
             if (
-                c["source_payload"] == raw_ages[sid]
+                _same_source(c["source_payload"], raw_ages[sid][0])
                 if cohort["country"] == "SE"
                 else c["chronology_claim_id"] == cohort["claim"]
             )
@@ -345,7 +420,20 @@ def verify(repository: Path, result: Path) -> dict[str, Any]:
                 and chosen["chronology_id"] in chronologies,
                 "Native age parent differs",
             )
-        age = None if chosen is None else _finite(chosen["source_age_value"])
+        source_age = None
+        if chosen is not None:
+            matching = [
+                raw
+                for raw in raw_ages[sid]
+                if _same_source(chosen["source_payload"], raw)
+            ]
+            _require(len(matching) == 1, "Native age claim does not uniquely match")
+            source_age = matching[0].get("age")
+            _require(
+                _same_source(chosen["source_age_value"], source_age),
+                "Native age projection differs",
+            )
+        age = _finite(source_age)
         age_type = None if chosen is None else chosen["source_age_type"]
         age_unit = None if chosen is None else chosen["source_age_unit"]
         valid = (

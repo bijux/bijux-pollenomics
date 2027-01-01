@@ -58,7 +58,7 @@ def _native_records(
         digest = _sha(path)
         if digest != part["sha256"]:
             raise ValueError(f"Native Neotoma part digest mismatch: {path}")
-        payload = json.loads(path.read_text())
+        payload = json.loads(path.read_text(encoding="utf-8"))
         if (
             payload["build_id"] != manifest["build_id"]
             or payload["source_snapshot_id"] != manifest["source_snapshot_id"]
@@ -120,13 +120,13 @@ def _reader_snapshot(
     repository: Path,
 ) -> tuple[JsonObject, dict[str, JsonObject], list[JsonObject]]:
     root = repository / "data/neotoma/relational"
-    manifest = json.loads((root / "manifest.json").read_text())
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     exports = {
         site: json.loads(
             (
                 repository
                 / f"docs/report/atlas/source-export/downloads/neotoma-site-{site}.pollen-series.json"
-            ).read_text()
+            ).read_text(encoding="utf-8")
         )
         for site in _SITES
     }
@@ -649,7 +649,9 @@ def main() -> int:
     args = parser.parse_args()
     report = build_neotoma_first_observed(args.repository.resolve())
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    args.output.write_text(
+        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
     counts = cast(dict[str, object], report["denominators"])
     print(
         json.dumps(

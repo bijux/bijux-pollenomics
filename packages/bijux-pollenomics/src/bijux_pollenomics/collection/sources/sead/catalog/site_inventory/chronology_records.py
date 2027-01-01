@@ -58,6 +58,7 @@ def _build_relative_period_row(
     method: Mapping[str, object],
     uncertainty: Mapping[str, object],
     relation_identity: dict[str, int | None],
+    bounded: bool = False,
     legacy_historical_years: bool = False,
 ) -> dict[str, object]:
     label = str(relative_age.get("label", "")).strip()
@@ -69,7 +70,11 @@ def _build_relative_period_row(
     }
     bounds_status = relative_age_bounds_status(bounds)
     interval, interval_source = relative_period_source_interval(
-        bounds, bounds_status, label, legacy_historical_years=legacy_historical_years
+        bounds,
+        bounds_status,
+        label,
+        bounded=bounded,
+        legacy_historical_years=legacy_historical_years,
     )
     return {
         **relation_identity,
@@ -197,7 +202,14 @@ def _geochronology_interval(
     geochronology_row: dict[str, object],
     *,
     uncertainty_label: object = None,
+    bounded: bool = False,
 ) -> tuple[int, int] | None:
+    if bounded and any(
+        parse_optional_int(geochronology_row.get(field)) is None
+        or sead_year_loses_integer_precision(geochronology_row.get(field))
+        for field in ("age", "error_older", "error_younger")
+    ):
+        return None
     # A one-sided source limit cannot supply a closed BP interval.
     if (
         clean_optional_text(
@@ -220,6 +232,7 @@ def _build_geochronology_row(
     interval: tuple[int, int] | None,
     uncertainty: Mapping[str, object],
     relation_identity: dict[str, int | None],
+    bounded: bool = False,
 ) -> dict[str, object]:
     return {
         **relation_identity,
@@ -231,9 +244,15 @@ def _build_geochronology_row(
             geochronology_row.get("dating_lab_id")
         ),
         "lab_number": clean_optional_text(geochronology_row.get("lab_number")),
-        "age": parse_optional_int(geochronology_row.get("age")),
-        "error_older": parse_optional_int(geochronology_row.get("error_older")),
-        "error_younger": parse_optional_int(geochronology_row.get("error_younger")),
+        "age": _source_year_value(
+            geochronology_row.get("age"), age_type="source", bounded=bounded
+        ),
+        "error_older": _source_year_value(
+            geochronology_row.get("error_older"), age_type="source", bounded=bounded
+        ),
+        "error_younger": _source_year_value(
+            geochronology_row.get("error_younger"), age_type="source", bounded=bounded
+        ),
         "notes": clean_optional_text(geochronology_row.get("notes")),
         "dating_uncertainty_id": optional_sead_identifier(
             geochronology_row.get("dating_uncertainty_id")
