@@ -21,6 +21,11 @@ class MarkerMixture:
     in_situ_older: Fraction
     redeposited_older: Fraction
     redeposited_fraction: Fraction
+    source_id: str
+    core_id: str
+    depth_unit: str
+    age_definition: str
+    sampling_unit: str
 
     def __post_init__(self) -> None:
         if (
@@ -28,7 +33,19 @@ class MarkerMixture:
             or not isinstance(self.depth_upper, Fraction)
             or self.depth_lower >= self.depth_upper
             or len(self.age_classes) != 2
-            or not all(isinstance(name, str) and name for name in self.age_classes)
+            or not all(
+                isinstance(name, str) and name.strip() for name in self.age_classes
+            )
+            or any(
+                not isinstance(value, str) or not value.strip()
+                for value in (
+                    self.source_id,
+                    self.core_id,
+                    self.depth_unit,
+                    self.age_definition,
+                    self.sampling_unit,
+                )
+            )
             or self.age_classes[0] == self.age_classes[1]
             or any(
                 not isinstance(value, Fraction) or not 0 <= value <= 1
@@ -59,10 +76,24 @@ class MarkerMixture:
 
 def separation(first: MarkerMixture, second: MarkerMixture, *, count: int) -> Fraction:
     """Exact total-variation separation for matching source/depth axes."""
-    if (first.depth_lower, first.depth_upper, first.age_classes) != (
+    if (
+        first.depth_lower,
+        first.depth_upper,
+        first.age_classes,
+        first.source_id,
+        first.core_id,
+        first.depth_unit,
+        first.age_definition,
+        first.sampling_unit,
+    ) != (
         second.depth_lower,
         second.depth_upper,
         second.age_classes,
+        second.source_id,
+        second.core_id,
+        second.depth_unit,
+        second.age_definition,
+        second.sampling_unit,
     ):
         raise ValueError("marker depth and age axes must agree")
     left, right = first.sample_law(count), second.sample_law(count)

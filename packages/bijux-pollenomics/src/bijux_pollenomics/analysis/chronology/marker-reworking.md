@@ -18,8 +18,10 @@ under equal priors any test has mean error at least `(1-TV)/2 = 1/8`. This
 separation is conditional on those fixed component distributions and marker
 independence, not a statement about a natural sediment core.
 
-Both models must use the same physical depth interval, ordered age-class
-labels, sampling unit and age definition before their laws can be compared.
+Both models must use the same source record and core identity, physical depth
+interval and unit, ordered age-class labels, sampling unit and age definition
+before their laws can be compared. The code requires these nonblank support
+fields; equal numerical depths expressed in different units are not equal axes.
 Here the classes are synthetic and no calendar-age calibration is asserted.
 Shared chronology uncertainty, dependence between markers, and comparisons
 across depths require a joint sampling/chronology law; they cannot be replaced
