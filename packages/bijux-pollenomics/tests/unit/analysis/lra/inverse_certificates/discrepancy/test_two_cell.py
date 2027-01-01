@@ -98,3 +98,10 @@ def test_dual_never_exceeds_grid_primal_and_recovers_illustrated_optimum() -> No
             assert result is not None
             lam_star = F(1, 2) if y > b else F(0)
             assert dual_lower(y, b, lam_star) == result[2].low
+
+
+def test_history_generator_is_refused_instead_of_exhausted() -> None:
+    witness = History("stable", (F(1, 2), F(1, 2)), (F(1, 2), F(1, 2)), F(0), F(0))
+    with pytest.raises(ValueError):
+        change_bounds((item for item in (witness,)), F(1, 2), F(1, 2), F(0))  # type: ignore[arg-type]
+    assert change_bounds((witness,), F(1, 2), F(1, 2), F(0)) is not None

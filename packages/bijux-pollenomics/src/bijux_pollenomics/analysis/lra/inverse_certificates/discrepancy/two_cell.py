@@ -92,7 +92,11 @@ def change_bounds(
     histories: tuple[History, ...], old_y: Fraction, new_y: Fraction, bound: Fraction
 ) -> tuple[Fraction, Fraction, tuple[str, ...], tuple[str, ...]] | None:
     """Exhaust a declared finite joint history family without independent re-pairing."""
-    if not histories or any(not isinstance(h, History) for h in histories):
+    if (
+        not isinstance(histories, tuple)
+        or not histories
+        or any(not isinstance(h, History) for h in histories)
+    ):
         raise ValueError("a nonempty finite joint history family is required")
     if any(type(v) is not Fraction for v in (old_y, new_y, bound)) or bound < 0:
         raise ValueError("exact observations and a nonnegative bound are required")
