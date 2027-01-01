@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import os
 from pathlib import Path
 import subprocess
@@ -34,9 +35,7 @@ def controlled_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     executable.chmod(0o755)
     monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
     monkeypatch.setattr(producer, "__file__", str(tmp_path / "producer.py"))
-    monkeypatch.setattr(
-        producer.inspect, "getfile", lambda _: str(tmp_path / "module.py")
-    )
+    monkeypatch.setattr(inspect, "getfile", lambda _: str(tmp_path / "module.py"))
     monkeypatch.setattr(producer, "_GIT_METADATA_TIMEOUT_SECONDS", 0.5)
     return tmp_path
 
