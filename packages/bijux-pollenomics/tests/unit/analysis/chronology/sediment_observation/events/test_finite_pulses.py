@@ -52,3 +52,12 @@ def test_model_specific_detectable_duration_and_joint_clock() -> None:
     clock_changed = Scenario(visible.pulses, Q(2), kernel)
     assert profile(visible, (Q(1, 2),)) == (Q(1),)
     assert profile(clock_changed, (Q(1, 2),)) == (Q(0),)
+
+
+def test_nonzero_small_pulse_can_be_hidden_by_bounded_error() -> None:
+    kernel = ((Q(0), Q(1)),)
+    null = Scenario((Pulse(Q(0), Q(1), Q(0)),), Q(1), kernel)
+    small = Scenario((Pulse(Q(0), Q(1), Q(1, 10)),), Q(1), kernel)
+    assert separation((null,), (small,), (Q(1, 2),)) == Q(1, 10)
+    assert Q(1, 10) <= 2 * Q(1, 10)
+    assert profile(small, (Q(2),)) == (Q(0),)
