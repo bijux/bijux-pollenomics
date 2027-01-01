@@ -10,6 +10,14 @@ from bijux_pollenomics.analysis.land_use_constraints.disturbance import (
 )
 
 
+@pytest.mark.parametrize("identity", [" ", 2, []])
+def test_invalid_scenario_identity_is_refused(identity: object) -> None:
+    a = Scenario("a", (F(1),), (F(1),))
+    b = Scenario(identity, (F(1),), (F(1),))  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="identities"):
+        compare_families((a,), (b,), (F(1),), (0,), F(0))
+
+
 def test_equal_intensity_pulses_and_sustained_input_can_overlap() -> None:
     pulses = Scenario("pulses", (F(1), F(0), F(1), F(0)), (F(1), F(0), F(1), F(0)))
     steady = Scenario("steady", (F(1, 2),) * 4, (F(1, 2),) * 4)

@@ -53,6 +53,10 @@ def compare_families(
     ):
         raise ValueError("Nonempty families, observation bins and error are required")
     scenarios = first + second
+    if any(
+        not isinstance(s.identity, str) or not s.identity.strip() for s in scenarios
+    ):
+        raise ValueError("Scenario identities must be nonempty strings")
     if len({s.identity for s in scenarios}) != len(scenarios):
         raise ValueError("Scenario identities must be unique")
     horizon = len(scenarios[0].forcing)
