@@ -29,6 +29,15 @@ flowchart LR
     RA[A] --> RB[B]
     RC[C] --> RB
   end
+  subgraph P[Endpoint-compatible paths]
+    PA[A] --> PB[B] --> PD[D]
+    PA --> PC[C] --> PD
+  end
+  subgraph L[Sampled lake clusters]
+    LA[Cluster A] --- LA1[Lake 1]
+    LA --- LA2[Lake 2]
+    LB[Cluster B] --- LB1[Lake 3]
+  end
 ```
 
 ## Point-sampling gaps
