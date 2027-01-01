@@ -202,8 +202,12 @@ Let M≥2 equiprobable admissible landscapes be pairwise separated by at least
 `2δ` in the declared metric. Decode an estimate to a nearest landscape. If its
 estimation error is strictly below δ, the correct state is the unique nearest
 one. Thus `P(error≥δ) ≥ P(decoding error)`. Fano's inequality in bits gives
-`P(decoding error) ≥ max(0, [H(Θ|Y)−1]/log₂M)`. The bound can be vacuous;
-it neither identifies the true landscape nor certifies a physical model.
+`P(decoding error) ≥ max(0, [H(Θ|Y)−1]/log₂M)`. To see the bound, let E
+indicate decoding error. Given Y and E=0, Θ is known; given Y and E=1, at most
+M−1 states remain. The entropy chain rule therefore gives
+`H(Θ|Y) ≤ H(E|Y)+P(E=1)log₂(M−1) ≤ 1+P(E=1)log₂M`.
+Rearranging gives the displayed bound. The bound can be vacuous; it neither
+identifies the true landscape nor certifies a physical model.
 
 For four synthetic one-cell covers `(0,1/3,2/3,1)` with δ=1/6, a constant
 observation has `H(Θ|Y)=2` bits and yields lower bound 1/2. An observation
