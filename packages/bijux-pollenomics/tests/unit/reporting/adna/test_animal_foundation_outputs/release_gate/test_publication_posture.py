@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-from pathlib import Path
 import tempfile
+from pathlib import Path
 from typing import Any
 
 import pytest
-
 from bijux_pollenomics.reporting.adna.foundation_outputs.drift import (
     build_animal_cross_surface_drift_report,
 )
@@ -328,6 +327,10 @@ def test_reference_grade_context_changes_only_its_publication_guard(
     baseline = check(neutral)
     accepted = check(neutral + context)
     rejected = check(neutral + context + "The atlas is reference-grade.\n")
+    variants = [
+        check(neutral + context + f"The atlas is reference{separator}grade.\n")
+        for separator in ("\u2011", "\u2013", " ")
+    ]
     assert baseline["overall_ok"] and accepted["overall_ok"]
     assert not accepted["reference_grade_support_ready"]
     assert not rejected["overall_ok"]
@@ -345,3 +348,4 @@ def test_reference_grade_context_changes_only_its_publication_guard(
     )
     assert before["passed"] and not after["passed"]
     assert after["findings"] == [f"{route_path}:{len(approved) + 2}"]
+    assert all(variant["checks"] == rejected["checks"] for variant in variants)

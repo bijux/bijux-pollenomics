@@ -7,7 +7,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from bijux_pollenomics.reporting.adna.foundation_outputs.reference_claims import (
     reference_grade_findings,
 )
@@ -80,6 +79,18 @@ def test_unreviewed_reference_grade_language_fails_closed(tmp_path: Path) -> Non
     assert reference_grade_findings(tmp_path) == ["claim.md:1"]
     path.write_text("There is no claim here.\n")
     assert reference_grade_findings(tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    "separator",
+    ["-", "\u2010", "\u2011", "\u2012", "\u2013", "\u2014", " ", "  ", "\t"],
+)
+def test_reference_grade_equivalent_separators_fail_closed(
+    tmp_path: Path, separator: str
+) -> None:
+    path = tmp_path / "claim.md"
+    path.write_text(f"Neutral text.\nThis surface is Reference{separator}Grade.\n")
+    assert reference_grade_findings(tmp_path) == ["claim.md:2"]
 
 
 def test_context_rejects_unknown_or_malformed_declarations() -> None:
