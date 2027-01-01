@@ -232,3 +232,34 @@ class CollectionSummarySchemaUnitTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@pytest.mark.parametrize(
+    "mutation", ["duplicate", "blank_owner", "unknown_stage", "blank_metric"]
+)
+def test_source_family_rows_require_unambiguous_owners_and_stage_values(
+    mutation: str,
+) -> None:
+    payload = _summary_with_counts()
+    row = {
+        "source_key": "aadr",
+        "raw_status": "present",
+        "normalized_status": "missing",
+        "reviewed_status": "optional_absent",
+        "published_status": "refused",
+        "authority_status": "review_required",
+        "authority_reasons": ["source_review"],
+        "coverage_metrics": {"sample_count": 0},
+    }
+    payload["source_family_state_rows"] = [row]
+    validate_collection_summary_payload(payload)
+    if mutation == "duplicate":
+        payload["source_family_state_rows"] = [row, dict(row)]
+    elif mutation == "blank_owner":
+        row["source_key"] = " "
+    elif mutation == "unknown_stage":
+        row["raw_status"] = "invented"
+    else:
+        row["coverage_metrics"] = {"": 0}
+    with pytest.raises(ValueError):
+        validate_collection_summary_payload(payload)
