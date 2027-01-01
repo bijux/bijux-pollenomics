@@ -92,3 +92,35 @@ ten profiles. The helper bounds grid size and refuses invalid divisions.
 This is an exhaustive result only for the supplied finite list. It does not
 establish an order over an unsampled continuous weight region, and a
 profile-dependent comparison is not a finding about field suitability.
+
+## Synthetic calibration-design comparison
+
+A finite two-coordinate model illustrates a different question: whether a
+design optimized for one declared productivity contrast also improves the
+weakest direction. Treat the coordinates as two already-defined relative
+productivity contrasts after removing a global scale. Their units and the
+information values below are synthetic. The model assumes independent repeated
+observations and additive, diagonal information; those assumptions are not
+established by the candidate identities.
+
+Each observation costs one unit. Option `a` contributes diagonal information
+`(4, 0)`, option `b` contributes `(0, 1)`, and at most two observations of
+either option may be taken. The budget is two units. Exhaustive exact-rational
+enumeration gives:
+
+| Counts `(a, b)` | Diagonal information | Weakest information | Variance of first contrast |
+| --- | --- | ---: | ---: |
+| `(0, 0)` | `(0, 0)` | 0 | unavailable |
+| `(0, 1)` | `(0, 1)` | 0 | unavailable |
+| `(0, 2)` | `(0, 2)` | 0 | unavailable |
+| `(1, 0)` | `(4, 0)` | 0 | 1/4 |
+| `(1, 1)` | `(4, 1)` | 1 | 1/4 |
+| `(2, 0)` | `(8, 0)` | 0 | 1/8 |
+
+The maximin design is `(1, 1)`; the first-contrast design is `(2, 0)`. The
+latter identifies the first coordinate in this declared model despite zero
+information in the second. Tied designs are retained rather than discarded.
+The independent test enumerates the full budgeted count set and checks both
+objectives. The result is conditional on the chosen parameterization, units,
+independence and diagonal information; it does not establish real calibration
+precision, field access or sampling feasibility.
