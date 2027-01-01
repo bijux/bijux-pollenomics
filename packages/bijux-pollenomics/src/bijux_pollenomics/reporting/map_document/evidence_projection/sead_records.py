@@ -100,7 +100,10 @@ def _compact_sead_observation(
     dataset_status = _required_text(
         semantics.get("dataset_semantics_status"), "SEAD dataset semantics status"
     )
-    if (dataset_id is None) is not (dataset_status == "not_exposed_by_relation"):
+    expected_dataset_status = (
+        "not_exposed_by_relation" if dataset_id is None else "source_native_linked"
+    )
+    if dataset_status != expected_dataset_status:
         raise ValueError("SEAD dataset semantics identity and status disagree")
     if dataset_id is not None and dataset_id not in dataset_semantic_by_id:
         raise ValueError("SEAD observation references unknown dataset semantics")

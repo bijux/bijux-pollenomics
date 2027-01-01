@@ -90,6 +90,14 @@ def test_absent_unit_and_dataset_are_not_invented() -> None:
         _compact_sead_observation(observation, **relations)
 
 
+@pytest.mark.parametrize("status", ["unavailable", "unresolved", "source_native"])
+def test_linked_dataset_requires_a_linked_status(status: str) -> None:
+    observation, relations = inputs()
+    observation["source_semantics"]["dataset_semantics_status"] = status
+    with pytest.raises(ValueError, match="dataset semantics identity and status"):
+        _compact_sead_observation(observation, **relations)
+
+
 @pytest.mark.parametrize(
     ("owner_kind", "owner_id"),
     [
