@@ -141,6 +141,7 @@ def refresh_sead_repository_rows(
                     bounds,
                     current_status,
                     label,
+                    bounded=bounded,
                     legacy_historical_years=legacy_historical_years,
                 )
             else:

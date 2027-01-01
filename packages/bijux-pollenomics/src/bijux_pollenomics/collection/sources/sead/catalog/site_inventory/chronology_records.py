@@ -58,6 +58,7 @@ def _build_relative_period_row(
     method: Mapping[str, object],
     uncertainty: Mapping[str, object],
     relation_identity: dict[str, int | None],
+    bounded: bool = False,
     legacy_historical_years: bool = False,
 ) -> dict[str, object]:
     label = str(relative_age.get("label", "")).strip()
@@ -69,7 +70,11 @@ def _build_relative_period_row(
     }
     bounds_status = relative_age_bounds_status(bounds)
     interval, interval_source = relative_period_source_interval(
-        bounds, bounds_status, label, legacy_historical_years=legacy_historical_years
+        bounds,
+        bounds_status,
+        label,
+        bounded=bounded,
+        legacy_historical_years=legacy_historical_years,
     )
     return {
         **relation_identity,

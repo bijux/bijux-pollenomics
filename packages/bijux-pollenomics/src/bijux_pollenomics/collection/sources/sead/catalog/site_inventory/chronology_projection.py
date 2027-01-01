@@ -197,6 +197,7 @@ def project_site_chronology(
                 _build_relative_period_row(
                     relative_date,
                     site_id=site_id,
+                    bounded=bounded,
                     legacy_historical_years=legacy_historical_years,
                     relative_age=lookup_optional_reference(
                         lookups.relative_age_by_id,
