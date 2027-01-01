@@ -340,3 +340,23 @@ def test_compatible_date_rows_retain_their_own_qualification() -> None:
         assert result.chronology_dating_basis == first.chronology_dating_basis
         assert result.chronology_evidence_class == first.chronology_evidence_class
         assert result.chronology_precision_posture == first.chronology_precision_posture
+
+
+def test_literal_source_note_does_not_control_chronology_qualification() -> None:
+    literal = (
+        "Chronology qualifications withheld because source date ownership or "
+        "qualification differs."
+    )
+    first = replace(
+        sample(status="final", note=literal),
+        chronology_dating_basis="archaeological context",
+        chronology_evidence_class="archaeological_context",
+        chronology_precision_posture="contextual_interval",
+    )
+    second = replace(first, sample_lineage_locator="row:2")
+    for group in ((first, second), (second, first)):
+        result = _merge_sample_row_group(list(group))
+        assert result.chronology_dating_basis == "archaeological context"
+        assert result.chronology_evidence_class == "archaeological_context"
+        assert result.chronology_precision_posture == "contextual_interval"
+        assert literal in result.sample_ambiguity_note

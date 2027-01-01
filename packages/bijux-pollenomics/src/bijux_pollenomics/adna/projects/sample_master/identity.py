@@ -123,12 +123,7 @@ def _merge_sample_row_group(
         "qualification differs."
     )
     withhold_qualification = bool(dated_rows) and (
-        len(date_owners) > 1
-        or len(qualifications) > 1
-        or any(
-            withheld_qualification_note in row.sample_ambiguity_note
-            for row in dated_rows
-        )
+        len(date_owners) > 1 or len(qualifications) > 1
     )
     statuses = {row.sample_identity_resolution for row in group}
     unknown_status = bool(statuses - {"final", "ambiguous", "provisional"})
