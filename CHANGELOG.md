@@ -10,7 +10,7 @@ Repository changes are recorded by pull request, newest merge first.
 - [#1511](https://github.com/bijux/bijux-pollenomics/issues/1511) Checkpoint acquisition outcome counts on interruption. Individual receipts remain authoritative after abrupt termination.
 - [#1642](https://github.com/bijux/bijux-pollenomics/issues/1642) Preserve fractional SEAD chosen-age values at source precision in bounded projections. A general source policy and proof remain open.
 - [#1648](https://github.com/bijux/bijux-pollenomics/issues/1648) Reconcile retained SEAD chosen-age owners and keep their unqualified chronology contextual. Source selection lineage remains open.
-- [#1742](https://github.com/bijux/bijux-pollenomics/issues/1742) Preserve signed SEAD uncertainty values without manufacturing closed intervals. Provider qualifier definitions and full display qualification remain open.
+- [#1742](https://github.com/bijux/bijux-pollenomics/issues/1742) Preserve signed SEAD uncertainty values without manufacturing closed intervals in bounded projections. Provider qualifier definitions and full display qualification remain open.
 - [#1901](https://github.com/bijux/bijux-pollenomics/issues/1901) Refuse foreign chronology owners in complete animal atlas sample rosters.
 - [#2882](https://github.com/bijux/bijux-pollenomics/issues/2882) Validate the exact source-pinned Marquer taxon roster before calculating open-land composition; retained publication results are unchanged.
 - [#2891](https://github.com/bijux/bijux-pollenomics/issues/2891) Reconcile modeled atlas refusals with independently replayed LandClim source rows. Retained LandClim layers now require archive and quality-workbook identity pins.
