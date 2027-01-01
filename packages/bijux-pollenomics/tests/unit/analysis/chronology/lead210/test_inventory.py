@@ -1,5 +1,6 @@
 """Exact support and conditional CRS inventory sensitivity controls."""
 
+from decimal import Decimal, localcontext
 from fractions import Fraction as F
 from math import log
 
@@ -22,12 +23,26 @@ def test_joint_inventory_family_preserves_shared_inputs() -> None:
     decay = F(1, 10)
     pairs = (Inventory(F(100), F(50)), Inventory(F(200), F(100)))
     assert finite_age_bounds(pairs, decay) == pytest.approx((10 * log(2), 10 * log(2)))
-    lower, upper = age_enclosure(pairs[0], decay)
-    assert float(lower) <= 10 * log(2) <= float(upper) or float(lower) == float(upper)
     assert finite_age_error_bound(pairs[0], (pairs[1],), decay) < F(1, 10**30)
+    assert finite_age_error_bound(pairs[0], (Inventory(F(200), F(50)),), decay) >= F(
+        69, 10
+    )
     # Independent Cartesian combinations would falsely add 0 and 10 log(4).
     assert inventory_age(Inventory(F(200), F(50)), decay) == pytest.approx(10 * log(4))
     assert inventory_age(Inventory(F(100), F(100)), decay) == 0
+
+
+@pytest.mark.parametrize(
+    "ratio", [F(1), F(3, 2), F(2), F(999, 7), F(10**20 + 1, 10**20)]
+)
+def test_rational_log_enclosure_against_high_precision_decimal(ratio: F) -> None:
+    lower, upper = age_enclosure(Inventory(ratio, F(1)), F(1))
+    with localcontext() as context:
+        context.prec = 150
+        actual = (Decimal(ratio.numerator) / Decimal(ratio.denominator)).ln()
+        low = Decimal(lower.numerator) / Decimal(lower.denominator)
+        high = Decimal(upper.numerator) / Decimal(upper.denominator)
+        assert low <= actual <= high
 
 
 def test_physical_inventory_and_empty_family_refusals() -> None:
