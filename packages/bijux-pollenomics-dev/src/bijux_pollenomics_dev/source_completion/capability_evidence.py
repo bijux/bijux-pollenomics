@@ -146,7 +146,15 @@ def derive(
     dimensions = capability["dimensions"]
     rows = audit["rows"]
     if (
-        len(sources) != capability["source_count"]
+        any(
+            type(capability[field]) is not int
+            for field in ("source_count", "dimension_count")
+        )
+        or any(
+            type(audit[field]) is not int
+            for field in ("source_count", "dimension_count", "row_count")
+        )
+        or len(sources) != capability["source_count"]
         or len(dimensions) != capability["dimension_count"]
         or len(rows) != audit["row_count"]
         or len(sources) != audit["source_count"]
@@ -194,7 +202,9 @@ def derive(
         if (
             present != row["present_evidence_paths"]
             or missing != row["missing_evidence_paths"]
+            or type(row["evidence_file_count"]) is not int
             or row["evidence_file_count"] != len(present)
+            or type(row["required_evidence_count"]) is not int
             or row["required_evidence_count"] != len(declared_paths)
         ):
             raise ValueError(

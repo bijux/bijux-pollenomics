@@ -448,3 +448,40 @@ def test_capability_metrics_distinguish_stage_matches_from_unverified_assertions
         "unverified_sites": "no_source_stage_metric",
         "not_available": "no_source_stage_metric",
     }
+
+
+@pytest.mark.parametrize("field", ["evidence_file_count", "required_evidence_count"])
+@pytest.mark.parametrize("invalid", [True, 1.0])
+def test_evidence_file_counts_are_exact_integers(
+    documents: tuple[Path, dict[str, Any], dict[str, Any]], field: str, invalid: object
+) -> None:
+    root, contract, stage = documents
+    derive(root, contract, stage)
+    changed = deepcopy(stage)
+    changed["capability_materialization_audit"]["rows"][0][field] = invalid
+    with pytest.raises(ValueError, match="materialization differs"):
+        derive(root, contract, changed)
+
+
+@pytest.mark.parametrize(
+    "owner,field",
+    [
+        ("contract", "source_count"),
+        ("contract", "dimension_count"),
+        ("audit", "source_count"),
+        ("audit", "dimension_count"),
+        ("audit", "row_count"),
+    ],
+)
+def test_cube_denominators_refuse_numeric_coercions(
+    documents: tuple[Path, dict[str, Any], dict[str, Any]], owner: str, field: str
+) -> None:
+    root, contract, stage = documents
+    target = (
+        contract["capability_contract"]
+        if owner == "contract"
+        else stage["capability_materialization_audit"]
+    )
+    target[field] = float(target[field])
+    with pytest.raises(ValueError, match="denominator"):
+        derive(root, contract, stage)
