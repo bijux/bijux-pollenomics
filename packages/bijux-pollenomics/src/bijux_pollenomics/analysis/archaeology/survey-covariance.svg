@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="140" viewBox="0 0 480 140" role="img" aria-label="Synthetic two-cell survey support by survey stratum">
+<title>Synthetic survey support; no geographic location is implied</title>
+<text x="10" y="24">Low survey stratum</text><text x="250" y="24">High survey stratum</text>
+<rect x="10" y="38" width="90" height="70" fill="#ddd" stroke="#222"/><rect x="105" y="38" width="90" height="70" fill="#ddd" stroke="#222"/>
+<rect x="250" y="38" width="90" height="70" fill="#5ca66a" stroke="#222"/><rect x="345" y="38" width="90" height="70" fill="#5ca66a" stroke="#222"/>
+<text x="27" y="80">cell 1</text><text x="122" y="80">cell 2</text><text x="267" y="80">cell 1</text><text x="362" y="80">cell 2</text>
+<text x="10" y="132">Gray: neither channel surveyed; green: both surveyed</text>
+</svg>
