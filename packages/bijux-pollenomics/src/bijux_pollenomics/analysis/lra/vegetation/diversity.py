@@ -31,7 +31,7 @@ def shannon(cover: tuple[Fraction, ...]) -> float:
         or sum(cover, Fraction()) != 1
     ):
         raise ValueError("a unit exact cover is required")
-    return -sum(float(x) * log(float(x)) for x in cover if x)
+    return -sum(float(x) * (log(x.numerator) - log(x.denominator)) for x in cover if x)
 
 
 def comparison_svg() -> str:

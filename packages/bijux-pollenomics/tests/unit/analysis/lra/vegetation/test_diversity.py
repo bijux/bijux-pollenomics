@@ -29,3 +29,8 @@ def test_invalid_cover_or_zero_productivity_refused():
         normalized_response((Q(1), Q(0)), (Q(0), Q(1)))
     with pytest.raises(ValueError):
         shannon((Q(1), Q(1)))
+
+
+def test_tiny_positive_composition_does_not_raise_from_float_underflow():
+    tiny = Q(1, 10**400)
+    assert shannon((tiny, 1 - tiny)) >= 0
