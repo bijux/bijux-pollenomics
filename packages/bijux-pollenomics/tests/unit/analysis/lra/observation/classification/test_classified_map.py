@@ -4,7 +4,7 @@ from fractions import Fraction as F
 
 import pytest
 
-from bijux_pollenomics.analysis.lra.observation.classified_map import Interval, Legend
+from bijux_pollenomics.analysis.lra.observation.classification.classified_map import Interval, Legend
 from bijux_pollenomics.reporting.modeled_context.manifest import _palette_contract
 
 
@@ -62,3 +62,9 @@ def test_clipping_is_explicit_and_makes_edge_class_inverse_unbounded() -> None:
     assert legend.inverse_images()[1].diameter is None
     with pytest.raises(ValueError, match="maxima"):
         Legend((F(50), F(50), F(100)), ("a", "b", "c"))
+
+
+def test_atlas_discloses_classification_loss() -> None:
+    from bijux_pollenomics.reporting.map_document.template import MAP_DOCUMENT_TEMPLATE
+
+    assert "Colors show an estimate class, not uncertainty." in MAP_DOCUMENT_TEMPLATE

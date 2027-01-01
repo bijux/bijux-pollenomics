@@ -4,7 +4,7 @@ from fractions import Fraction as F
 
 import pytest
 
-from bijux_pollenomics.analysis.lra.observation.missing_source import (
+from bijux_pollenomics.analysis.lra.observation.source_attribution.missing_source import (
     Candidate,
     LinearExperiment,
     minimum_missing_source,
