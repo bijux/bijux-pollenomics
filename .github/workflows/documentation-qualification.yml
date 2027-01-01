@@ -68,3 +68,20 @@ jobs:
             artifacts/website-security
           if-no-files-found: error
           retention-days: 90
+      - name: Render unqualified atlas parent for diagnosis
+        if: ${{ failure() }}
+        env:
+          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          SITE_URL: https://bijux.io/bijux-pollenomics/
+        run: |
+          test -x artifacts/docs/publication/python/bin/python || exit 0
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct "$SOURCE_COMMIT")"
+          artifacts/docs/publication/python/bin/python -m mkdocs build --strict --config-file mkdocs.yml --site-dir artifacts/ui-publication/diagnostic-site
+      - name: Retain unqualified atlas parent for diagnosis
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pollenomics-unqualified-atlas-parent-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/ui-publication/diagnostic-site/public/nordic-atlas/index.html
+          if-no-files-found: ignore
+          retention-days: 7
