@@ -123,8 +123,41 @@ def contrast_bounds(
     """Exhaust the same complete protocol scenarios at both periods."""
     if not isinstance(scenarios, tuple) or not scenarios:
         raise ValueError("a nonempty finite scenario tuple is required")
-    if not isinstance(old_law, tuple) or not isinstance(new_law, tuple):
-        raise ValueError("complete joint laws must be retained tuples")
+
+    def validated_law(
+        law: tuple[tuple[tuple[int, ...], Fraction], ...],
+    ) -> dict[tuple[int, ...], Fraction]:
+        if not isinstance(law, tuple) or not law:
+            raise ValueError("a complete joint law must be a nonempty tuple")
+        cells: dict[tuple[int, ...], Fraction] = {}
+        width: int | None = None
+        for row in law:
+            if (
+                not isinstance(row, tuple)
+                or len(row) != 2
+                or not isinstance(row[0], tuple)
+                or not 1 <= len(row[0]) <= 8
+                or any(
+                    type(label) is not int or label not in (0, 1) for label in row[0]
+                )
+                or not _fraction(row[1])
+            ):
+                raise ValueError("invalid joint label-law cell")
+            labels, probability = row
+            if width is None:
+                width = len(labels)
+            if len(labels) != width or labels in cells:
+                raise ValueError("joint label cells must have unique matching axes")
+            cells[labels] = probability
+        if width is None or set(cells) != set(product((0, 1), repeat=width)):
+            raise ValueError("joint label law must include every outcome")
+        if sum(cells.values(), Fraction()) != 1:
+            raise ValueError("joint label law must be normalized")
+        return cells
+
+    old_cells, new_cells = validated_law(old_law), validated_law(new_law)
+    if set(old_cells) != set(new_cells):
+        raise ValueError("period laws require the same observer axes")
     if anchored_old is not None and not _fraction(anchored_old):
         raise ValueError("an exact unit-interval anchor is required")
     names: set[str] = set()
@@ -142,8 +175,8 @@ def contrast_bounds(
         old = joint_law(scenario.old, scenario.observers, scenario.dependence)
         new = joint_law(scenario.new, scenario.observers, scenario.dependence)
         if (
-            old == old_law
-            and new == new_law
+            dict(old) == old_cells
+            and dict(new) == new_cells
             and (anchored_old is None or scenario.old == anchored_old)
         ):
             feasible.append((scenario.identity, scenario.new - scenario.old))

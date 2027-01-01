@@ -30,6 +30,13 @@ def test_shared_bias_cannot_identify_composition_or_contrast() -> None:
         ("anchor",),
         ("biased",),
     )
+    assert contrast_bounds((a, b), old[::-1], new[::-1]) == contrast_bounds(
+        (a, b), old, new
+    )
+    with pytest.raises(ValueError, match="unique"):
+        contrast_bounds((a, b), old + (old[0],), new)
+    with pytest.raises(ValueError, match="every outcome"):
+        contrast_bounds((a, b), old[:-1], new)
     assert contrast_bounds((a, b), old, new, Q(3, 8)) == (
         Q(1, 8),
         Q(1, 8),
