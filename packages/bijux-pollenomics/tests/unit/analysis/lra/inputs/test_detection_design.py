@@ -1,0 +1,73 @@
+"""Exact finite count-allocation controls with synthetic classification models."""
+
+from fractions import Fraction as F
+
+import pytest
+
+from bijux_pollenomics.analysis.lra.inputs.detection_design import (
+    CountingDesign,
+    DetectionModel,
+    evaluate_detection_design,
+    optimal_detection_designs,
+)
+
+
+def test_no_counts_calibration_ambiguity_and_finite_budget() -> None:
+    model = DetectionModel(F(0), F(1), F(1, 2), F(1), F(1))
+    none = CountingDesign("no-counts", F(1), F(1), F(1), 0)
+    perfect = CountingDesign("perfect", F(1), F(1), F(2), 1)
+    ambiguous = CountingDesign("ambiguous", F(1, 2), F(1, 2), F(1), 4)
+    assert evaluate_detection_design(model, none).expected_loss == F(1, 2)
+    assert evaluate_detection_design(model, perfect).expected_loss == 0
+    assert evaluate_detection_design(model, ambiguous).expected_loss == F(1, 2)
+    assert (
+        optimal_detection_designs(model, (none, perfect, ambiguous), budget=F(1))[
+            0
+        ].source_id
+        == "no-counts"
+    )
+    winners = optimal_detection_designs(model, (none, perfect, ambiguous), budget=F(2))
+    assert [w.source_id for w in winners] == ["perfect"]
+
+
+def test_sequential_design_uses_its_actual_stopped_outcomes() -> None:
+    model = DetectionModel(F(0), F(1), F(1, 2), F(1), F(1))
+    sequential = CountingDesign("sequential", F(9, 10), F(9, 10), F(1), 3, target=2)
+    fixed = CountingDesign("fixed", F(9, 10), F(9, 10), F(1), 3)
+    result = evaluate_detection_design(model, sequential)
+    assert result.maximum_cost == 3
+    assert 0 < result.expected_loss < F(1, 2)
+    assert evaluate_detection_design(model, fixed).expected_loss <= result.expected_loss
+
+
+def test_uncalibrated_or_unsupported_inputs_refuse() -> None:
+    with pytest.raises(ValueError, match="calibrated"):
+        CountingDesign("unknown", None, F(1), F(1), 2)
+    with pytest.raises(ValueError, match="positive cap"):
+        CountingDesign("no-counts", F(1), F(1), F(1), 0, target=1)
+    with pytest.raises(ValueError, match="distinct"):
+        DetectionModel(F(1, 2), F(1, 2), F(1, 2), F(1), F(1))
+
+
+def test_imperfect_channel_risk_matches_independent_path_enumeration() -> None:
+    from itertools import product
+
+    model = DetectionModel(F(0), F(1), F(1, 2), F(1), F(1))
+    cheap = CountingDesign("cheap-three", F(9, 10), F(9, 10), F(1), 3)
+    expensive = CountingDesign("expensive-two", F(9, 10), F(9, 10), F(2), 2)
+    result = evaluate_detection_design(model, cheap)
+    # Independently aggregate each fixed-length observation path by its count.
+    grouped: dict[int, list[F]] = {}
+    for path in product((False, True), repeat=3):
+        successes = sum(path)
+        pair = grouped.setdefault(successes, [F(0), F(0)])
+        pair[0] += F(1, 10) ** successes * F(9, 10) ** (3 - successes)
+        pair[1] += F(9, 10) ** successes * F(1, 10) ** (3 - successes)
+    independent = sum(
+        (min(first / 2, second / 2) for first, second in grouped.values()), F(0)
+    )
+    assert result.expected_loss == independent == F(7, 250)
+    assert [
+        w.source_id
+        for w in optimal_detection_designs(model, (cheap, expensive), budget=F(3))
+    ] == ["cheap-three"]

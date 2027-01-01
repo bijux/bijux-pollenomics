@@ -41,3 +41,25 @@ probability, independence, complete binary categories and known stopping rule
 are model assumptions. A final total alone does not establish that a laboratory
 used this rule, and taxonomic error or sequential parameter-dependent choices
 need a different qualified model.
+
+## Synthetic counting effort and classification error
+
+`detection_design` compares a finite list of fixed-total or target-or-cap
+rules under a declared two-hypothesis prior and decision losses. For each
+hypothesis it combines prevalence with explicitly calibrated sensitivity and
+specificity, enumerates the rule's terminal count statistics and chooses the
+lower posterior-weighted loss at each statistic. The result is prior expected
+loss under that specific IID model, not a minimax or frequentist guarantee.
+Budget feasibility uses the cap times per-count cost, a worst-case expenditure;
+all equal-risk optimal designs are retained. Missing calibration is refused.
+
+In a synthetic test with equal priors, prevalence hypotheses zero and one, and
+unit error losses, no observations have risk `1/2`. A perfect one-count
+channel has risk zero if its cost fits the budget. A channel with sensitivity
+and specificity both `1/2` has risk `1/2` even after four counts because its
+observation distribution is identical under both hypotheses. With sensitivity
+and specificity `9/10`, three fixed counts have exact risk `7/250`; a separate
+path enumeration verifies it. Unequal costs and an over-budget alternative are
+checked explicitly. These are not Swedish calibration data or a universal
+claim about counting: laboratory classification error, prior, costs,
+independence and admissible stopping rules require independent qualification.
