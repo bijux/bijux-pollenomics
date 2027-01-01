@@ -42,6 +42,13 @@ def test_same_color_can_support_different_conclusions_and_sharp_diameter() -> No
     assert narrowed is not None and narrowed.diameter == 0
 
 
+def test_invalid_label_and_endpoint_flag_are_refused() -> None:
+    with pytest.raises(ValueError, match="legend"):
+        Legend((F(100),), ("  ",))
+    with pytest.raises(ValueError, match="boolean"):
+        Interval(F(0), F(1), 1, True)  # type: ignore[arg-type]
+
+
 def test_uncertainty_intersects_every_class_with_exact_boundary_semantics() -> None:
     legend = Legend((F(10), F(30), F(100)), ("a", "b", "c"))
     assert legend.compatible(Interval(F(10), F(10), True, True)) == ("a",)

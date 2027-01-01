@@ -21,6 +21,8 @@ class Interval:
     upper_closed: bool = False
 
     def __post_init__(self) -> None:
+        if type(self.lower_closed) is not bool or type(self.upper_closed) is not bool:
+            raise ValueError("endpoint inclusion flags must be boolean")
         if (
             self.lower is None
             and self.lower_closed
@@ -111,7 +113,9 @@ class Legend:
             or any(not isinstance(x, Fraction) or not 0 < x <= 100 for x in self.maxima)
             or any(a >= b for a, b in zip(self.maxima, self.maxima[1:], strict=False))
             or self.maxima[-1] != 100
-            or any(not label for label in self.labels)
+            or any(
+                not isinstance(label, str) or not label.strip() for label in self.labels
+            )
             or not isinstance(self.clip, bool)
         ):
             raise ValueError(
