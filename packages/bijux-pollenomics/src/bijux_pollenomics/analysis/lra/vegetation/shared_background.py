@@ -18,7 +18,8 @@ def shared_interval(
 ) -> tuple[Fraction, Fraction] | None:
     """Return the complete common interval or None for incompatible evidence."""
     if not receivers or any(
-        not isinstance(r.identity, str)
+        not isinstance(r, Receiver)
+        or not isinstance(r.identity, str)
         or not r.identity.strip()
         or r.identity != r.identity.strip()
         or type(r.lower) is not Fraction

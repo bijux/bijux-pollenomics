@@ -40,3 +40,8 @@ def test_exact_minimum_background_displacement():
         minimum_displacement(Q(1, 2), (receivers[0], Receiver("C", Q(4, 5), Q(1))))
         is None
     )
+
+
+def test_unknown_receiver_is_not_treated_as_supported():
+    with pytest.raises(ValueError):
+        shared_interval((None,))  # type: ignore[arg-type]
