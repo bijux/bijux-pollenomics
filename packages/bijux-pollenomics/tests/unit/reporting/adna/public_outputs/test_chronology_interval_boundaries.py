@@ -7,6 +7,11 @@ from typing import cast
 
 import pytest
 
+from bijux_pollenomics.adna.domain.models.chronology import AdnaChronology
+from bijux_pollenomics.adna.domain.models.occurrence_support import (
+    AdnaSampleChronologySupport,
+)
+
 from bijux_pollenomics.reporting.adna.public_outputs.chronology_comparisons import (
     _build_animal_human_chronology_overlap,
     _build_animal_pollen_chronology_overlap,
@@ -16,6 +21,61 @@ from bijux_pollenomics.reporting.adna.public_outputs.first_appearance import (
     _first_signal_bp,
 )
 from bijux_pollenomics.reporting.models import CountryReport
+
+
+def test_animal_human_report_separates_envelope_and_owned_sample_support() -> None:
+    def support(identifier: str, year: int) -> dict[str, object]:
+        chronology = AdnaChronology(
+            original_text=f"{year} BP",
+            time_start_bp=year,
+            time_end_bp=year,
+            time_mean_bp=year,
+            precision_posture="sample_precise_point",
+        )
+        return AdnaSampleChronologySupport(identifier, chronology).as_dict()
+
+    base = {
+        "species_latin_name": "Bos taurus",
+        "species_common_name": "cattle",
+        "animal_scope": "domestic",
+        "country_assignment_confidence": "exact_country",
+        "source_family": "animal",
+        "time_start_bp": 1000,
+        "time_end_bp": 3000,
+        "sample_ids": ["a", "b"],
+        "sample_count": 2,
+        "sample_chronologies": [support("a", 1000), support("b", 3000)],
+    }
+
+    def human(year: int, *, owned: bool = True) -> SimpleNamespace:
+        payload = {
+            "source_family": "aadr",
+            "sample_ids": ["h"],
+            "sample_count": 1,
+            "sample_chronologies": [support("h", year)] if owned else [],
+        }
+        return SimpleNamespace(
+            time_start_bp=year,
+            time_end_bp=year,
+            time_mean_bp=year,
+            as_dict=lambda: payload,
+        )
+
+    report = cast(
+        CountryReport,
+        SimpleNamespace(
+            country="Sweden",
+            localities=(human(1000), human(3000), human(2000), human(2000, owned=False)),
+        ),
+    )
+    result = _build_animal_human_chronology_overlap(
+        [{"country": "Sweden", "localities": [base]}], (report,)
+    )
+    row = cast(list[dict[str, object]], result["rows"])[0]
+    assert row["overlapping_human_localities"] == 4
+    assert row["sample_supported_human_localities"] == 2
+    assert row["envelope_only_human_localities"] == 1
+    assert row["sample_support_unresolved_human_localities"] == 1
 
 
 @pytest.mark.parametrize(
