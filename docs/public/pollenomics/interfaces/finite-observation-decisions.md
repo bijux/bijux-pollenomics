@@ -120,3 +120,21 @@ has nonzero probability under both, but their full distributions differ. More
 independent replicates can distinguish these fixed separated laws; one observed
 zero cannot. The example does not establish pollen, vegetation or cultivation
 absence, nor qualify real counting effort or dependence.
+
+## Information after deposition normalization
+
+For strictly positive differentiable deposition `dᵢ(θ)` on a fixed taxon axis,
+let `D=Σᵢdᵢ`, `pᵢ=dᵢ/D` and observe a multinomial count of fixed total N.
+Differentiation gives `∇pᵢ=pᵢ(∇log dᵢ−∇log D)`. The expected information is
+`I=N Σᵢ pᵢ sᵢsᵢᵀ`, where `sᵢ=∇log dᵢ−∇log D`. For N>0, a direction v
+is in its nullspace exactly when every `vᵀ∇log dᵢ` is equal: the positive
+weighted sum of squared centered directional scores vanishes only then. A
+common multiplicative scale is therefore invisible. This is a local statement;
+it does not establish global identification, source validity or interval coverage.
+
+For synthetic `d=(1,1)`, derivative rows `(1,1)` and `(1,−1)` for scale and
+contrast, and N=2, the exact information is `diag(0,2)`. An independent
+calculation using `∂p=(1/2,−1/2)` gives the same contrast information. At N=0
+the matrix is zero. A zero deposition component is refused because these
+log-score and regularity assumptions do not apply at that boundary. Qualified
+pollen counts and a source-bound response model remain necessary for application.
