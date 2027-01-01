@@ -18,8 +18,14 @@ marginals. If r is independently known to be fixed and positive across periods,
 p is strictly increasing in c and the observed increase forces forest increase.
 A fixed-r control identifies the sign, not the magnitude without a known ratio.
 
-The site table is one synthetic site with three alternative states, not three
-independent sites. The accompanying figure can be regenerated with
+| Synthetic site | Joint state | Forest change |
+| --- | --- | --- |
+| A | Falling | −1/2 |
+| A | Constant | 0 |
+| A | Fixed productivity | +1/3 |
+
+The rows are alternative states for one synthetic site, not three independent
+sites. The [comparison figure](forest-response.svg) can be regenerated with
 `python -m bijux_pollenomics.analysis.lra.vegetation.forest_response` using this
 package on PYTHONPATH. Real Swedish interpretation needs matched chronology,
 taxon definitions, independent productivity and preservation support; no

@@ -1,2 +1,2 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="420" height="130" role="img" aria-label="Synthetic forest cover contrasts">
-<rect width="420" height="130" fill="white"/><text x="15" y="20">Same pollen shares, different forest change</text><text x="15" y="50">falling cover: −1/2</text><text x="15" y="75">constant cover: 0</text><text x="15" y="100">fixed productivity, rising cover: 1/3</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="155" role="img" aria-label="Synthetic forest cover contrasts">
+<rect width="460" height="155" fill="white"/><text x="10" y="18">Same pollen shares, different forest change</text><path d="M230 28 V130" stroke="black"/><rect x="130" y="35" width="100" height="20" fill="#b75a4a"/><rect x="230" y="95" width="67" height="20" fill="#3a7958"/><text x="10" y="49">falling: −1/2</text><text x="10" y="79">constant: 0</text><text x="10" y="109">rising: 1/3</text><text x="210" y="145">zero</text></svg>
