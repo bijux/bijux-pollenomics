@@ -7,7 +7,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import subprocess
 import sys
 from typing import Any
 from urllib.request import urlopen
@@ -144,9 +143,11 @@ def execute(
             initial_installed_versions=installed,
         )
         libfortran = Path(
-            subprocess.check_output(
-                (str(fortran), "-print-file-name=libgfortran.dylib"), text=True
-            ).strip()
+            command(
+                "fortran-runtime",
+                (str(fortran), "-print-file-name=libgfortran.dylib"),
+                timeout=30,
+            ).decode("utf-8").strip()
         ).resolve()
         if not libfortran.is_file():
             raise ValueError("Fortran runtime library absent")
