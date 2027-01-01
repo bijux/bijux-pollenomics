@@ -32,9 +32,11 @@ the stated convention. A reported zero can still admit a positive count.
 
 A finite total range returns its complete consistent witnesses, including an
 empty set for an incompatible report. An omitted upper total is refused rather
-than silently truncated. Separately, a verified witness certifies that every
-positive integer multiple of its counts has the same percentages; hence that
-report has no finite upper total when no upper bound is imposed. The verifier
+than silently truncated. Separately, the unbounded check intersects the exact rounding bins with the
+100-percent simplex. It returns either an impossibility result or an exact
+rational witness. Every positive integer multiple of a verified witness has
+the same percentages, so a feasible report has no finite upper total when no
+upper bound is imposed. Exclusive upper bin endpoints remain exclusive. The verifier
 does not claim that those scaled counts were observed.
 
 The independent control enumerates small integer compositions and rounds them

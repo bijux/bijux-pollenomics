@@ -97,3 +97,33 @@ def verify_scalable_witness(
     ):
         raise ValueError("counts do not witness the reported percentages")
     return CountWitness(total, counts)
+
+
+def construct_unbounded_witness(
+    reported: tuple[Fraction, ...], *, decimals: int
+) -> CountWitness | None:
+    """Construct a feasible rational composition, or certify it impossible.
+
+    Each rounding bin has an inclusive lower endpoint and an upper endpoint
+    that is exclusive unless clipped at 100. Their intersection with the
+    simplex is nonempty exactly when the endpoint sums admit 100 under those
+    inclusion rules. A rational point in it scales to unbounded integer totals.
+    """
+    quantum = _check_report(reported, decimals)
+    lower = tuple(max(Fraction(0), value - quantum / 2) for value in reported)
+    upper = tuple(min(Fraction(100), value + quantum / 2) for value in reported)
+    lower_sum, upper_sum = sum(lower, Fraction(0)), sum(upper, Fraction(0))
+    if lower_sum > 100 or upper_sum < 100:
+        return None
+    if upper_sum == 100 and any(value + quantum / 2 <= 100 for value in reported):
+        return None
+    if upper_sum == lower_sum:
+        fraction = Fraction(0)
+    else:
+        fraction = (100 - lower_sum) / (upper_sum - lower_sum)
+    proportions = tuple(
+        (lo + fraction * (hi - lo)) / 100 for lo, hi in zip(lower, upper, strict=True)
+    )
+    total = math.lcm(*(value.denominator for value in proportions))
+    counts = tuple(int(value * total) for value in proportions)
+    return verify_scalable_witness(reported, decimals=decimals, counts=counts)

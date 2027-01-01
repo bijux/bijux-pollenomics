@@ -84,3 +84,27 @@ def test_exhaustive_finite_certificate_matches_independent_rounding() -> None:
     )
     assert set(actual) == independently_enumerated
     assert CountWitness(3, (1, 1, 1)) in actual
+
+
+def test_unbounded_simplex_has_a_scalable_witness_or_exact_refusal() -> None:
+    from bijux_pollenomics.analysis.lra.inputs.rounded_counts import (
+        construct_unbounded_witness,
+    )
+
+    for reported in ((F(50), F(50)), (F(33), F(33), F(33)), (F(0), F(100)), (F(100),)):
+        witness = construct_unbounded_witness(reported, decimals=0)
+        assert witness is not None
+        assert (
+            verify_scalable_witness(reported, decimals=0, counts=witness.counts)
+            == witness
+        )
+        scaled = tuple(17 * count for count in witness.counts)
+        assert (
+            verify_scalable_witness(reported, decimals=0, counts=scaled).total
+            == 17 * witness.total
+        )
+    assert construct_unbounded_witness((F(80), F(80)), decimals=0) is None
+    assert construct_unbounded_witness((F(49), F(50)), decimals=0) is None
+    # Upper endpoints are excluded: 49.5 + 49.5 + 0.5 = 99.5, so this
+    # deliberately impossible axis cannot reach 100 under the stated bins.
+    assert construct_unbounded_witness((F(49), F(49), F(0)), decimals=0) is None
