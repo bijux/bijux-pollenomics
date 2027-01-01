@@ -2,6 +2,32 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2911](https://github.com/bijux/bijux-pollenomics/pull/2911) — Bound observational and inverse evidence
+
+- [#2825](https://github.com/bijux/bijux-pollenomics/issues/2825) Enumerate lake and calibration allocations under a joint law with shared errors.
+- [#2682](https://github.com/bijux/bijux-pollenomics/issues/2682) Model preferential site selection with a finite-cell Cox likelihood.
+- [#2808](https://github.com/bijux/bijux-pollenomics/issues/2808) Certify boundary exclusion and degree for explicit inverse examples.
+- [#2811](https://github.com/bijux/bijux-pollenomics/issues/2811) Quantify synthetic H1 blurring and a conditional total-variation bound.
+- [#2812](https://github.com/bijux/bijux-pollenomics/issues/2812) Compare finite regularity selection and state its unsupported oracle guarantee.
+- [#2813](https://github.com/bijux/bijux-pollenomics/issues/2813) Bound homogeneous Fisher–KPP minimal speed and identify confounded parameters.
+- [#2710](https://github.com/bijux/bijux-pollenomics/issues/2710) Bound mass–depth chronology and constant-density event-age error.
+- [#2699](https://github.com/bijux/bijux-pollenomics/issues/2699) Characterize coupled transport symmetries and a calibrated finite inverse.
+- [#2776](https://github.com/bijux/bijux-pollenomics/issues/2776) Identify a logistic-normal variance in a shared-replicate design.
+- [#2697](https://github.com/bijux/bijux-pollenomics/issues/2697) Characterize relative productivity on informative plot–taxon graphs.
+- [#2785](https://github.com/bijux/bijux-pollenomics/issues/2785) Calibrate a synthetic held-out predictive region; qualified joint-model validation remains open.
+- [#1633](https://github.com/bijux/bijux-pollenomics/issues/1633) Intersect material-offset support with archaeological termini; source-linked chronology remains open.
+- [#1425](https://github.com/bijux/bijux-pollenomics/issues/1425) Bound nearest candidates over independent distance intervals; source-bound ties and proof remain open.
+- [#2341](https://github.com/bijux/bijux-pollenomics/issues/2341) Decode author-LRA JSON as UTF-8; other replay interfaces and platforms remain open.
+- [#1314](https://github.com/bijux/bijux-pollenomics/issues/1314) Check response-scale cancellation and place-wise pooling; source-matched sensitivity remains open.
+- [#2179](https://github.com/bijux/bijux-pollenomics/issues/2179) Separate synthetic concentration peaks from changing influx; qualified measurements remain open.
+- [#2157](https://github.com/bijux/bijux-pollenomics/issues/2157) Certify a fixed-model synthetic quadrature bound; Swedish geometry and inverse effects remain open.
+- [#2160](https://github.com/bijux/bijux-pollenomics/issues/2160) Control a finite declared testing family; qualified Swedish direction evidence remains open.
+- [#2174](https://github.com/bijux/bijux-pollenomics/issues/2174) Check productivity-reference cycles; source-qualified conversion and uncertainty remain open.
+- [#2178](https://github.com/bijux/bijux-pollenomics/issues/2178) Conserve footprint atoms and distinguish kernel overlap; Swedish geometry and response remain open.
+- [#1426](https://github.com/bijux/bijux-pollenomics/issues/1426) Bound historical-map common coverage against the retained receipt; geographic qualification and proof remain open.
+
+Synthetic conclusions are conditional on their stated models and do not establish historical evidence.
+
 ### [#2910](https://github.com/bijux/bijux-pollenomics/pull/2910) — Qualify temporal and ecological evidence
 
 - [#2732](https://github.com/bijux/bijux-pollenomics/issues/2732) Certify finite forcing duration and stable periodic ecological controls.
