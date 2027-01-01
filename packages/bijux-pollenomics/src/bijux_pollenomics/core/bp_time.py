@@ -10,12 +10,22 @@ BP_WINDOW_PATTERN = re.compile(
 
 def parse_numeric_bp_year(value: object) -> int | None:
     """Parse a numeric BP-year value and round to the nearest integer."""
-    candidate = str(value).strip().replace(",", "")
+    candidate = str(value).strip()
     if not candidate:
         return None
+    if (
+        "," in candidate
+        and re.fullmatch(
+            r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?(?:[eE][+-]?\d+)?",
+            candidate,
+        )
+        is None
+    ):
+        return None
     try:
-        return int(round(float(candidate)))
-    except ValueError:
+        number = float(candidate.replace(",", ""))
+        return int(round(number)) if math.isfinite(number) else None
+    except (ValueError, OverflowError):
         return None
 
 
