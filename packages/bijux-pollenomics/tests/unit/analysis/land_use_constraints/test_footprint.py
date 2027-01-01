@@ -66,3 +66,8 @@ def test_search_is_not_an_incomplete_certificate() -> None:
             turnover=(),
             allowed_patterns=(((True,), (True,)),),
         )
+
+
+def test_unhashable_pattern_refused() -> None:
+    with pytest.raises(ValueError, match="Boolean patterns"):
+        bounds((F(1),), ((F(0), F(1)),), turnover=(), allowed_patterns=(([True],),))  # type: ignore[arg-type]

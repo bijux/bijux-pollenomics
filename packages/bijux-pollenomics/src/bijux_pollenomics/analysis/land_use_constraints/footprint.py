@@ -92,8 +92,11 @@ def bounds(
         allowed_patterns = (patterns,) * n
     if len(allowed_patterns) != n or any(
         not ps
+        or any(
+            type(p) is not tuple or len(p) != t or any(type(v) is not bool for v in p)
+            for p in ps
+        )
         or len(set(ps)) != len(ps)
-        or any(len(p) != t or any(type(v) is not bool for v in p) for p in ps)
         for ps in allowed_patterns
     ):
         raise ValueError("each cell requires distinct complete Boolean patterns")
