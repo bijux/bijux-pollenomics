@@ -35,8 +35,11 @@ def branch_svg() -> str:
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" '
         'role="img" aria-label="Synthetic cusp critical values">'
-        '<path d="M40 180H290 M280 180V20" fill="none" stroke="black"/>'
+        '<path d="M40 110H290 M280 180V20" fill="none" stroke="black"/>'
         f'<polyline points="{" ".join(points)}" fill="none" stroke="#245f99"/>'
         '<text x="220" y="196">u</text><text x="285" y="25">w</text>'
+        '<text x="38" y="125">−3</text><text x="282" y="125">0</text>'
+        '<text x="282" y="42">2</text><text x="282" y="180">−2</text>'
+        '<text x="100" y="104">3 roots</text><text x="120" y="48">1 root</text>'
         '<text x="42" y="16">Fold: (u, w) = (−3t², −2t³)</text></svg>'
     )

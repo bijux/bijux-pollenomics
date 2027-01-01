@@ -52,6 +52,8 @@ def uncertainty_svg() -> str:
         f'<polyline points="{" ".join(shared)}" fill="none" stroke="#a34129"/>'
         '<text x="42" y="17">Posterior variance (prior variance = 1)</text>'
         '<text x="100" y="203">Receiver count</text>'
+        '<text x="22" y="44">1</text><text x="22" y="183">0</text>'
+        '<text x="38" y="194">0</text><text x="273" y="194">10</text>'
         '<text x="130" y="48" fill="#245f99">independent noise</text>'
         '<text x="130" y="63" fill="#a34129">shared noise</text></svg>'
     )
