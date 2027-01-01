@@ -1,12 +1,11 @@
 """Separate vegetation/pollen denominators, zeros and invalid analytical outputs."""
 
-from decimal import Decimal, localcontext
 import json
+from decimal import Decimal, localcontext
 from math import inf, log, nextafter, sqrt
 from typing import Any
 
 import pytest
-
 from bijux_pollenomics.analysis.lra_validation import (
     ValidationRefusal,
     pollen_deviance,
@@ -14,8 +13,37 @@ from bijux_pollenomics.analysis.lra_validation import (
     score_vegetation,
 )
 from bijux_pollenomics.analysis.lra_validation.metrics import (
+    closed_composition,
+)
+from bijux_pollenomics.analysis.lra_validation.metrics import (
     score_pollen as direct_score_pollen,
 )
+
+
+def test_mass_admission_is_invariant_to_taxon_order_at_tolerance() -> None:
+    values = [(f"small-{index}", 1e-9) for index in range(10)]
+    values.append(("large", 0.999999991))
+    for items in (values, list(reversed(values))):
+        with pytest.raises(ValidationRefusal, match="Signed mass residual") as refusal:
+            closed_composition(dict(items))
+        assert refusal.value.reason_code == "unclosed_composition"
+
+
+@pytest.mark.parametrize("large", [0.999999989, 0.999999991])
+def test_mass_refusal_reports_signed_residual_without_normalization(
+    large: float,
+) -> None:
+    values = {f"small-{index}": 1e-9 for index in range(10)}
+    values["large"] = large
+    with pytest.raises(ValidationRefusal, match="Signed mass residual") as refusal:
+        closed_composition(values)
+    residual = float(str(refusal.value).split("Signed mass residual: ")[1])
+    assert (residual > 0) == (large > 0.99999999)
+
+
+def test_mass_admission_preserves_near_unit_values() -> None:
+    values = {"a": 0.5, "b": 0.5000000001}
+    assert closed_composition(values) == values
 
 
 def test_current_vegetation_and_pollen_scores_refuse_superunit_distances() -> None:
