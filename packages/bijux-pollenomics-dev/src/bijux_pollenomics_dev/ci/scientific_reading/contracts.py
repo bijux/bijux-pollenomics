@@ -144,6 +144,7 @@ def verify_receipt(plan: dict[str, Any], receipt: dict[str, Any]) -> None:
         ),
         "planned download roster is invalid",
     )
+    planned_downloads = cast(list[dict[str, Any]], planned_downloads)
     paths = [item["path"] for item in planned_downloads]
     require(len(paths) == len(set(paths)), "planned download paths are duplicated")
     expected = {
