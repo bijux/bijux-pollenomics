@@ -43,9 +43,12 @@ def test_selected_source_rows_remain_linked_and_conflict_unresolved(
         second.source.source_sha256,
     }
     # A conflicting chronology supplies no moment witness for the checker.
-    assert project_conditional_date_moments(
-        reconciled, ["ID"], checker=Path("/usr/bin/false")
-    ) == product
+    assert (
+        project_conditional_date_moments(
+            reconciled, ["ID"], checker=Path("/usr/bin/false")
+        )
+        == product
+    )
     assert project_conditional_date_moments(
         reconciled, [], checker=Path("/usr/bin/false")
     ) == project_conditional_date_moments(reconciled, [])
