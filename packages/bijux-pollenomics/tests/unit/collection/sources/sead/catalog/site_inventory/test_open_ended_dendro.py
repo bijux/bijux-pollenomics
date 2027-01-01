@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import json
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -308,7 +308,7 @@ def test_bounded_projection_and_refresh_leave_qualified_point_unresolved(
         sites, reader=MappingSeadTableReader(tables), bounded=True
     )
     site = sites[0]
-    row = site["dendro_date_rows"][0]
+    row = cast(list[dict[str, Any]], site["dendro_date_rows"])[0]
     assert row["age_older"] == 1754 and row["age_younger"] is None
     assert row["uncertainty_label"] == label
     for _ in range(2):
@@ -328,7 +328,7 @@ def test_bounded_missing_qualifier_reference_does_not_emit_a_point() -> None:
     populate_sead_site_inventory_from_reader(
         sites, reader=MappingSeadTableReader(tables), bounded=True
     )
-    row = sites[0]["dendro_date_rows"][0]
+    row = cast(list[dict[str, Any]], sites[0]["dendro_date_rows"])[0]
     assert row["uncertainty_reference_status"] == "source_reference_not_found"
     assert row["age_older"] == 1754
     for _ in range(2):
