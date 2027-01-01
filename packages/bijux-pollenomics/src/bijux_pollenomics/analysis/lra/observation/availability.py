@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 from fractions import Fraction
 
 
-class SourceStatus(str, Enum):
+class SourceStatus(StrEnum):
     """Availability of a source before inspecting taxon fields."""
 
     AVAILABLE = "available"
@@ -15,7 +15,7 @@ class SourceStatus(str, Enum):
     RESTRICTED = "restricted"
 
 
-class EvidenceStatus(str, Enum):
+class EvidenceStatus(StrEnum):
     """Source disposition before any ecological interpretation."""
 
     ABSENT_SOURCE = "absent_source"
