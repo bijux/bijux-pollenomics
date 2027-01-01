@@ -150,14 +150,17 @@ def test_open_qualifier_remains_open_even_with_recorded_errors() -> None:
     [
         (-10, 20, (None, None)),
         (10, -20, (None, None)),
+        (-0.4, 20, (None, None)),
+        (10, -0.4, (None, None)),
+        (0.4, 20, (None, None)),
         (0, 0, (1200, 1200)),
         (10, 20, (1190, 1220)),
     ],
 )
 def test_bounded_geochronology_refuses_signed_error_magnitudes(
     route: str,
-    error_younger: int,
-    error_older: int,
+    error_younger: int | float,
+    error_older: int | float,
     expected: tuple[int | None, int | None],
 ) -> None:
     tables = _tables()
@@ -202,6 +205,10 @@ def test_bounded_geochronology_refuses_signed_error_magnitudes(
         [site], provenance_record_id="fixture", build_id="fixture"
     )[0]
     assert claim["chronology_eligibility"] == "refused"
+    assert (
+        claim["source_age_value"]["error_younger"],
+        claim["source_age_value"]["error_older"],
+    ) == (error_younger, error_older)
     assert (site["numeric_time_start_bp"], site["numeric_time_end_bp"]) == (None, None)
     refresh_sead_repository_rows(sites, bounded=True)
     assert (row["time_start_bp"], row["time_end_bp"]) == expected
