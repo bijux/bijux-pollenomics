@@ -254,11 +254,9 @@ def REVEALS(
     for iteration in range(n):
         if ppe_draws is None and ppefun is not None:
             alpha = vector(
-                _float_array(
-                    ppefun(len(means), means.copy(), errors.copy()), "ppe"
-                ).reshape(-1),
+                _float_array(ppefun(len(means), means.copy(), errors.copy()), "ppe"),
                 "ppe",
-                nonnegative=True,
+                positive=True,
             )
             if alpha.shape != counts.shape:
                 raise ValidationError(
@@ -271,6 +269,9 @@ def REVEALS(
             )
         elif ppe_draws is None:
             sampled_ppe[iteration] = means
+
+        # Every PPE source must be admissible before this repeat samples pollen.
+        vector(sampled_ppe[iteration], "PPE", positive=True)
 
         if pollen_draws is None and pollenfun is not None:
             pollen_values = vector(

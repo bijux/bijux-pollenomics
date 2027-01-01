@@ -226,6 +226,76 @@ def test_reveals_batch_preserves_callback_order() -> None:
     assert events == ["ppe", "pollen"] * 3
 
 
+@pytest.mark.parametrize("invalid", [[0, 2], [-1, 2], [float("nan"), 2], [1], [[1, 2]]])
+def test_invalid_ppe_callback_never_invokes_pollen_for_that_repeat(
+    invalid: object,
+) -> None:
+    calls: list[str] = []
+    values = iter(([1, 2], invalid))
+
+    def ppe_callback(*_args: object) -> object:
+        calls.append("ppe")
+        return next(values)
+
+    def pollen_callback(*, n: int, pollen: np.ndarray) -> np.ndarray:
+        del n
+        calls.append("pollen")
+        return pollen
+
+    with pytest.raises(ValidationError):
+        REVEALS(
+            [1, 20, 30],
+            2,
+            pd.DataFrame({"ppe": [1, 2], "ppe.error": [0, 0]}),
+            deposition=[0.2, 0.3],
+            ppefun=ppe_callback,
+            pollenfun=pollen_callback,
+        )
+    assert calls == ["ppe", "pollen", "ppe"]
+
+
+def test_invalid_explicit_ppe_draw_refuses_before_pollen_callback() -> None:
+    calls: list[int] = []
+
+    def pollen_callback(*, n: int, pollen: np.ndarray) -> np.ndarray:
+        calls.append(n)
+        return pollen
+
+    with pytest.raises(ValidationError):
+        REVEALS(
+            [1, 20, 30],
+            2,
+            pd.DataFrame({"ppe": [1, 2], "ppe.error": [0, 0]}),
+            deposition=[0.2, 0.3],
+            ppe_draws=[[1, 2], [0, 2]],
+            pollenfun=pollen_callback,
+        )
+    assert calls == [1]
+
+
+def test_invalid_builtin_ppe_draw_refuses_before_pollen_callback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics_lra.reconstruction import regional
+
+    calls: list[int] = []
+    monkeypatch.setattr(regional, "rnorm_reveals", lambda *_args, **_kwargs: [0, 2])
+
+    def pollen_callback(*, n: int, pollen: np.ndarray) -> np.ndarray:
+        calls.append(n)
+        return pollen
+
+    with pytest.raises(ValidationError, match="strictly positive"):
+        REVEALS(
+            [1, 20, 30],
+            2,
+            pd.DataFrame({"ppe": [1, 2], "ppe.error": [0, 0]}),
+            deposition=[0.2, 0.3],
+            pollenfun=pollen_callback,
+        )
+    assert calls == []
+
+
 def test_single_draw_sd_and_callbacks() -> None:
     params = pd.DataFrame({"ppe": [1, 2], "ppe.error": [0, 0]})
     result = REVEALS(
