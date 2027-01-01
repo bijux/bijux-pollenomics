@@ -33,6 +33,8 @@ from ..abborrtjarnen_ppe_dependence.sources import (
 )
 from . import chronology, count_profiles, inputs, moments, profile_comparison
 
+_GIT_METADATA_TIMEOUT_SECONDS = 30
+
 
 def source_revision(
     repository: Path, count_profile: str = count_profiles.NATIVE
@@ -58,16 +60,23 @@ def source_revision(
         files.append(repository / count_profiles.PROTOCOL)
     relative = sorted({str(p.resolve().relative_to(repository)) for p in files})
     git = ["git", "-C", str(repository)]
-    revision = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+    revision = subprocess.check_output(
+        [*git, "rev-parse", "HEAD"],
+        text=True,
+        stderr=subprocess.PIPE,
+        timeout=_GIT_METADATA_TIMEOUT_SECONDS,
+    ).strip()
     subprocess.run(
         [*git, "ls-files", "--error-unmatch", "--", *relative],
         check=True,
         capture_output=True,
+        timeout=_GIT_METADATA_TIMEOUT_SECONDS,
     )
     subprocess.run(
         [*git, "diff", "--exit-code", revision, "--", *relative],
         check=True,
         capture_output=True,
+        timeout=_GIT_METADATA_TIMEOUT_SECONDS,
     )
     return revision
 
