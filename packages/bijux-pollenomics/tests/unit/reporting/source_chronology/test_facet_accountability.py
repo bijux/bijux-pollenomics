@@ -60,6 +60,41 @@ def test_source_bound_validation_rejects_fabricated_incidence() -> None:
         )
 
 
+def test_source_bound_validation_checks_selector_incidence() -> None:
+    base = _node("source_ecological_code")
+    nodes = [
+        replace(
+            base, node_id="young", observation_ids=("young",), younger_bp=0, older_bp=0
+        ),
+        replace(
+            base, node_id="old", observation_ids=("old",), younger_bp=120, older_bp=120
+        ),
+    ]
+    metadata = build_facet_metadata(
+        nodes,
+        node_level="source_ecological_code",
+        source_snapshot_id=SNAPSHOT,
+        build_id=BUILD,
+    )
+    selector = metadata["source_ecological_codes"][0]
+    for row in selector["time_density"]["bins"]:
+        row["node_count"] = row["observation_denominator"] = 2
+    validate_facet_accountability(
+        metadata,
+        expected_node_level="source_ecological_code",
+        source_snapshot_id=SNAPSHOT,
+        build_id=BUILD,
+    )
+    with pytest.raises(ValueError, match="source-node incidence"):
+        validate_facet_accountability(
+            metadata,
+            expected_node_level="source_ecological_code",
+            source_snapshot_id=SNAPSHOT,
+            build_id=BUILD,
+            source_nodes=nodes,
+        )
+
+
 def test_layer_and_literal_facets_reconcile_unique_sites_by_country() -> None:
     base = _node("source_ecological_code")
     nodes = [
