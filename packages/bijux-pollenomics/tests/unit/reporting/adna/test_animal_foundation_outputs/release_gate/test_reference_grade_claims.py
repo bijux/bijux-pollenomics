@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import pytest
+
 from bijux_pollenomics.reporting.adna.foundation_outputs.reference_claims import (
     reference_grade_findings,
 )
@@ -36,6 +37,31 @@ def test_retained_context_is_bound_to_exact_reader_and_statement(
     other = tmp_path / "unrelated.md"
     other.write_text(approved + "\n")
     assert reference_grade_findings(tmp_path) == ["unrelated.md:1"]
+
+
+@pytest.mark.parametrize(
+    "reader",
+    ["animal_foundation_review.md", "animal_sample_database_review.md"],
+)
+def test_spaced_denials_are_approved_only_as_exact_reader_text(
+    tmp_path: Path, reader: str
+) -> None:
+    relative = f"report/{reader}"
+    route = load_routes()[f"docs/{relative}"]
+    assert route.qualification is not None
+    approved = next(
+        f"**{label}.** {text}"
+        for label, kind, text in route.qualification.reference_grade_contexts
+        if kind == "denial" and "reference grade" in text
+    )
+    path = tmp_path / relative
+    path.parent.mkdir()
+    path.write_text(approved + "\n")
+    assert reference_grade_findings(tmp_path) == []
+    path.write_text(approved + " It is reference grade.\n")
+    assert reference_grade_findings(tmp_path) == [f"{relative}:1"]
+    path.write_text(approved.replace("reference grade", "reference-grade") + "\n")
+    assert reference_grade_findings(tmp_path) == [f"{relative}:1"]
 
 
 @pytest.mark.parametrize(

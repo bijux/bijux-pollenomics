@@ -6,6 +6,7 @@ from math import inf, log, nextafter, sqrt
 from typing import Any
 
 import pytest
+
 from bijux_pollenomics.analysis.lra_validation import (
     ValidationRefusal,
     pollen_deviance,
