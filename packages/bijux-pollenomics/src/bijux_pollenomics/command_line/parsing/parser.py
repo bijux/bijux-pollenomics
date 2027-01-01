@@ -8,10 +8,10 @@ from .subcommands import register_subcommands
 __all__ = ["build_parser"]
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(*, prog: str = "bijux-pollenomics") -> argparse.ArgumentParser:
     """Build the canonical command-line parser."""
     parser = argparse.ArgumentParser(
-        prog="bijux-pollenomics",
+        prog=prog,
         description="Generate world, regional, and country evidence reports from tracked data sources.",
     )
     parser.add_argument(

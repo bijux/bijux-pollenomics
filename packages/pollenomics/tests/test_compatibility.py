@@ -83,6 +83,38 @@ class PollenomicsCompatibilityTests(unittest.TestCase):
 
         self.assertEqual(collect_args.command, "collect-data")
 
+    def test_nested_help_and_errors_preserve_alias_program_name(self) -> None:
+        parser = build_parser()
+        action = next(
+            action
+            for action in parser._actions
+            if isinstance(action, argparse._SubParsersAction)
+        )
+        for name, child in action.choices.items():
+            self.assertTrue(
+                child.format_usage().startswith(f"usage: pollenomics {name}")
+            )
+
+    def test_version_reports_alias_and_runtime_versions(self) -> None:
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+
+        import bijux_pollenomics
+
+        output = StringIO()
+        with (
+            patch("pollenomics.__version__", "9.9.9"),
+            redirect_stdout(output),
+            self.assertRaises(SystemExit) as exit_status,
+        ):
+            build_parser().parse_args(["--version"])
+        self.assertEqual(exit_status.exception.code, 0)
+        self.assertEqual(
+            output.getvalue().strip(),
+            f"pollenomics 9.9.9 (bijux-pollenomics {bijux_pollenomics.__version__})",
+        )
+
     def test_cli_parser_command_set_matches_runtime_parser(self) -> None:
         alias_parser = build_parser()
         runtime_parser = build_runtime_parser()

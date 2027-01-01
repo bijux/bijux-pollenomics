@@ -57,6 +57,8 @@ flowchart LR
 Record both distribution versions when the short name appears in reproducible
 provenance. The runtime version owns scientific behavior; the alias version
 owns only the compatibility promise used to reach it.
+The short command's `--version` reports both values, in the form
+`pollenomics <alias version> (bijux-pollenomics <runtime version>)`.
 
 ## Choose The Distribution
 
