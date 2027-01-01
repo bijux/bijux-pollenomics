@@ -1,0 +1,72 @@
+"""Exact finite ecological turnover in jointly admitted states."""
+
+from fractions import Fraction as F
+
+import pytest
+
+from bijux_pollenomics.analysis.lra.vegetation.taxon_resolution.turnover import (
+    Observation,
+    bounds,
+    distance,
+)
+
+
+def test_hidden_turnover_and_common_resolution() -> None:
+    a = Observation(("a", "b"), (F(1), F(0)), ((0, 1),), "first")
+    b = Observation(("a", "b"), (F(0), F(1)), ((0, 1),), "second")
+    mapping = {
+        (source, name): name
+        for source in ("first", "second", "fine", "coarse", "other")
+        for name in ("a", "b")
+    }
+    assert a.reported() == b.reported() == (F(1),)
+    lo, hi, lo_pair, hi_pair = bounds(((a, a), (a, b)), mapping)
+    assert (lo, hi) == (0, 1)
+    assert lo_pair == (a, a) and hi_pair == (a, b)
+    assert distance(a, b, mapping) == 1
+
+
+def test_classification_only_and_required_change() -> None:
+    fine = Observation(("a", "b"), (F(1, 2), F(1, 2)), ((0,), (1,)), "fine")
+    coarse = Observation(("a", "b"), (F(1, 2), F(1, 2)), ((0, 1),), "coarse")
+    other = Observation(("a", "b"), (F(3, 4), F(1, 4)), ((0,), (1,)), "other")
+    mapping = {
+        (source, name): name
+        for source in ("first", "second", "fine", "coarse", "other")
+        for name in ("a", "b")
+    }
+    assert fine.reported() != coarse.reported()
+    assert distance(fine, coarse, mapping) == 0
+    assert bounds(((fine, other),), mapping)[:2] == (F(1, 4), F(1, 4))
+    grouped_other = Observation(("a", "b"), (F(3, 4), F(1, 4)), ((0, 1),), "other")
+    assert bounds(((fine, grouped_other),), mapping)[:2] == (F(1, 4), F(1, 4))
+
+
+def test_unequal_universes_and_unqualified_crosswalk() -> None:
+    first = Observation(("a",), (F(1),), ((0,),), "source1")
+    second = Observation(("b", "c"), (F(1, 2), F(1, 2)), ((0, 1),), "source2")
+    with pytest.raises(ValueError):
+        distance(first, second, {("source1", "a"): "a"})
+    assert distance(
+        first,
+        second,
+        {("source1", "a"): "a", ("source2", "b"): "a", ("source2", "c"): "c"},
+    ) == F(1, 2)
+    with pytest.raises(ValueError):
+        bounds((), {("source1", "a"): "a"})
+
+
+def test_shared_calibration_is_not_independent_relaxation() -> None:
+    a = Observation(("a", "b"), (F(1), F(0)), ((0,), (1,)), "first")
+    b = Observation(("a", "b"), (F(0), F(1)), ((0,), (1,)), "second")
+    mapping = {
+        (source, name): name
+        for source in ("first", "second", "fine", "coarse", "other")
+        for name in ("a", "b")
+    }
+    # The joint family represents two matched calibrations; the relaxation
+    # also pairs alternatives that cannot coexist under shared calibration.
+    joint = ((a, b), (b, a))
+    relaxed = joint + ((a, a), (b, b))
+    assert bounds(joint, mapping)[:2] == (F(1), F(1))
+    assert bounds(relaxed, mapping)[:2] == (F(0), F(1))

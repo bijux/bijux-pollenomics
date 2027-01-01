@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="160" role="img" aria-label="A fixed synthetic two-taxon state appears different under fine and coarse classification">
+<rect width="560" height="160" fill="white"/>
+<text x="12" y="24">Fixed latent shares (1/2, 1/2)</text>
+<text x="12" y="62">Fine: H = ln 2</text><rect x="180" y="45" width="160" height="24" fill="#327957"/><rect x="340" y="45" width="160" height="24" fill="#cda741"/>
+<text x="12" y="112">Grouped: H = 0</text><rect x="180" y="95" width="320" height="24" fill="#536f83"/>
+<text x="12" y="145">Different reports do not establish latent change.</text>
+</svg>
