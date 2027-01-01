@@ -19,3 +19,7 @@ class AdnaSourceDateClaim:
             "older_bp": self.older_bp,
             "datasets": list(self.datasets),
         }
+
+
+# Preserve the original import path used by serialized sample records.
+AdnaSourceDateClaim.__module__ = "bijux_pollenomics.adna.domain.models.samples"

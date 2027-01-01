@@ -32,9 +32,15 @@ def test_model_modules_are_valid_and_bounded() -> None:
 
 
 def test_legacy_sample_module_exposes_the_same_date_claim_type() -> None:
+    import pickle
+
     from bijux_pollenomics.adna.domain.models.samples import AdnaSourceDateClaim
     from bijux_pollenomics.adna.domain.models.source_date_claim import (
         AdnaSourceDateClaim as OwnedDateClaim,
     )
 
     assert AdnaSourceDateClaim is OwnedDateClaim
+    claim = AdnaSourceDateClaim(1000, 1000, ("1240k",))
+    serialized = pickle.dumps(claim)
+    assert b"bijux_pollenomics.adna.domain.models.samples" in serialized
+    assert pickle.loads(serialized) == claim  # noqa: S301
