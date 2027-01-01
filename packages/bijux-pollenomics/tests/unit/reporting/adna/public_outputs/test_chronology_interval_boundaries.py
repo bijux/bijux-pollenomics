@@ -14,7 +14,6 @@ from bijux_pollenomics.adna.domain.models.occurrence_support import (
 from bijux_pollenomics.reporting.adna.comparison_contracts import (
     govern_animal_comparison_payload,
 )
-
 from bijux_pollenomics.reporting.adna.public_outputs.chronology_comparisons import (
     _build_animal_human_chronology_overlap,
     _build_animal_pollen_chronology_overlap,
