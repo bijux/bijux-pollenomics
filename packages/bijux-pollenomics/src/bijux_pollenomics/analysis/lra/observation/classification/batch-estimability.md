@@ -32,3 +32,5 @@ metadata, a justified response model and an uncertainty law.
 The synthetic sensitivity figure can be regenerated using
 `PYTHONPATH=packages/bijux-pollenomics/src python -m bijux_pollenomics.analysis.lra.observation.classification.batch_estimability > artifacts/batch-sensitivity.svg`
 after creating the `artifacts` directory.
+
+These design controls inform #2134, #2622 and #2712; they do not qualify historical batch metadata.
