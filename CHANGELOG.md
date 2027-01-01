@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2792](https://github.com/bijux/bijux-pollenomics/pull/2792) — Preserve sample depth and modeled window identity
+
+- [#1858](https://github.com/bijux/bijux-pollenomics/issues/1858) Refuse native sample depths changed by numeric decoding; source precision qualification remains open.
+- [#2512](https://github.com/bijux/bijux-pollenomics/issues/2512) Bind Swedish modeled window identifiers to their grid and bounds; an independent window roster remains open.
+
 ### [#2733](https://github.com/bijux/bijux-pollenomics/pull/2733) — Protect Swedish reconstruction input boundaries
 
 - [#2533](https://github.com/bijux/bijux-pollenomics/issues/2533) Refuse unusable productivity draws before sampling pollen.
