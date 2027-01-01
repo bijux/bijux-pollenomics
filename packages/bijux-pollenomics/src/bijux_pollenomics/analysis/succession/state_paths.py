@@ -4,6 +4,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 from itertools import pairwise, product
 
+MAX_STATES = 32
+MAX_HORIZON = 128
+MAX_PATHS = 100_000
+
 
 @dataclass(frozen=True, slots=True)
 class Path:
@@ -38,12 +42,13 @@ def compatible_paths(
     n = len(states)
     if (
         not n
+        or n > MAX_STATES
         or not symbols
+        or any(not isinstance(s, str) or not s.strip() for s in (*states, *symbols))
         or len(set(states)) != n
         or len(set(symbols)) != len(symbols)
-        or any(not s for s in (*states, *symbols))
         or type(horizon) is not int
-        or horizon < 1
+        or not 1 <= horizon <= MAX_HORIZON
         or len(initial) != n
         or len(transition) != n
         or len(emission) != n
@@ -52,10 +57,15 @@ def compatible_paths(
         or any(len(row) != len(symbols) or not _probabilities(row) for row in emission)
     ):
         raise ValueError("A finite normalized state and emission model is required")
+    total = 1
+    for _ in range(horizon):
+        total *= n
+        if total > MAX_PATHS:
+            raise ValueError("The complete path enumeration exceeds the resource limit")
     times = [time for time, _ in observations]
     if (
-        len(set(times)) != len(times)
-        or any(type(time) is not int or not 0 <= time < horizon for time in times)
+        any(type(time) is not int or not 0 <= time < horizon for time in times)
+        or len(set(times)) != len(times)
         or any(symbol not in symbols for _, symbol in observations)
     ):
         raise ValueError(

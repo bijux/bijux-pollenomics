@@ -64,3 +64,31 @@ def test_hidden_label_swap_preserves_endpoint_observation_probability() -> None:
         sum(path.mass for path in original) == sum(path.mass for path in swapped) == 1
     )
     assert original[0].states != swapped[0].states
+
+
+def test_identity_and_enumeration_limits_are_explicit() -> None:
+    states, symbols, initial, transition, emission = model()
+    with pytest.raises(ValueError, match="normalized"):
+        compatible_paths(
+            ("start", "forest", "grass", 5),
+            symbols,
+            initial,
+            transition,
+            emission,
+            3,
+            (),
+        )  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="normalized"):
+        compatible_paths(
+            states,
+            ("start", "forest", "grass", " "),
+            initial,
+            transition,
+            emission,
+            3,
+            (),
+        )
+    with pytest.raises(ValueError, match="resource limit"):
+        compatible_paths(states, symbols, initial, transition, emission, 10, ())
+    with pytest.raises(ValueError, match="normalized"):
+        compatible_paths(states, symbols, initial, transition, emission, 129, ())
