@@ -212,3 +212,57 @@ def test_literal_note_delimiters_are_preserved_as_source_text():
         assert literal in regrouped.sample_ambiguity_note
         assert not admitted(whole)
         assert not admitted(regrouped)
+
+
+def test_undated_duplicate_cannot_supply_the_selected_date_method() -> None:
+    dated = replace(
+        sample(status="final", note=""),
+        chronology_text="100 BP",
+        chronology_dating_basis="archaeological context",
+        chronology_evidence_class="archaeological_context",
+        chronology_precision_posture="contextual_interval",
+    )
+    undated = replace(
+        dated,
+        chronology_text="",
+        chronology_dating_basis="direct radiocarbon",
+        chronology_evidence_class="direct_radiocarbon_date",
+        chronology_precision_posture="sample_precise_point",
+        sample_lineage_locator="row:2",
+    )
+    for group in ((dated, undated), (undated, dated)):
+        result = _merge_sample_row_group(list(group))
+        assert result.chronology_text == "100 BP"
+        assert result.chronology_dating_basis == "archaeological context"
+        assert result.chronology_evidence_class == "archaeological_context"
+        assert result.chronology_precision_posture == "contextual_interval"
+        assert (
+            "Undated source-row chronology qualifications"
+            in result.sample_ambiguity_note
+        )
+        assert result.sample_identity_resolution == "final"
+
+
+def test_undated_method_does_not_fill_missing_qualification_of_dated_row() -> None:
+    dated = replace(
+        sample(status="final", note=""),
+        chronology_text="100 BP",
+        chronology_evidence_class="",
+        chronology_dating_basis="",
+        chronology_precision_posture="",
+    )
+    undated = replace(
+        dated,
+        chronology_text="",
+        chronology_evidence_class="direct_radiocarbon_date",
+        chronology_dating_basis="radiocarbon",
+        chronology_precision_posture="sample_precise_point",
+        sample_lineage_locator="row:2",
+    )
+    for group in ((dated, undated), (undated, dated)):
+        result = _merge_sample_row_group(list(group))
+        assert result.chronology_evidence_class == ""
+        assert result.chronology_dating_basis == ""
+        assert result.chronology_precision_posture == ""
+        assert "row:1" in result.sample_lineage_locator
+        assert "row:2" in result.sample_lineage_locator

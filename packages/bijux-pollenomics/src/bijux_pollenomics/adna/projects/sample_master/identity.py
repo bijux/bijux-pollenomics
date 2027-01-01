@@ -100,6 +100,13 @@ def _merge_sample_row_group(
         for row in group
         if row.chronology_time_mean_bp is not None
     }
+    dated_rows = [
+        row
+        for row in group
+        if not _is_missing_source_value(row.chronology_text)
+        or row.chronology_time_mean_bp is not None
+    ]
+    chronology_sources = dated_rows or group
     statuses = {row.sample_identity_resolution for row in group}
     unknown_status = bool(statuses - {"final", "ambiguous", "provisional"})
     evidence_statuses = {row.sample_evidence_status for row in group}
@@ -118,6 +125,21 @@ def _merge_sample_row_group(
     else:
         resolution = "final"
     notes = [row.sample_ambiguity_note for row in group]
+    if dated_rows and any(
+        _is_missing_source_value(row.chronology_text)
+        and row.chronology_time_mean_bp is None
+        and any(
+            (
+                row.chronology_dating_basis,
+                row.chronology_evidence_class,
+                row.chronology_precision_posture,
+            )
+        )
+        for row in group
+    ):
+        notes.append(
+            "Undated source-row chronology qualifications were not applied to the selected date."
+        )
     if unknown_status:
         notes.append("A source row has an unrecognized identity-resolution status.")
     if mixed_admission:
@@ -176,13 +198,13 @@ def _merge_sample_row_group(
         longitude_text=longitude_text,
         chronology_text=_first_non_empty(*(row.chronology_text for row in group)),
         chronology_dating_basis=_first_non_empty(
-            *(row.chronology_dating_basis for row in group)
+            *(row.chronology_dating_basis for row in chronology_sources)
         ),
         chronology_evidence_class=_first_non_empty(
-            *(row.chronology_evidence_class for row in group)
+            *(row.chronology_evidence_class for row in chronology_sources)
         ),
         chronology_precision_posture=_first_non_empty(
-            *(row.chronology_precision_posture for row in group)
+            *(row.chronology_precision_posture for row in chronology_sources)
         ),
         source_native_tax_id=_join_distinct(
             *(row.source_native_tax_id for row in group)
