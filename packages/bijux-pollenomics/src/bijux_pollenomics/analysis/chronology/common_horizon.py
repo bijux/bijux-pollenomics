@@ -1,6 +1,7 @@
 """Intersect finite age-support branches under independent offset bounds."""
 
 from dataclasses import dataclass
+from fractions import Fraction
 
 from bijux_pollenomics.analysis.chronology.mixture_moments import Interval
 
@@ -58,3 +59,25 @@ def common_horizon(supports: tuple[MaterialSupport, ...]) -> tuple[Interval, ...
         feasible = _merge(intersection)
     assert feasible is not None
     return feasible
+
+
+def common_horizon_with_shared_offset(
+    branches_by_material: tuple[tuple[Interval, ...], ...],
+    offset: Interval,
+) -> tuple[Interval, ...]:
+    """Project the special case where every material has the same offset.
+
+    Each measured age is exactly horizon plus one shared offset. Each material
+    may choose any value in its own support, but all must choose the same age
+    under this model. Shared offset is an assumption, not source qualification.
+    """
+    zero = Interval(Fraction(0), Fraction(0))
+    common_age = common_horizon(
+        tuple(MaterialSupport(branches, zero) for branches in branches_by_material)
+    )
+    return _merge(
+        [
+            Interval(branch.lower - offset.upper, branch.upper - offset.lower)
+            for branch in common_age
+        ]
+    )

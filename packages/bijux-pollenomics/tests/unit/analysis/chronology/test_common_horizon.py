@@ -7,6 +7,7 @@ import pytest
 from bijux_pollenomics.analysis.chronology.common_horizon import (
     MaterialSupport,
     common_horizon,
+    common_horizon_with_shared_offset,
 )
 from bijux_pollenomics.analysis.chronology.mixture_moments import Interval
 
@@ -38,3 +39,29 @@ def test_missing_support_is_refused_and_touching_endpoints_retained() -> None:
     a = MaterialSupport((interval(1, 2),), interval(0, 0))
     b = MaterialSupport((interval(2, 3),), interval(0, 0))
     assert common_horizon((a, b)) == (interval(2, 2),)
+
+
+def test_shared_offset_cannot_be_chosen_independently_for_each_material() -> None:
+    offset = interval(0, 2)
+    one = (interval(10, 10),)
+    two = (interval(12, 12),)
+    assert common_horizon(
+        (MaterialSupport(one, offset), MaterialSupport(two, offset))
+    ) == (interval(10, 10),)
+    assert common_horizon_with_shared_offset((one, two), offset) == ()
+
+
+def test_shared_offset_retains_disconnected_intersections_and_refuses_missing() -> None:
+    one = (interval(10, 11), interval(20, 21))
+    two = (interval(11, 12), interval(21, 22))
+    offset = interval(0, 0)
+    assert common_horizon_with_shared_offset((one, two), offset) == (
+        interval(11, 11),
+        interval(21, 21),
+    )
+    assert common_horizon_with_shared_offset((two, one), interval(0, 1)) == (
+        interval(10, 11),
+        interval(20, 21),
+    )
+    with pytest.raises(ValueError):
+        common_horizon_with_shared_offset((one, ()), offset)

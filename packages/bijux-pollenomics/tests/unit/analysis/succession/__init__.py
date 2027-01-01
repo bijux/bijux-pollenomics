@@ -1,0 +1,1 @@
+"""Finite succession controls."""

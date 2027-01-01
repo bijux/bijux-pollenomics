@@ -380,3 +380,28 @@ def test_regional_love_refuses_fractional_percentage_before_ppe_sampling() -> No
     with pytest.raises(ValidationError, match="percentage"):
         _prepared_regional_cover(prepared, generator, True)
     assert generator.random() == control.random()
+
+
+@pytest.mark.parametrize("values", [[0, 7, 0], [7, 0, 0], [0, 0, 7]])
+def test_single_positive_taxon_preserves_axis_and_fixed_total(
+    values: list[int],
+) -> None:
+    local = multidraw(values, rng=19)
+    regional = rmultinom_reveals(5, values, rng=19)
+    assert local.tolist() == values
+    assert regional.shape == (3, 5)
+    for index, value in enumerate(values):
+        np.testing.assert_array_equal(regional[index], np.full(5, 100 if value else 0))
+    np.testing.assert_array_equal(regional.sum(axis=0), np.full(5, 100))
+
+
+@pytest.mark.parametrize("regional", [False, True])
+def test_zero_total_is_refused_without_consuming_randomness(regional: bool) -> None:
+    generator = np.random.default_rng(51)
+    control = np.random.default_rng(51)
+    with pytest.raises(ValidationError):
+        if regional:
+            rmultinom_reveals(4, [0, 0, 0], rng=generator)
+        else:
+            multidraw([0, 0, 0], rng=generator)
+    assert generator.random() == control.random()
