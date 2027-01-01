@@ -37,8 +37,11 @@ def test_complete_convolution_and_independent_factor_constraint() -> None:
     a, b = (F(1, 2), F(1, 2)), (F(1, 3), F(2, 3))
     response = (F(1, 6), F(1, 2), F(1, 3))
     assert full_convolution(a, b) == response
-    assert matching_factorizations(response, ((a, b), (b, a))) == (0, 1)
-    assert matching_factorizations(response, ((a, b),)) == (0,)
+    alternatives = ((a, b), (b, a))
+    assert matching_factorizations(response, alternatives) == (0, 1)
+    admitted = tuple(pair for pair in alternatives if pair[0] == a)
+    assert admitted == ((a, b),)
+    assert matching_factorizations(response, admitted) == (0,)
     assert full_convolution(a, b)[:2] == full_convolution(b, a)[:2]
 
 
@@ -47,6 +50,12 @@ def test_truncation_can_hide_different_complete_operators() -> None:
     a, b = (F(1, 2), F(1, 2), F(0)), (F(1, 2), F(0), F(1, 2))
     assert full_convolution(signal, a)[:1] == full_convolution(signal, b)[:1]
     assert full_convolution(signal, a) != full_convolution(signal, b)
+
+
+def test_periodic_wrap_differs_from_zero_extended_boundary() -> None:
+    signal, kernel = (F(0), F(1)), (F(1, 2), F(1, 2))
+    assert circular_convolution(signal, kernel) == (F(1, 2), F(1, 2))
+    assert full_convolution(signal, kernel)[:2] == (F(0), F(1, 2))
 
 
 @pytest.mark.parametrize("bad", [(), (F(0), F(0)), (F(-1), F(2)), (0.5, 0.5)])
