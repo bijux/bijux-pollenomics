@@ -189,3 +189,28 @@ are proportional and do not distinguish the first-source contrast; response
 height response although the unscaled source differs. More heights cannot
 resolve this shared-calibration ambiguity. Physical multi-height transport,
 measurement dependence, noise and source-qualified observations are not established.
+
+## Clustered lake sampling and variance
+
+For a finite population with a declared distribution over sampled subsets,
+let `πᵢ` be each unit's inclusion probability and `T̂=Σsample yᵢ/πᵢ` the
+Horvitz–Thompson total. With every πᵢ>0, `E_design T̂=Σyᵢ` and its exact
+variance is `Σsample P(sample)(T̂−Σyᵢ)²`; selection probabilities and lake
+identity are part of the design. In a synthetic two-cluster design, sample
+cluster A with values `(1,3)` or cluster B with value `(2)`, each with
+probability 1/2. All π are 1/2, total is 6, estimates are 8 and 4, and design
+variance is 4. Zero inclusion is refused.
+
+Separately, for fixed weights and a nested model `errorᵢ=unitᵢ+cluster_c+regional`
+with independent components, diagonal variance σ², same-cluster covariance ρ and
+between-cluster covariance τ with `0≤τ≤ρ≤σ²`, the model variance is
+`(σ²−ρ)Σwᵢ²+(ρ−τ)Σc(Σi∈c wᵢ)²+τ(Σwᵢ)²`. These are conditional model
+components, not design-based inclusion probabilities. For three equal weights,
+clusters `(A,A,B)`, `(σ²,ρ,τ)=(1,1/2,1/4)`, contributions are
+`(1/6,5/36,1/4)` and total `5/9`, versus independent-lake `1/3`.
+For four equal weights in two equal clusters and τ=0, this reduces to the usual
+`[1+(m−1)ρ/σ²]σ²/n`. Negative dependence can instead make the independent
+formula too large: two equal weights with variances 1 and covariance −1/2 have
+variance 1/4 rather than 1/2. That control is outside the nonnegative nested
+component model. Qualified Swedish inclusion probabilities, independent physical
+lake identities and spatial covariance are not established.
