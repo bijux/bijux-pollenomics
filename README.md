@@ -287,8 +287,9 @@ Use the focused lane that matches the changed contract:
 
 Slow and aggregate lanes remain available through the Make interface, but
 they are not substitutes for the owner-specific check closest to a changed
-contract. The root package verification commands cover the canonical runtime;
-the release matrix also builds `pollenomics` and `bijux-pollenomics-lra`.
+contract. Root package verification builds the canonical runtime, `pollenomics`
+and `bijux-pollenomics-lra`; its metadata and installation smoke checks target
+the canonical runtime. The release matrix builds all three distributions.
 
 ## Repository Map
 
