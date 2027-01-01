@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="180" viewBox="0 0 600 180" role="img" aria-labelledby="title desc">
+<title id="title">Synthetic cultivation footprints</title>
+<desc id="desc">Two unit cells and two periods: reuse has union one and intersection one; alternation has union two and intersection zero. Both have area-time two.</desc>
+<rect width="600" height="180" fill="white"/>
+<g font-family="sans-serif" font-size="15" fill="#171717"><text x="20" y="25">Synthetic two-cell model (area units)</text><text x="20" y="70">Reuse</text><text x="20" y="120">Alternation</text><text x="270" y="70">Union 1; intersection 1</text><text x="270" y="120">Union 2; intersection 0</text><text x="20" y="160">Both histories: cultivated area-time = 2</text></g>
+<g fill="#306b46"><rect x="145" y="45" width="38" height="30"/><rect x="190" y="45" width="38" height="30"/><rect x="145" y="95" width="38" height="30"/><rect x="235" y="95" width="38" height="30"/></g>
+<g fill="none" stroke="#333"><rect x="145" y="45" width="83" height="30"/><rect x="145" y="95" width="128" height="30"/></g>
+</svg>
