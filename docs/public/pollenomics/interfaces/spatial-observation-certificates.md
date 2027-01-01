@@ -246,8 +246,8 @@ Horvitz–Thompson total. With every πᵢ>0, `E_design T̂=Σyᵢ` and its exac
 variance is `Σsample P(sample)(T̂−Σyᵢ)²`; selection probabilities and lake
 identity are part of the design. In a synthetic two-cluster design, sample
 cluster A with values `(1,3)` or cluster B with value `(2)`, each with
-probability 1/2. All π are 1/2, total is 6, estimates are 8 and 4, and design
-variance is 4. Zero inclusion is refused.
+probability 1/2. The second stage takes every lake in the chosen cluster.
+All π are 1/2, total is 6, estimates are 8 and 4, and design variance is 4. Zero inclusion is refused.
 
 Separately, for fixed weights and a nested model `errorᵢ=unitᵢ+cluster_c+regional`
 with independent components, diagonal variance σ², same-cluster covariance ρ and
