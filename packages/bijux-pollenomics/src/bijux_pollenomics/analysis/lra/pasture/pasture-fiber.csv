@@ -1,0 +1,4 @@
+site,history,old_pasture,new_pasture,old_natural_open,new_natural_open,pasture_change,grass_response,cereal_response,pasture_grass,natural_grass
+synthetic,pasture-expands,1/4,3/8,1/4,1/8,1/8,1,1,1,1
+synthetic,natural-open,1/4,1/8,1/4,3/8,-1/8,1,1,1,1
+synthetic,pasture-specific,1/2,1/2,1/8,1/8,0,1,1,1,0
