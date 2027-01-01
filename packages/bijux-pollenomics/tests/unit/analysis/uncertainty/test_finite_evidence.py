@@ -70,3 +70,21 @@ def test_zero_evidence_and_missing_tail_are_refused() -> None:
         finite_evidence((Cell(F(1, 2), exact(F(1)), True),), support_covered=True)
     with pytest.raises(ValueError, match="Likelihood"):
         Cell(F(1), Interval(F(-1), F(1)), True)
+
+
+def test_arbitrarily_small_positive_evidence_and_uncertified_positivity() -> None:
+    for exponent in (10, 100, 1000):
+        tiny = F(1, 10**exponent)
+        positive = finite_evidence(
+            (Cell(F(1), exact(tiny), True),), support_covered=True
+        )
+        assert positive.total == exact(tiny)
+        assert positive.posterior_event() == exact(F(1))
+        assert bayes_factor(exact(tiny), exact(tiny)) == exact(F(1))
+        uncertain = finite_evidence(
+            (Cell(F(1), Interval(F(0), tiny), True),), support_covered=True
+        )
+        with pytest.raises(ValueError, match="positive lower evidence"):
+            uncertain.posterior_event()
+        with pytest.raises(ValueError, match="denominator"):
+            bayes_factor(exact(tiny), uncertain.total)
