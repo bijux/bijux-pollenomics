@@ -200,3 +200,29 @@ even when it contains information about nuisance B. Thus the estimand matters.
 The finite set has an attained optimum, and all ties are retained. These are not
 qualified lake candidates, access constraints or defensible prior probabilities;
 mathematical optimality grants neither field access nor scientific validity.
+
+## Decision limits for opposite signs
+
+Let nonempty finite families P and Q represent, respectively, strictly positive
+and nonpositive change histories together with their admitted nuisance states.
+Each history supplies one probability law on the same finite observation axis.
+For any (possibly randomized) decision rule, the maximum of its false-positive
+and false-negative probabilities over the composite families is at least its
+average error for any chosen opposing pair. The latter is at least
+`(1−TV(P,Q))/2`. Enumerating all opposing pairs and selecting the smallest TV
+gives the strongest pairwise lower bound. In a finite family the minimum is
+attained; for noncompact or nonclosed families an infimum and its attainment
+must be treated separately. This bound need not be achievable simultaneously
+for a composite family.
+
+| Synthetic opposing laws | TV | Lower bound on worst error |
+| --- | ---: | ---: |
+| `(1/2,1/2)` and `(1/2,1/2)` | 0 | 1/2 |
+| `(1,0)` and `(0,1)` | 1 | 0 |
+
+The shared-law pair rules out a joint error tolerance below one half even if
+other histories are distinguishable. A separately enumerated equal-prior
+pairwise decision verifies that bound. The separated example only gives a zero
+lower bound; it does not certify a composite decision procedure. Missing laws,
+different observation axes and empty families are refused. These synthetic laws
+are not a qualified Swedish network, chronology or sampling model.
