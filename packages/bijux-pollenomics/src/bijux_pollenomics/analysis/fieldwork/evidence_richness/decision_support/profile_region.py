@@ -164,3 +164,34 @@ def rank_extrema(
     if not rows or tuple(row.profile for row in rows) != region.profile_names:
         raise ValueError("owner lacks witnesses for the complete region")
     return min(rows, key=lambda row: row.rank), max(rows, key=lambda row: row.rank)
+
+
+def simplex_grid(
+    policy: CandidateRankingProfile, *, divisions: int
+) -> tuple[CandidateRankingProfile, ...]:
+    """Enumerate a bounded four-axis rational simplex grid with fixed policy.
+
+    Each weight is an integer multiple of ``1 / divisions``. The resulting
+    finite region is explicit; it does not enclose the continuous simplex.
+    """
+    if type(divisions) is not int or not 1 <= divisions <= 24:
+        raise ValueError("grid divisions must be an integer between 1 and 24")
+    profiles = []
+    for density in range(divisions + 1):
+        for chronology in range(divisions - density + 1):
+            for diversity in range(divisions - density - chronology + 1):
+                context = divisions - density - chronology - diversity
+                name = f"weights-{density}-{chronology}-{diversity}-{context}-of-{divisions}"
+                profiles.append(
+                    replace(
+                        policy,
+                        profile_name=name,
+                        weights=ScoringWeights(
+                            density / divisions,
+                            chronology / divisions,
+                            diversity / divisions,
+                            context / divisions,
+                        ),
+                    )
+                )
+    return tuple(profiles)

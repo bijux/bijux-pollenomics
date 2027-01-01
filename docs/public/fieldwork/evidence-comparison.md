@@ -85,6 +85,10 @@ comparison uses the maintained status, clipped score and four-decimal rounding;
 equal status and score receive the same competition rank. The display may use
 names to order tied rows, which is not evidence of a scientific preference.
 
+The `simplex_grid` helper constructs all four-axis weight vectors on a declared
+rational grid, with the same fixed policy. For example, two divisions produce
+ten profiles. The helper bounds grid size and refuses invalid divisions.
+
 This is an exhaustive result only for the supplied finite list. It does not
 establish an order over an unsampled continuous weight region, and a
 profile-dependent comparison is not a finding about field suitability.

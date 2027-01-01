@@ -125,3 +125,39 @@ def test_actual_score_rounding_produces_a_tie() -> None:
         region, locality_group_key(left.locality), locality_group_key(right.locality)
     )
     assert pair.tied == ("rounding",)
+
+
+def test_simplex_grid_enumerates_joint_profiles_without_claiming_continuity() -> None:
+    from bijux_pollenomics.analysis.fieldwork.evidence_richness.decision_support.profile_region import (
+        simplex_grid,
+    )
+
+    profiles = simplex_grid(resolve_ranking_profile("atlas_exploration"), divisions=2)
+    assert len(profiles) == 10
+    assert len({profile.profile_name for profile in profiles}) == 10
+    assert all(
+        sum(
+            (
+                profile.weights.evidence_density,
+                profile.weights.chronology_alignment,
+                profile.weights.species_diversity,
+                profile.weights.contextual_support,
+            )
+        )
+        == 1
+        for profile in profiles
+    )
+    dense, contextual = _context("dense", 6, 1, 1), _context("contextual", 1, 10, 4)
+    region = evaluate_profile_region((dense, contextual), profiles)
+    pair = compare_owners(
+        region,
+        locality_group_key(dense.locality),
+        locality_group_key(contextual.locality),
+    )
+    assert len(pair.left_ahead) + len(pair.right_ahead) + len(pair.tied) == 10
+    assert pair.left_ahead and pair.right_ahead
+    assert rank_extrema(region, locality_group_key(dense.locality))[0].rank == 1
+    with pytest.raises(ValueError, match="divisions"):
+        simplex_grid(profiles[0], divisions=True)
+    with pytest.raises(ValueError, match="divisions"):
+        simplex_grid(profiles[0], divisions=25)
