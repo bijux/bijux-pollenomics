@@ -1,5 +1,7 @@
 """Declared missingness and partition assumptions require actual Boolean consent."""
 
+from typing import cast
+
 import pytest
 
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.panel_eligibility.coverage import (
@@ -15,17 +17,18 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_param
 )
 @pytest.mark.parametrize("value", [False, 1, "true", "false", None])
 def test_hypotheses_require_explicit_boolean_true(field: str, value: object) -> None:
-    options = {
-        "sparse_zero_hypothesis": True,
-        "mutually_exclusive_partition_hypothesis": True,
-    }
-    options[field] = value
     with pytest.raises(ValueError, match="hypothesis"):
         scenario_input(
             {"counts": {"Alnus": 1}, "reported_pollen_NISP_sum": 1},
             {"Alnus": "Alnus"},
             ["Alnus"],
-            **options,
+            sparse_zero_hypothesis=cast(
+                bool, value if field == "sparse_zero_hypothesis" else True
+            ),
+            mutually_exclusive_partition_hypothesis=cast(
+                bool,
+                value if field == "mutually_exclusive_partition_hypothesis" else True,
+            ),
         )
 
 
@@ -54,7 +57,7 @@ def test_observation_status_distinguishes_omission_from_explicit_zero() -> None:
             sparse_zero_hypothesis=True,
             mutually_exclusive_partition_hypothesis=True,
         )
-        return result["reported_target_observation_status"]
+        return cast(list[str], result["reported_target_observation_status"])
 
     assert status({"grass": 10}) == ["unreported", "reported_positive"]
     assert status({"grass": 10, "cereal_a": 0}) == [
