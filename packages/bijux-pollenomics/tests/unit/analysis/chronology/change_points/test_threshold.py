@@ -67,3 +67,12 @@ def test_checked_figure_marks_sample_interval() -> None:
             (F(80 + 140 * index), F(120) - 80 * value)
             for index, value in enumerate(series)
         )
+
+
+def test_streaming_samples_are_refused_explicitly() -> None:
+    with pytest.raises(ValueError):
+        detect((value for value in (F(0), F(1))), F(1, 4))  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        hypotheses(
+            (value for value in (F(0), F(1))), (F(0), F(1)), F(0), F(1), 1, F(1, 4)
+        )  # type: ignore[arg-type]

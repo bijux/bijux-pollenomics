@@ -7,7 +7,12 @@ def detect(
     values: tuple[Fraction | None, ...], threshold: Fraction
 ) -> tuple[int, ...] | None:
     """Report right-sample indices of differences exceeding a strict threshold."""
-    if type(threshold) is not Fraction or threshold <= 0 or len(values) < 2:
+    if (
+        not isinstance(values, tuple)
+        or type(threshold) is not Fraction
+        or threshold <= 0
+        or len(values) < 2
+    ):
         raise ValueError(
             "a positive exact threshold and at least two samples are required"
         )
@@ -33,7 +38,9 @@ def hypotheses(
 ) -> bool:
     """Check all finite sample and threshold hypotheses for exact recovery."""
     if (
-        len(signal) < 2
+        not isinstance(signal, tuple)
+        or not isinstance(observations, tuple)
+        or len(signal) < 2
         or len(signal) != len(observations)
         or any(type(v) is not Fraction or not 0 <= v <= 1 for v in signal)
         or any(type(v) is not Fraction for v in observations)
