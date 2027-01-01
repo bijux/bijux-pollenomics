@@ -99,23 +99,17 @@ def test_represented_zero_is_accepted_but_love_refuses_it() -> None:
         lov(pollen, [0, 0], {"ppes": ppe, "error": False}, stochastic=False)
 
 
-def test_finite_parameters_can_overflow_the_represented_proposal() -> None:
-    """A nonnegative infinite proposal is not valid downstream PPE."""
+def test_finite_parameters_with_overflowing_proposal_refuse_without_retry() -> None:
+    """A numerical failure must not become a selected finite PPE draw."""
     maximum = np.finfo(float).max
+    generator = np.random.default_rng(0)
+    expected = np.random.default_rng(0)
     with np.errstate(over="ignore"):
-        draw = rnorm_reveals(1, [maximum], [maximum], rng=0)
-    assert np.isposinf(draw[0])
-    pollen = pd.DataFrame({"coordinate": [0], "A": [1], "B": [1]})
-    ppe = pd.DataFrame(
-        {
-            "Taxon": ["A", "B"],
-            "ppe": [draw[0], 1.0],
-            "ppe.error": [0.0, 0.0],
-            "fallspeed": [0.02, 0.02],
-        }
-    )
-    with pytest.raises(ValueError, match="finite"):
-        lov(pollen, [0, 0], {"ppes": ppe, "error": False}, stochastic=False)
+        proposal = expected.normal([maximum], [maximum])
+    assert np.isposinf(proposal[0])
+    with pytest.raises(ValidationError, match="proposal is nonfinite"):
+        rnorm_reveals(1, [maximum], [maximum], rng=generator)
+    assert generator.bit_generator.state == expected.bit_generator.state
 
 
 def test_degenerate_positive_and_impossible_proposal() -> None:

@@ -55,7 +55,9 @@ def test_changed_result_content_refuses_before_writing(
     elif field == "site_count":
         result.site_count.iloc[0] += 1
     elif field == "availability":
-        result.availability.iloc[0, 0] = False
+        availability = result.availability.copy(deep=True)
+        availability.iloc[0, 0] = not bool(availability.iloc[0, 0])
+        result.availability = availability
     elif field == "site_cover":
         result.site_cover["small"].iloc[0, 0] += 0.1
     elif field == "site_standard_error":

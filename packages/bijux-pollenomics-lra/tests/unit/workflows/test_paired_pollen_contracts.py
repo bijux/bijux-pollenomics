@@ -103,6 +103,12 @@ def test_paired_stage_draws_reach_real_consumers(
     pd.testing.assert_frame_equal(
         result.local.cover["mean"], direct_local.cover["mean"]
     )
+    assert result.local.samples.keys() == direct_local.samples.keys()
+    assert result.local.samples
+    for name in result.local.samples:
+        np.testing.assert_array_equal(
+            result.local.samples[name], direct_local.samples[name]
+        )
     assert result.manifest.parameters["regional_pollen_contract"] == regional_contract
     assert result.manifest.parameters["local_pollen_contract"] == local_contract
     assert (
@@ -247,3 +253,50 @@ def test_paired_refuses_missing_contract_borrowed_and_invalid_stage() -> None:
             local_pollen_draws=np.array([[4, 3, 1], [5, 3, 0]]),
             local_pollen_contract=COUNT,
         )
+
+
+def test_paired_handoff_preserves_order_and_draw_specific_background() -> None:
+    local, regional, params, rings, config = _inputs()
+    regional_draws = np.array([[[20, 30, 50], [40, 30, 30]]])
+    local_draws = np.array([[5, 3, 0], [4, 4, 0]])
+    arguments = {
+        "input_ownership": "snapshot",
+        "regional_pollen_draws": regional_draws,
+        "regional_pollen_contract": PERCENT,
+        "local_pollen_draws": local_draws,
+        "local_pollen_contract": COUNT,
+    }
+    result = run_lra(local, regional, params, rings, config, **arguments)
+    assert result.regional.samples is not None
+    handoff = result.regional.samples[0] / 100
+    direct = run_love(
+        local,
+        regional,
+        params,
+        rings,
+        config.love,
+        regional_cover_draws=handoff,
+        local_count_draws=local_draws,
+        input_ownership="snapshot",
+        supplied_pollen_contract=COUNT,
+    )
+    altered = run_love(
+        local,
+        regional,
+        params,
+        rings,
+        config.love,
+        regional_cover_draws=handoff[::-1].copy(),
+        local_count_draws=local_draws,
+        input_ownership="snapshot",
+        supplied_pollen_contract=COUNT,
+    )
+    np.testing.assert_array_equal(
+        result.local.samples["cover"], direct.samples["cover"]
+    )
+    assert not np.array_equal(
+        direct.samples["cover"], altered.samples["cover"], equal_nan=True
+    )
+    mismatched = regional[[regional.columns[0], *reversed(regional.columns[1:])]]
+    with pytest.raises(ValidationError, match="taxa|taxon"):
+        run_lra(local, mismatched, params, rings, config, **arguments)

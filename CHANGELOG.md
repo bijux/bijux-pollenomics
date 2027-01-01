@@ -7,6 +7,19 @@ Repository changes are recorded by pull request, newest merge first.
 - Use the accepted UI v1 renderer while retaining repository-owned scientific report and download admission.
 - Publication qualification remains pending reconciliation of stale report-owner fingerprints and hosted verification.
 
+### [#2869](https://github.com/bijux/bijux-pollenomics/pull/2869) — Preserve LRA draw support and paired uncertainty evidence
+
+- [#2790](https://github.com/bijux/bijux-pollenomics/issues/2790) Verify finite paired-coupling variance, random-stream mismatch and retained LOVE repeat identities.
+- [#1064](https://github.com/bijux/bijux-pollenomics/issues/1064) Check retained raw and conditioned ring support against source geometry; other summaries and source replay remain.
+- [#2524](https://github.com/bijux/bijux-pollenomics/issues/2524) Preserve numerical regression witnesses across supported pandas and pytest versions; extended-precision qualification remains.
+- [#2856](https://github.com/bijux/bijux-pollenomics/issues/2856) Bound a synthetic paired contrast with unresolved draws; source-qualified failure accounting remains.
+- [#2857](https://github.com/bijux/bijux-pollenomics/issues/2857) Refuse nonfinite productivity proposals without retry; full sampling-law qualification remains.
+- [#2567](https://github.com/bijux/bijux-pollenomics/issues/2567) Compare paired and independently composed regional-to-local retained draws; formal refinement remains.
+- [#2858](https://github.com/bijux/bijux-pollenomics/issues/2858) Verify supplied REVEALS draw order and chunking; independent source-qualified reference comparison remains.
+- [#2831](https://github.com/bijux/bijux-pollenomics/issues/2831) Check two-taxon regional productivity sensitivity; general certification remains.
+- [#2834](https://github.com/bijux/bijux-pollenomics/issues/2834) Check shared productivity in a synthetic two-site mean and contrast; national uncertainty remains.
+- [#2134](https://github.com/bijux/bijux-pollenomics/issues/2134) Preserve paired synthetic site realizations for a shared calibration control; Swedish chronology and source propagation remain.
+
 ### [#2792](https://github.com/bijux/bijux-pollenomics/pull/2792) — Preserve source chronology and publication evidence
 
 - [#1858](https://github.com/bijux/bijux-pollenomics/issues/1858) Refuse native sample depths changed by numeric decoding; source precision qualification remains open.

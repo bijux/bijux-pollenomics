@@ -168,8 +168,12 @@ def test_extended_precision_coordinate_lost_to_zero_is_refused() -> None:
         value = np.longdouble("1e-400")
     if value == 0:
         pytest.skip("platform longdouble cannot represent the source value")
+    pollen = _pollen([0, 0])
+    pollen["depth"] = pd.Series([np.longdouble(0), value], dtype=object)
+    assert pollen["depth"].iloc[0] == 0
+    assert pollen["depth"].iloc[1] != 0
     with pytest.raises(ValidationError, match="coordinate"):
-        checkREVEALS(_pollen([value]), _params(), "lake", 100, "lsm unstable", 1, 1000)
+        checkREVEALS(pollen, _params(), "lake", 100, "lsm unstable", 1, 1000)
 
 
 def test_lower_level_reveals_does_not_return_the_coordinate() -> None:

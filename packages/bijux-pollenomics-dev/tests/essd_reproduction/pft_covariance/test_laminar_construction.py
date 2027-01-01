@@ -122,9 +122,10 @@ def test_arbitrary_arity_triangle_witness_and_incompatible_root() -> None:
     assert not assess_laminar_uncertainty(
         {"a": _point(1), "b": _point(1), "root": _point(3)}, {"root": ("a", "b")}
     ).feasible
-    assert _planar_sum([1.0, 1.0], (0.0, 0.0)) == pytest.approx(
-        [(1.0, 0.0), (-1.0, 0.0)]
-    )
+    pair = _planar_sum([1.0, 1.0], (0.0, 0.0))
+    assert len(pair) == 2
+    assert pair[0] == pytest.approx((1.0, 0.0))
+    assert pair[1] == pytest.approx((-1.0, 0.0))
     unit_vectors = _planar_sum([1.0, 1.0, 1.0], (0.0, 0.0))
     assert [hypot(*vector) for vector in unit_vectors] == pytest.approx([1.0] * 3)
     assert tuple(
