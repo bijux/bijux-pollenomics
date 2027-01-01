@@ -14,11 +14,17 @@ from bijux_pollenomics.collection.sources.neotoma.relational import (
     build_neotoma_relational_snapshot,
 )
 from bijux_pollenomics_dev.source_completion.nordic.sequence_support import (
+    _bind_native_age_claim,
     scope_support,
+)
+from bijux_pollenomics_dev.source_completion.swedish_source_use.neotoma_json import (
+    decode_neotoma_source,
 )
 
 
-def _source(depths: tuple[object, object], ages: tuple[int, int]) -> dict[str, Any]:
+def _source(
+    depths: tuple[object, object], ages: tuple[object, object]
+) -> dict[str, Any]:
     samples = [
         {
             "sampleid": sample_id,
@@ -65,6 +71,10 @@ def _support(source: bytes) -> dict[str, Any]:
     samples = snapshot["samples"]
     assert isinstance(age_claims, list) and isinstance(samples, list)
     claims = {row["subject_id"]: row for row in age_claims}
+    raw = decode_neotoma_source(source)["data"][0]["site"]["collectionunit"]["dataset"][
+        "samples"
+    ]
+    source_ages = {f"neotoma:sample:{row['sampleid']}": row["ages"] for row in raw}
     assert len(claims) == len(samples) == 2
     assert all(
         claim["source_age_type"] == "Calendar years BP"
@@ -76,7 +86,9 @@ def _support(source: bytes) -> dict[str, Any]:
         {
             "sample_id": row["sample_id"],
             "source_depth": row["source_depth"],
-            "source_age_bp": claims[row["sample_id"]]["source_age_value"],
+            "source_age_bp": _bind_native_age_claim(
+                claims[row["sample_id"]], source_ages[row["sample_id"]]
+            ),
             "age_type": claims[row["sample_id"]]["source_age_type"],
             "chronology_id": claims[row["sample_id"]]["chronology_id"],
             "age_status": "resolved_source_age",
@@ -109,3 +121,20 @@ def test_lossy_numeric_source_depth_is_refused_before_relational_projection() ->
     )
     with pytest.raises(ValueError, match="depth.*precision"):
         _support(body)
+
+
+def test_lossy_numeric_point_ages_cannot_hide_a_source_reversal() -> None:
+    body = (
+        json.dumps(_source((1, 2), (1, 2)))
+        .replace('"age": 1', '"age": 100.000000000000002')
+        .replace('"age": 2', '"age": 100.000000000000001')
+        .encode()
+    )
+    with pytest.raises(ValueError, match="native age claim does not uniquely match"):
+        _support(body)
+    exact_strings = _support(
+        json.dumps(
+            _source((1, 2), ("100.000000000000002", "100.000000000000001"))
+        ).encode()
+    )
+    assert "age_reversal_with_depth" in exact_strings["reason_codes"]
