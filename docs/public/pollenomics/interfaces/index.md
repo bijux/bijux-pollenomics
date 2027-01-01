@@ -157,3 +157,6 @@ artifact contracts.
 The [entrypoint examples](entrypoints-and-examples.md) show concrete invocations.
 Scientific meaning remains governed by the [data and evidence system](../../pollenomics-data/index.md),
 not by the interface used to reach it.
+
+The [finite observation and decision guide](finite-observation-decisions.md)
+records synthetic detection, information and decision controls with explicit limits.
