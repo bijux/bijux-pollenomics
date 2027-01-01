@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 import hashlib
 import json
 import math
+from pathlib import Path
 import runpy
 import shutil
-from copy import deepcopy
-from pathlib import Path
 from typing import Any
 
 import pytest
+
 from bijux_pollenomics.reporting.presentation.report_portal.publication import (
     publish_report_portal,
 )

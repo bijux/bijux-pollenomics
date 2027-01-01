@@ -1,6 +1,7 @@
 from fractions import Fraction
 
 import pytest
+
 from bijux_pollenomics_dev.source_completion.land_use.scenario_ancestry import (
     reported_pair_likelihood,
 )
@@ -20,12 +21,12 @@ def test_duplicate_reports_count_one_shared_measurement() -> None:
     assert (shared, shared_alternative, shared / shared_alternative) == (
         Fraction(3, 4),
         Fraction(1, 4),
-        3,
+        Fraction(3),
     )
     assert (naive, naive_alternative, naive / naive_alternative) == (
         Fraction(9, 16),
         Fraction(1, 16),
-        9,
+        Fraction(9),
     )
 
 

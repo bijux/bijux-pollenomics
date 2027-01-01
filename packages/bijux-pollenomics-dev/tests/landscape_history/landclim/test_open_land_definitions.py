@@ -27,7 +27,7 @@ from bijux_pollenomics_dev.landscape_history.landclim import (
 )
 from bijux_pollenomics_dev.landscape_history.landclim import open_land_publication
 from bijux_pollenomics_dev.landscape_history.landclim.classification import TAXA
-from bijux_pollenomics_dev.landscape_history.landclim.inputs import SOURCE
+from bijux_pollenomics_dev.landscape_history.landclim.inputs import SOURCE, WINDOWS
 
 ROOT = Path(__file__).resolve().parents[5]
 SHRUBS = (
@@ -143,7 +143,7 @@ def test_marquer_workbook_rejects_a_changed_pinned_axis(
         if sheet == "Code time windows":
             return [["window", "code"]] + [
                 [f"{younger}-{older}", str(index)]
-                for index, (younger, older) in enumerate(definitions.WINDOWS)
+                for index, (younger, older) in enumerate(WINDOWS)
             ]
         assert sheet == "REVEALS 36GCs"
         return [["", *axes]]

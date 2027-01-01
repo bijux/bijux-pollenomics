@@ -8,12 +8,12 @@ error rosters are assumptions, not qualified Swedish chronology evidence.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from fractions import Fraction
 from itertools import product
 
 
-class Source(str, Enum):
+class Source(StrEnum):
     """Two conditional age-estimate models on the same calendar-BP scale."""
 
     LEAD_210 = "lead_210_derived_age"

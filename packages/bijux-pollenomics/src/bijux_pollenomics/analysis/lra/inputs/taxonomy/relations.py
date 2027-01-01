@@ -8,12 +8,12 @@ An ecological association or a similarity edge never supplies taxon identity.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from hashlib import sha256
 import json
 
 
-class RelationKind(str, Enum):
+class RelationKind(StrEnum):
     """Kinds have distinct directions and do not share one transitive closure."""
 
     EXACT_SYNONYM = "exact_synonym"

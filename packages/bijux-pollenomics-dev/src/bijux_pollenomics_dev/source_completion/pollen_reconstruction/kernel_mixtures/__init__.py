@@ -16,9 +16,9 @@ receiver geometry, source domain and model-averaging policy.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Iterable
 
 
 @dataclass(frozen=True)
@@ -30,6 +30,7 @@ class MixtureCertificate:
     second_moment_excess: Fraction
 
     def __post_init__(self) -> None:
+        """Reject fields that cannot describe a normalized finite mixture."""
         if (
             type(self.weights) is not tuple
             or len(self.weights) != 3
@@ -53,6 +54,7 @@ class MixtureCertificate:
 
     @property
     def represented_by_single_kernel(self) -> bool:
+        """Report equality with the unique candidate in the synthetic family."""
         return self.second_moment_excess == 0
 
 

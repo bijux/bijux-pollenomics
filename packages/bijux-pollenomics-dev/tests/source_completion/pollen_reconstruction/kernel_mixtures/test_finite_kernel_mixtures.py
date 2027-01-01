@@ -57,9 +57,9 @@ def test_convex_family_and_zero_weight_controls() -> None:
         ((0.5, F(1)),),
     ],
 )
-def test_invalid_mixtures_refuse(components) -> None:
+def test_invalid_mixtures_refuse(components: tuple[tuple[object, object], ...]) -> None:
     with pytest.raises(ValueError):
-        certify_mixture(components)
+        certify_mixture(components)  # type: ignore[arg-type]
 
 
 def test_invalid_source_or_kernel_refuses() -> None:
@@ -90,5 +90,5 @@ def test_maintained_love_configuration_selects_one_kernel_method() -> None:
             300,
             12.9,
             1,
-            distance_weighting=["gpm neutral", "lsm unstable"],
+            distance_weighting=["gpm neutral", "lsm unstable"],  # type: ignore[arg-type]
         )
