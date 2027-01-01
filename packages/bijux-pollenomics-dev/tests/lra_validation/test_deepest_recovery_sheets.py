@@ -1,6 +1,7 @@
 """Compare sheet-level requests with the maintained cell-level host plan."""
 
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -15,7 +16,7 @@ from bijux_pollenomics_dev.lra_validation.deepest_recovery_sheets import (
 def test_shared_sheet_cost_and_explicit_cell_findings(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    requests: list[object] = []
+    requests: list[list[dict[str, object]]] = []
     monkeypatch.setattr(
         host, "_check_requests", lambda value, checker: requests.append(value)
     )
@@ -71,7 +72,7 @@ def test_known_missing_and_conflicting_cells_are_not_imputed(
     with pytest.raises(ValueError, match="sheet"):
         checked_sheet_zero_plans(
             series, (RecoverySheet("sheet", "unknown", True, ()),), Path("checker")
-        )  # type: ignore[arg-type]
+        )
 
 
 def test_duplicate_source_findings_and_one_shot_inputs_are_rejected(
@@ -140,7 +141,8 @@ def test_source_binding_uses_the_retained_inventory(
     assert result["source_identity"] == "archive"
     assert result["sheet_cost"] == 3
     assert result["sheets"] == (RecoverySheet("sheet", "a", 3, ("v",)),)
-    assert result["plans"][0][1].remaining_predecessors == ()
+    plans = cast(tuple[tuple[str, host.ZeroResolutionPlan], ...], result["plans"])
+    assert plans[0][1].remaining_predecessors == ()
     with pytest.raises(ValueError, match="variable identity"):
         source_sheet_zero_plans(
             Path("repository"), "s", ("absent",), (), Path("checker")
