@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -23,7 +24,9 @@ from tests.unit.collection.sources.neotoma.context_points.test_source_capture im
 from .test_neotoma_site_context import _retained
 
 
-def _inputs(root: Path) -> dict[str, object]:
+def _inputs(
+    root: Path, polygon_layers: list[dict[str, object]] | None = None
+) -> dict[str, Any]:
     prior = root / "prior"
     prior.mkdir()
     (root / "artifacts").mkdir()
@@ -43,7 +46,7 @@ def _inputs(root: Path) -> dict[str, object]:
         slug="nordic",
         version="v66",
         point_layers=retained,
-        polygon_layers=[],
+        polygon_layers=polygon_layers or [],
     )
     return {
         "repository_root": root,
@@ -154,3 +157,133 @@ def test_candidate_refuses_raw_change_during_build(
     with pytest.raises(ValueError, match="site source changed"):
         build_neotoma_site_atlas_candidate(**inputs)
     assert not (tmp_path / "artifacts" / "candidate").exists()
+
+
+def test_retained_candidate_rendering_does_not_acquire_sources(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import socket
+
+    inputs = _inputs(tmp_path)
+
+    def no_network(*args: object, **kwargs: object) -> None:
+        raise AssertionError("retained rendering attempted network access")
+
+    monkeypatch.setattr(socket.socket, "connect", no_network)
+    output = build_neotoma_site_atlas_candidate(**inputs)
+    assert (output / "nordic_map.html").is_file()
+
+
+def test_candidate_round_trips_projected_modeled_refusals(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Reopen a retained projection and verify the final emitted refusal layer."""
+    from bijux_pollenomics.reporting.modeled_context.contracts import (
+        LANDCLIM_TEMPORAL_LAYER_KEY,
+    )
+    from bijux_pollenomics.reporting.modeled_context.metric_families import (
+        EXACT_TAXON_KEYS,
+    )
+    from tests.support.repository import REPOSITORY_ROOT
+
+    document = json.loads(
+        (
+            REPOSITORY_ROOT
+            / "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
+        ).read_bytes()
+    )
+    layer = {"key": LANDCLIM_TEMPORAL_LAYER_KEY, "geojson": document}
+    refusals = set()
+    for feature in document["features"]:
+        props = feature["properties"]
+        if props.get("dataset_id") != "937075":
+            continue
+        values = props["reconstruction_values"]
+        if props["quality_class"] != "no_pollen_data" and all(
+            type(values.get(key)) in (int, float) and values[key] == 0
+            for key in EXACT_TAXON_KEYS
+        ):
+            refusals.add(props["record_id"])
+    assert len(refusals) == 5
+    import shutil
+    import socket
+    import sys
+
+    old_source = _source
+
+    def source_with_retained_landclim(root: Path) -> tuple[Path, str, str]:
+        data_root, _, _ = old_source(root)
+        boundary_root = data_root / "boundaries/raw"
+        original_data = REPOSITORY_ROOT / "data"
+        for name in (
+            "source_manifest.json",
+            "sweden.geojson",
+            "norway.geojson",
+            "finland.geojson",
+            "denmark.geojson",
+        ):
+            shutil.copyfile(
+                original_data / "boundaries/raw" / name, boundary_root / name
+            )
+        landclim = data_root / "landclim/raw"
+        landclim.mkdir(parents=True)
+        for name in (
+            "landclim_ii_reveals_results.zip",
+            "landclim_ii_grid_cell_quality.xlsx",
+            "landclim_sources.json",
+        ):
+            shutil.copyfile(original_data / "landclim/raw" / name, landclim / name)
+        raw = data_root / "neotoma/raw/neotoma_pollen_sites.json"
+        neotoma = json.loads(raw.read_bytes())
+        neotoma["rows"][0]["geography"] = '{"type":"Point","coordinates":[15.0,60.0]}'
+        raw.write_text(json.dumps(neotoma))
+        return (
+            data_root,
+            hashlib.sha256(raw.read_bytes()).hexdigest(),
+            hashlib.sha256(
+                (boundary_root / "source_manifest.json").read_bytes()
+            ).hexdigest(),
+        )
+
+    monkeypatch.setattr(sys.modules[__name__], "_source", source_with_retained_landclim)
+    inputs = _inputs(tmp_path, [layer])
+    data_root = Path(inputs["source_data_root"])
+    archive = data_root / "landclim/raw/landclim_ii_reveals_results.zip"
+    quality = data_root / "landclim/raw/landclim_ii_grid_cell_quality.xlsx"
+    inputs["expected_zero_mass_ids"] = frozenset(refusals)
+    inputs["landclim_archive_sha256"] = hashlib.sha256(archive.read_bytes()).hexdigest()
+    inputs["landclim_quality_sha256"] = hashlib.sha256(quality.read_bytes()).hexdigest()
+
+    def no_network(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("retained rendering attempted network access")
+
+    monkeypatch.setattr(socket.socket, "connect", no_network)
+    output = build_neotoma_site_atlas_candidate(**inputs)
+    receipt = json.loads((output / "candidate-receipt.json").read_bytes())
+    assert set(receipt["zero_mass_refused_record_ids"]) == refusals
+    assert (
+        receipt["modeled_refusal_source"]["archive_sha256"]
+        == inputs["landclim_archive_sha256"]
+    )
+    inputs["output_root"] = tmp_path / "artifacts" / "missing-pins"
+    without_pins = {k: v for k, v in inputs.items() if not k.startswith("landclim_")}
+    with pytest.raises(
+        ValueError, match="require landclim_archive_sha256 and landclim_quality_sha256"
+    ):
+        build_neotoma_site_atlas_candidate(**without_pins)
+    assert not Path(inputs["output_root"]).exists()
+
+    inputs["output_root"] = tmp_path / "artifacts" / "stale"
+    original_write = neotoma_refresh.write_static_atlas_assets
+
+    def change_modeled_source(*args: Any, **kwargs: Any) -> Any:
+        result = original_write(*args, **kwargs)
+        archive.write_bytes(archive.read_bytes() + b"changed")
+        return result
+
+    monkeypatch.setattr(
+        neotoma_refresh, "write_static_atlas_assets", change_modeled_source
+    )
+    with pytest.raises(ValueError, match="LandClim modeled source changed"):
+        build_neotoma_site_atlas_candidate(**inputs)
+    assert not Path(inputs["output_root"]).exists()

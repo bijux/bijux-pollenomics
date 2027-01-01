@@ -8,6 +8,9 @@ import hashlib
 import json
 from pathlib import Path
 
+from bijux_pollenomics.collection.sources.landclim.time_windows.atlas_source import (
+    capture_landclim_atlas_source,
+)
 from bijux_pollenomics.collection.sources.neotoma.context_points.source_capture import (
     capture_neotoma_site_source,
 )
@@ -29,6 +32,12 @@ from bijux_pollenomics.reporting.map_document.static_assets.retained import (
 )
 from bijux_pollenomics.reporting.modeled_context.publication_projection import (
     project_modeled_context_layers,
+)
+from bijux_pollenomics.reporting.modeled_context.refusal_capture import (
+    classify_landclim_refusals,
+    has_modeled_rows,
+    verify_rendered_refusals,
+    verify_source_correspondence,
 )
 from bijux_pollenomics.reporting.rendering.artifacts import (
     copy_map_assets,
@@ -108,11 +117,15 @@ def build_neotoma_site_atlas_candidate(
     expected_zero_mass_ids: frozenset[str],
     output_root: Path,
     generated_on: str,
+    landclim_archive_sha256: str | None = None,
+    landclim_quality_sha256: str | None = None,
 ) -> Path:
     """Build a new artifact tree; input hashes do not establish source rights.
 
     The caller owns the retained identity, the compact materialization and the
-    review of cross-domain publication changes. Source rechecks are sequential,
+    review of cross-domain publication changes. Retained PANGAEA modeled rows
+    require the archive and quality-workbook SHA-256 pins for the qualified
+    LandClim source receipt. The source and boundary rechecks are sequential,
     not an atomic snapshot or an attestation of the executing code.
     """
     root = Path(repository_root).absolute()
@@ -165,7 +178,35 @@ def build_neotoma_site_atlas_candidate(
         source_path=compact_path,
         boundary_digest_transition=boundary_digest_transition,
     )
-    if _withheld_zero_mass_ids(atlas.polygon_layers) != expected_zero_mass_ids:
+    modeled = None
+    polygon_layers = atlas.polygon_layers
+    if (
+        has_modeled_rows(atlas.polygon_layers)
+        or landclim_archive_sha256 is not None
+        or landclim_quality_sha256 is not None
+    ):
+        if landclim_archive_sha256 is None or landclim_quality_sha256 is None:
+            raise ValueError(
+                "PANGAEA modeled rows require landclim_archive_sha256 and landclim_quality_sha256"
+            )
+        landclim_source = capture_landclim_atlas_source(
+            source_data_root,
+            archive_sha256=landclim_archive_sha256,
+            quality_sha256=landclim_quality_sha256,
+            boundary_sources=tuple(
+                item
+                for item in source.sources
+                if item[0].is_relative_to(
+                    Path(source_data_root).absolute() / "boundaries"
+                )
+            ),
+            scratch_root=root / "artifacts",
+        )
+        modeled = classify_landclim_refusals(landclim_source)
+        polygon_layers = verify_source_correspondence(modeled, atlas.polygon_layers)
+        if modeled.zero_mass_ids != expected_zero_mass_ids:
+            raise ValueError("Source-derived zero-mass refusal inventory differs")
+    elif _withheld_zero_mass_ids(atlas.polygon_layers) != expected_zero_mass_ids:
         raise ValueError("Zero-mass modeled refusal inventory differs")
     staging.mkdir()
     assets = write_static_atlas_assets(
@@ -173,12 +214,21 @@ def build_neotoma_site_atlas_candidate(
         slug="nordic",
         version=atlas.version,
         point_layers=points,
-        polygon_layers=atlas.polygon_layers,
+        polygon_layers=polygon_layers,
         detail_records=atlas.details,
         scientific_signals=atlas.signals,
         edge_records=atlas.edges,
         sequence_records=atlas.sequences,
     )
+    if modeled is not None:
+        rendered = read_retained_atlas(
+            assets.manifest_path,
+            manifest_sha256=hashlib.sha256(
+                assets.manifest_path.read_bytes()
+            ).hexdigest(),
+        )
+        verify_rendered_refusals(modeled, rendered.polygon_layers)
+        rendered.verify_sources()
     _copy_bound_map_assets(staging)
     write_static_map_document(
         output_path=staging / "nordic_map.html",
@@ -188,12 +238,14 @@ def build_neotoma_site_atlas_candidate(
         countries=("Sweden", "Norway", "Finland", "Denmark"),
         policy=MAP_SCOPE_POLICIES["nordic"],
         point_layers=points,
-        polygon_layers=atlas.polygon_layers,
+        polygon_layers=polygon_layers,
         asset_base_path="_map_assets",
         static_assets=assets,
     )
     atlas.verify_sources()
     source.verify_sources()
+    if modeled is not None:
+        modeled.verify_sources()
     if read_regular_file(compact_path, max_bytes=_COMPACT_MAX_BYTES) != compact:
         raise ValueError("Compact Neotoma layer changed during candidate build")
     receipt = {
@@ -211,6 +263,13 @@ def build_neotoma_site_atlas_candidate(
         "compact_source_replayed_from_pinned_buffers": True,
         "executing_code_attested": False,
     }
+    if modeled is not None:
+        receipt["modeled_refusal_source"] = {
+            "archive_sha256": landclim_archive_sha256,
+            "quality_sha256": landclim_quality_sha256,
+            "boundary_manifest_sha256": boundary_manifest_sha256,
+            "source_receipt_sha256": modeled.receipt_sha256,
+        }
     (staging / "candidate-receipt.json").write_text(
         json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
