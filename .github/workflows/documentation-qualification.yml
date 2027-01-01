@@ -1,21 +1,11 @@
 name: documentation qualification
 on:
-  pull_request:
-    paths:
-      - 'docs/**'
-      - 'makes/**'
-      - 'configs/docs/**'
-      - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/**'
-      - 'mkdocs*.yml'
-      - '.github/standards/bijux-ui.sha'
-      - '.github/workflows/documentation-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   publication:
-    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}documentation / source publication"
-    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    name: documentation / source publication
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
@@ -24,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -54,7 +44,7 @@ jobs:
           PY
       - name: Build and verify accepted UI documentation
         env:
-          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          SOURCE_COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
           export GITHUB_SHA="$SOURCE_COMMIT"

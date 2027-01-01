@@ -14,6 +14,7 @@ Repository changes are recorded by pull request, newest merge first.
 - [#2796](https://github.com/bijux/bijux-pollenomics/issues/2796) Bound reconstruction error using a finite admissible packing.
 - [#2799](https://github.com/bijux/bijux-pollenomics/issues/2799) Identify source contrasts with finite multi-height responses.
 - [#2726](https://github.com/bijux/bijux-pollenomics/issues/2726) Separate clustered sampling-design and model variance.
+- Run the full documentation publication qualification on manual dispatch; deployment retains its own build and verification.
 
 The examples are synthetic; Swedish source qualification, field suitability and historical conclusions remain separate.
 
