@@ -145,3 +145,27 @@ def test_source_binding_uses_the_retained_inventory(
         source_sheet_zero_plans(
             Path("repository"), "s", ("absent",), (), Path("checker")
         )
+
+
+def test_host_checker_subprocess_receives_the_sheet_selection(tmp_path: Path) -> None:
+    """Exercise the real JSON transport with a deterministic synthetic checker."""
+    import sys
+
+    checker = tmp_path / "checker"
+    checker.write_text(
+        f"#!{sys.executable}\n"
+        "import json, sys\n"
+        "payload = json.load(sys.stdin)\n"
+        "if len(payload) != 1 or payload[0]['mask'] != [True, False]:\n"
+        "    raise SystemExit(1)\n"
+        "print('accepted')\n",
+        encoding="utf-8",
+    )
+    checker.chmod(0o700)
+    series = (VariableSeries("cereal", ("deep", "known"), (None, True)),)
+    result = checked_sheet_zero_plans(
+        series, (RecoverySheet("sheet", "deep", 3, ("cereal",)),), checker
+    )
+    assert result.plans[0][1].remaining_predecessors == ()
+    with pytest.raises(ValueError, match="checker refused"):
+        checked_sheet_zero_plans(series, (), checker)
