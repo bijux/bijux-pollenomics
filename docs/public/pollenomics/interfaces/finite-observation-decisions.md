@@ -75,3 +75,24 @@ level `1/2` has exactly that rejection probability. Discreteness and tie
 handling matter even without data reuse. This finite control does not establish
 universal conservativeness or validate a biological model. A source-qualified
 pollen model, its fitted nuisance parameters and discrepancy are still needed.
+
+## Missing records and observed zeros
+
+The finite MCAR model has latent presence `Z ~ Bernoulli(π)`, inclusion
+`R ~ Bernoulli(r)` independent of Z and detection `Y|Z,R=1 ~ Bernoulli(d Z)`
+with no false positives. The observed likelihood contributions for missing,
+observed zero and observed positive are respectively `1-r`, `r(1-πd)` and
+`rπd`. Their categories do not imply a missing source, an unavailable record,
+a restricted record and an unreported taxon are interchangeable: those source
+statuses remain distinct and their missingness mechanisms need independent
+qualification. If `r=0` or `d=0`, prevalence is not identified.
+
+A synthetic four-record ledger has two unavailable and two examined records,
+one detected: the observed detection fraction is `1/2`. Coding the two missing
+records as observed zeros yields `1/4`; with perfect detection this is biased
+relative to prevalence `1/2`. Under the model, the expected naive fraction is
+`rπd`, equal to π only in special cases such as full inclusion and detection
+(or zero prevalence). The status model does not claim permission to use a
+restricted source or equate zero grains with absence of vegetation or cultivation.
+Source-specific Swedish coverage and a qualified inclusion mechanism are not
+established by this synthetic ledger.
