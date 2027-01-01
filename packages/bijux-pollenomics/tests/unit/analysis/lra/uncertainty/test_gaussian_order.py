@@ -87,3 +87,14 @@ def test_extreme_float_saturation_and_underflow_refuse_false_certainty() -> None
             second_variance=F(0),
             covariance=F(0),
         )
+
+
+def test_nonzero_difference_rounded_to_half_is_not_reported_as_tie() -> None:
+    with pytest.raises(ValueError, match="float range"):
+        greater_date_probability(
+            first_mean=F(1, 10**100),
+            second_mean=F(0),
+            first_variance=F(1),
+            second_variance=F(0),
+            covariance=F(0),
+        )

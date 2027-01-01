@@ -63,6 +63,6 @@ def greater_date_probability(
     if not math.isfinite(z) or (delta != 0 and z == 0):
         raise ValueError("Gaussian calculation is outside the supported float range")
     probability = 0.5 * math.erfc(-z / math.sqrt(2.0))
-    if probability in (0.0, 1.0):
+    if probability in (0.0, 1.0) or (delta != 0 and probability == 0.5):
         raise ValueError("Gaussian probability is outside the supported float range")
     return GaussianOrder(probability, variance, "gaussian")
