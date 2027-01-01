@@ -38,3 +38,13 @@ def test_empty_and_invalid_models_are_refused_or_reported() -> None:
         attaining_path(obs, (F(1, 2),), 0, F(0))
     with pytest.raises(ValueError):
         reachable_intervals((Interval(F(-1), F(1)),), ())
+
+
+def test_singleton_zero_rate_and_interior_witness() -> None:
+    singleton = (Interval(F(1, 4), F(3, 4)),)
+    assert attaining_path(singleton, (), 0, F(1, 2)) == (F(1, 2),)
+    obs = (Interval(F(0), F(1)),) * 4
+    limits = (F(0), F(1, 4), F(0))
+    path = attaining_path(obs, limits, 2, F(3, 5))
+    assert path[0] == path[1] and path[2] == path[3] == F(3, 5)
+    assert abs(path[2] - path[1]) <= F(1, 4)
