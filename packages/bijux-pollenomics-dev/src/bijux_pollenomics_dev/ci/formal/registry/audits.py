@@ -18,6 +18,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/DirichletMultinomialControlsAudit.lean",
+        "Pollenomics.DirichletMultinomialControls.symmetric_variance",
+        "dirichlet-multinomial-controls-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/OwnerOmissionControlsAudit.lean",
+        "Pollenomics.OwnerOmissionControls.omission_recurrence",
+        "owner-omission-controls-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/FiniteMomentSeparationAudit.lean",
         "Pollenomics.FiniteMomentSeparation.negative_target_excludes_witness",
         "finite-moment-separation-axioms.txt",

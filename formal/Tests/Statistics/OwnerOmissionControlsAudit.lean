@@ -1,0 +1,3 @@
+import Pollenomics.Statistics.OwnerOmissionControls
+
+#print axioms Pollenomics.OwnerOmissionControls.omission_recurrence
