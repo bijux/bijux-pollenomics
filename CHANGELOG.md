@@ -8,6 +8,7 @@ Repository changes are recorded by pull request, newest merge first.
 - [#1402](https://github.com/bijux/bijux-pollenomics/issues/1402) Validate sample-date component ownership and consistency in map admission. SEAD evidence units and graph-level ownership remain to be qualified.
 - [#1360](https://github.com/bijux/bijux-pollenomics/issues/1360) Withhold dating-method classifications when merged sample rows do not support a common date and qualification. Historical output reconciliation remains open.
 - [#1511](https://github.com/bijux/bijux-pollenomics/issues/1511) Checkpoint acquisition outcome counts on interruption. Individual receipts remain authoritative after abrupt termination.
+- [#1901](https://github.com/bijux/bijux-pollenomics/issues/1901) Refuse foreign chronology owners in complete animal atlas sample rosters. Historical deployment reconciliation remains open.
 - [#2882](https://github.com/bijux/bijux-pollenomics/issues/2882) Validate the exact source-pinned Marquer taxon roster before calculating open-land composition; retained publication results are unchanged.
 - [#1881](https://github.com/bijux/bijux-pollenomics/issues/1881) Correct package test guidance and report both alias and runtime versions.
 - [#2887](https://github.com/bijux/bijux-pollenomics/issues/2887) Define the compatibility contract and preserve nested runtime imports.
