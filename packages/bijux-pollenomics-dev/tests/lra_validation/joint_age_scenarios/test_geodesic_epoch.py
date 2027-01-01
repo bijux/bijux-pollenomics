@@ -124,7 +124,9 @@ def test_current_documentation_links_preserve_the_historical_account() -> None:
     """Only the two source links differ from the pinned historical document."""
     path = historical.REPORT + "README.md"
     current = (ROOT / path).read_bytes()
-    assert hashlib.sha256(current).hexdigest() == geodesic.CURRENT_DOCUMENTATION_PINS[path]
+    assert (
+        hashlib.sha256(current).hexdigest() == geodesic.CURRENT_DOCUMENTATION_PINS[path]
+    )
     base = b"https://github.com/bijux/bijux-pollenomics/blob/c1ca7b83112d25ab987b7433db4442d334d66afa/"
     links = (
         b"packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/joint_propagation.py",
