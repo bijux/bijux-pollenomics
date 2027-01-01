@@ -210,3 +210,80 @@ def optimal_detection_designs(
         return ()
     optimum = min(witness.expected_loss for witness in feasible)
     return tuple(witness for witness in feasible if witness.expected_loss == optimum)
+
+
+@dataclass(frozen=True)
+class MinimaxPolicy:
+    """One common terminal policy and its exact worst-case finite-family risk."""
+
+    outcomes: tuple[tuple[int, int], ...]
+    actions: tuple[Literal["first", "second"], ...]
+    worst_loss: Fraction
+    worst_states: tuple[str, ...]
+
+
+def minimax_calibration_policy(
+    model: DetectionModel, family: tuple[CountingDesign, ...]
+) -> tuple[MinimaxPolicy, ...]:
+    """Enumerate common decisions over a declared finite calibration family.
+
+    One policy is used for every state: it cannot adapt to the unknown channel.
+    This is a minimax result only for the explicitly listed alternatives, not
+    for every possible sensitivity and specificity.
+    """
+    from itertools import product
+
+    if not family or len({design.source_id for design in family}) != len(family):
+        raise ValueError("calibration states must be nonempty and uniquely named")
+    reference = family[0]
+    if any(
+        (design.cap, design.target, design.cost_per_count)
+        != (reference.cap, reference.target, reference.cost_per_count)
+        for design in family
+    ):
+        raise ValueError("calibration states must share one stopping and cost contract")
+    rows_by_state = tuple(detection_outcomes(model, design) for design in family)
+    outcome_keys = tuple(
+        (row.target_count, row.other_count) for row in rows_by_state[0]
+    )
+    if len(outcome_keys) > 12:
+        raise ValueError("terminal policy space exceeds the enumeration limit")
+    if any(
+        tuple((row.target_count, row.other_count) for row in rows) != outcome_keys
+        for rows in rows_by_state
+    ):
+        raise ValueError("calibration states must share the same terminal outcomes")
+    policies = []
+    action_values: tuple[Literal["first", "second"], ...] = ("first", "second")
+    for actions in product(action_values, repeat=len(outcome_keys)):
+        losses = []
+        for rows in rows_by_state:
+            loss = sum(
+                (
+                    model.prior_present
+                    * row.second_probability
+                    * model.false_negative_loss
+                    if action == "first"
+                    else (1 - model.prior_present)
+                    * row.first_probability
+                    * model.false_positive_loss
+                    for action, row in zip(actions, rows, strict=True)
+                ),
+                Fraction(0),
+            )
+            losses.append(loss)
+        worst = max(losses)
+        policies.append(
+            MinimaxPolicy(
+                outcome_keys,
+                actions,
+                worst,
+                tuple(
+                    design.source_id
+                    for design, loss in zip(family, losses, strict=True)
+                    if loss == worst
+                ),
+            )
+        )
+    minimum = min(policy.worst_loss for policy in policies)
+    return tuple(policy for policy in policies if policy.worst_loss == minimum)

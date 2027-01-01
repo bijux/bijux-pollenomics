@@ -103,3 +103,25 @@ def test_zero_prior_mass_outcome_is_not_presented_as_a_decision() -> None:
         row for row in detection_outcomes(model, perfect) if row.target_count == 1
     )
     assert positive.actions == ()
+
+
+def test_unknown_channel_uses_one_common_minimax_policy() -> None:
+    from bijux_pollenomics.analysis.lra.inputs.detection_design import (
+        minimax_calibration_policy,
+    )
+
+    model = DetectionModel(F(0), F(1), F(1, 2), F(1), F(1))
+    calibrated = CountingDesign("calibrated", F(9, 10), F(9, 10), F(1), 1)
+    ambiguous = CountingDesign("ambiguous", F(1, 2), F(1, 2), F(1), 1)
+    assert evaluate_detection_design(model, calibrated).expected_loss == F(1, 10)
+    policies = minimax_calibration_policy(model, (calibrated, ambiguous))
+    assert policies and all(policy.worst_loss == F(1, 2) for policy in policies)
+    assert all("ambiguous" in policy.worst_states for policy in policies)
+    with pytest.raises(ValueError, match="share one stopping and cost"):
+        minimax_calibration_policy(
+            model, (calibrated, CountingDesign("different", F(1), F(1), F(1), 2))
+        )
+    with pytest.raises(ValueError, match="policy space"):
+        minimax_calibration_policy(
+            model, (CountingDesign("large", F(1), F(1), F(1), 12),)
+        )

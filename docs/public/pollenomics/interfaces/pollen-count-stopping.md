@@ -76,3 +76,12 @@ has conditional probabilities `729/1000` under the first hypothesis and
 first decision has lower conditional risk. This is a model-conditioned
 decision; a zero observed count does not prove ecological absence. Outcomes
 with zero probability under the declared prior have no decision attached.
+
+When calibration is uncertain but a finite family of possible channels is
+explicitly supplied, `minimax_calibration_policy` enumerates one common
+terminal decision policy and minimizes its worst expected loss across those
+channels. It does not let the decision adapt to the unknown channel. In the
+synthetic one-count comparison, the known `9/10` channel has Bayes risk
+`1/10`; admitting an additional `1/2`-sensitivity, `1/2`-specificity channel
+raises the finite-family minimax risk to `1/2`. This is conditional on the
+listed alternatives and does not characterize completely unknown calibration.
