@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import re
 from typing import Any, cast
 
 from bijux_pollenomics.evidence.sources.sead import (
@@ -22,6 +23,11 @@ from bijux_pollenomics.evidence.sources.sead import (
     SEAD_GOVERNED_PARENT_ADMISSION_SHA256,
     governed_sead_evidence_root,
 )
+
+_PARENT_DECIMAL = re.compile(
+    r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+)
+
 
 CSV_FIELDS = (
     "analysis_numerical_value_id",
@@ -140,8 +146,10 @@ def _value_states(
     parent_state = "source_null" if source_text is None else "reported"
     if source_text is None:
         return typed_state, parent_state, "source_null", "not_comparable"
+    if not isinstance(source_text, str) or not _PARENT_DECIMAL.fullmatch(source_text):
+        return typed_state, parent_state, "parse_failed", "not_comparable"
     try:
-        parsed = Decimal(str(source_text))
+        parsed = Decimal(source_text)
     except InvalidOperation:
         return typed_state, parent_state, "parse_failed", "not_comparable"
     if not parsed.is_finite():
