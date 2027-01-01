@@ -223,9 +223,6 @@ def reconstruct(
                         p["all_contributing_source_labels_present_on_parameter_axis"]
                         for _, _, p in group
                     ],
-                    "reported_target_observation_status": [
-                        p["reported_target_observation_status"] for _, _, p in group
-                    ],
                     "hypothesized_complete_parameter_mask": [
                         pred["hypothesized_complete_input"] for _, _, pred in group
                     ],

@@ -2,6 +2,9 @@
 
 import pytest
 
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.panel_eligibility.coverage import (
+    _source_target_observations,
+)
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_parameter_transfer.mapping import (
     scenario_input,
 )
@@ -65,4 +68,32 @@ def test_observation_status_distinguishes_omission_from_explicit_zero() -> None:
     assert status({"grass": 10, "cereal_a": 1, "cereal_b": 0}) == [
         "reported_positive",
         "reported_positive",
+    ]
+
+
+def test_support_audit_preserves_sample_target_ownership() -> None:
+    result = _source_target_observations(
+        [
+            {"sample_id": 12, "counts": {"grass": 10}, "reported_nisp": 10},
+            {
+                "sample_id": 13,
+                "counts": {"grass": 10, "cereal": 0},
+                "reported_nisp": 10,
+            },
+        ],
+        {"grass": "grass", "cereal": "cereal"},
+    )
+    assert result["target_axis"] == ["cereal", "grass"]
+    assert result["samples"] == [
+        {
+            "sample_id": 12,
+            "reported_target_observation_status": ["unreported", "reported_positive"],
+        },
+        {
+            "sample_id": 13,
+            "reported_target_observation_status": [
+                "reported_zero",
+                "reported_positive",
+            ],
+        },
     ]
