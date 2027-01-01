@@ -397,3 +397,31 @@ def test_aadr_map_projection_retains_dataset_claim_components(
     ]
     assert feature["time_mean_bp"] is None
     assert feature_occurrence_intervals(feature) == ((1000, 1000), (3000, 3000))
+
+
+def test_locality_preserves_distinct_sample_date_claims(
+    human_sample: Callable[..., AdnaSampleRecord],
+) -> None:
+    from bijux_pollenomics.adna import summarize_sample_localities
+    from bijux_pollenomics.adna.domain.locality import (
+        mapping_sample_chronologies,
+    )
+
+    first = human_sample(dataset="1240k", younger_bp=1000, older_bp=1000)
+    second = human_sample(dataset="ho", younger_bp=3000, older_bp=3000)
+    sample = merge_duplicate_samples(first, second)
+    (locality,) = summarize_sample_localities([sample])
+    from bijux_pollenomics.reporting.map_document.temporal_admission import (
+        feature_occurrence_intervals,
+    )
+
+    expected = ((1000, 1000), (3000, 3000))
+    serialized = locality.as_dict()
+    (support,) = mapping_sample_chronologies(serialized)
+    assert (
+        tuple(
+            (claim.younger_bp, claim.older_bp) for claim in support.source_date_claims
+        )
+        == expected
+    )
+    assert feature_occurrence_intervals(serialized) == expected

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import cast
 
 from .chronology import AdnaChronology
+from .samples import AdnaSourceDateClaim
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,7 @@ class AdnaSampleChronologySupport:
     age_type: str = "not_separately_declared"
     calibration_status: str = "not_separately_declared"
     model: str = "not_separately_declared"
+    source_date_claims: tuple[AdnaSourceDateClaim, ...] = ()
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, object]) -> AdnaSampleChronologySupport:
@@ -52,6 +54,42 @@ class AdnaSampleChronologySupport:
             if isinstance(value, bool) or not isinstance(value, int):
                 raise TypeError(f"Sample chronology {key} must be integer BP or null")
             return value
+
+        raw_claims = payload.get("source_date_claims", [])
+        if not isinstance(raw_claims, (list, tuple)):
+            raise TypeError("Sample date claims must be a sequence")
+        claims = []
+        for claim in raw_claims:
+            if not isinstance(claim, Mapping):
+                raise TypeError("Sample date claim must be an object")
+            younger, older, datasets = (
+                claim.get("younger_bp"),
+                claim.get("older_bp"),
+                claim.get("datasets"),
+            )
+            if (
+                type(younger) is not int
+                or type(older) is not int
+                or not 0 <= younger <= older <= 2**53 - 1
+                or not isinstance(datasets, (list, tuple))
+                or not datasets
+                or any(
+                    not isinstance(name, str) or not name.strip() for name in datasets
+                )
+            ):
+                raise ValueError(
+                    "Sample date claim requires valid BP bounds and dataset ownership"
+                )
+            claims.append(AdnaSourceDateClaim(younger, older, tuple(datasets)))
+        if "source_date_claims" in payload and (
+            len(claims) < 2
+            or text(chronology, "precision_posture") != "sample_coverage_envelope"
+            or text(chronology, "refusal_reason_code")
+            or endpoint("time_mean_bp") is not None
+            or endpoint("time_start_bp") != min(claim.younger_bp for claim in claims)
+            or endpoint("time_end_bp") != max(claim.older_bp for claim in claims)
+        ):
+            raise ValueError("Sample date claims disagree with their owned envelope")
 
         return cls(
             sample_id=text(payload, "sample_id"),
@@ -82,6 +120,7 @@ class AdnaSampleChronologySupport:
                 payload, "calibration_status", "not_separately_declared"
             ),
             model=text(payload, "model", "not_separately_declared"),
+            source_date_claims=tuple(claims),
         )
 
     @classmethod
@@ -102,6 +141,8 @@ class AdnaSampleChronologySupport:
             "normalization_status": payload.get("chronology_normalization_status", ""),
             "conflict_note": payload.get("chronology_conflict_note", ""),
         }
+        if "source_date_claims" in payload:
+            fields["source_date_claims"] = payload["source_date_claims"]
         for key in ("reference_epoch", "age_type", "calibration_status", "model"):
             if key in payload:
                 fields[key] = payload[key]
@@ -113,6 +154,15 @@ class AdnaSampleChronologySupport:
             "schema_version": "adna-sample-chronology-support.v1",
             "sample_id": self.sample_id,
             "chronology": self.chronology.as_dict(),
+            **(
+                {
+                    "source_date_claims": [
+                        claim.as_dict() for claim in self.source_date_claims
+                    ]
+                }
+                if self.source_date_claims
+                else {}
+            ),
             "source_release": self.source_release,
             "provenance_path": self.provenance_path,
             "provenance_locator": self.provenance_locator,
