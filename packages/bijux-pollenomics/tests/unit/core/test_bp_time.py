@@ -20,3 +20,34 @@ def test_valid_finite_numeric_values_remain_supported(
     value: str, expected: int
 ) -> None:
     assert parse_numeric_bp_year(value) == expected
+
+
+@pytest.mark.parametrize(
+    ("sigma", "expected"),
+    [
+        ("0.4", (999, 1001)),
+        ("1.4", (997, 1003)),
+        ("0", (1000, 1000)),
+        ("30", (940, 1060)),
+        (None, None),
+        ("bad", None),
+        ("-1", None),
+        ("inf", None),
+    ],
+)
+def test_uncertainty_is_scaled_before_rounding_and_missing_is_unknown(
+    sigma: object, expected: tuple[int, int] | None
+) -> None:
+    from bijux_pollenomics.core.bp_time import derive_bp_interval_from_mean_and_stddev
+
+    assert derive_bp_interval_from_mean_and_stddev(1000, sigma) == expected
+
+
+def test_uniform_width_preserves_fractional_and_zero_uncertainty() -> None:
+    from bijux_pollenomics.core.bp_time import sqrt_uniform_interval_width
+
+    assert sqrt_uniform_interval_width("0.4") == pytest.approx(0.4 * 12**0.5)
+    assert sqrt_uniform_interval_width("1.4") == pytest.approx(1.4 * 12**0.5)
+    assert sqrt_uniform_interval_width("0") == 0
+    assert sqrt_uniform_interval_width(None) is None
+    assert sqrt_uniform_interval_width("-1") is None
