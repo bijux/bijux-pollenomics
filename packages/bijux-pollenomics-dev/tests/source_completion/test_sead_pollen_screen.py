@@ -71,3 +71,62 @@ def test_candidate_value_and_state_must_match_raw_abundance() -> None:
     candidate["source_row"] = raw[972].copy()
     candidate["source_value"] = None
     _reconcile_abundance(candidate, raw)
+
+
+def test_source_definitions_preserve_missing_and_unavailable_identities() -> None:
+    from bijux_pollenomics_dev.source_completion.sead_pollen_screen import (
+        _definition_fields,
+    )
+
+    methods = {
+        8: {"method_name": "Plant macrofossil analyses", "description": "Native method"}
+    }
+    elements = {3: {"element_name": "Leaf", "element_description": "Native element"}}
+    linked = _definition_fields(8, 3, methods, elements)
+    assert linked["dataset_method_status"] == "linked"
+    assert linked["dataset_method_description"] == "Native method"
+    assert linked["abundance_element_status"] == "linked"
+    assert linked["abundance_element_description"] == "Native element"
+    missing = _definition_fields(8, None, methods, elements)
+    assert missing["abundance_element_status"] == "not_reported"
+    assert missing["abundance_element_name"] is None
+    unavailable = _definition_fields(99, 77, methods, elements)
+    assert unavailable["dataset_method_status"] == "definition_unavailable"
+    assert unavailable["abundance_element_status"] == "definition_unavailable"
+    with pytest.raises(ValueError, match="identity"):
+        _definition_fields(True, 3, methods, elements)
+    with pytest.raises(ValueError, match="identity"):
+        _definition_fields(8, -1, methods, elements)
+
+
+def test_retained_pollen_name_review_reconciles_source_method_and_element() -> None:
+    from collections import Counter
+    import csv
+    import io
+
+    from bijux_pollenomics_dev.source_completion.sead_pollen_screen import build_screen
+
+    repository = Path(__file__).resolve().parents[4]
+    report, csv_text = build_screen(repository / "data", include_methods=True)
+    rows = list(csv.DictReader(io.StringIO(csv_text)))
+    assert len(rows) == report["candidate_observation_count"] == 2063
+    assert report["pollen_named_dataset_count"] == 95
+    assert Counter(row["dataset_method_id"] for row in rows) == {"8": 2063}
+    assert Counter(row["abundance_element_status"] for row in rows) == {
+        "linked": 1585,
+        "not_reported": 478,
+    }
+    assert all(
+        "dataset_name_does_not_certify_pollen_proxy" in row["refusal_reason_codes_json"]
+        for row in rows
+    )
+    assert report["dataset_method_observation_counts"] == {"8": 2063}
+    assert report["abundance_element_status_counts"] == {
+        "linked": 1585,
+        "not_reported": 478,
+    }
+    assert report["admitted_lra_sample_count"] == 0
+    assert set(report["definition_source_sha256"]) == {
+        "tbl_methods",
+        "tbl_abundance_elements",
+    }

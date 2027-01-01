@@ -127,6 +127,66 @@ def _source_abundances(
     return rows
 
 
+def _raw_definitions(
+    data_root: Path, table: str, key: str
+) -> tuple[dict[int, dict[str, Any]], str]:
+    """Read definitions from the pinned acquisition rather than a live provider."""
+    root = data_root / "sead" / "raw" / "acquisitions" / SEAD_GOVERNED_EVIDENCE_RUN_ID
+    admission = _read_object(root / "admission.json", SEAD_GOVERNED_ADMISSION_SHA256)
+    if (
+        admission["run_id"] != SEAD_GOVERNED_EVIDENCE_RUN_ID
+        or admission["build_id"] != SEAD_GOVERNED_BUILD_ID
+        or admission["parent_admission_sha256"] != SEAD_GOVERNED_PARENT_ADMISSION_SHA256
+    ):
+        raise ValueError("SEAD raw admission identity differs")
+    relative = f"payloads/{table}.json"
+    matches = [item for item in admission["copied_files"] if item["path"] == relative]
+    if len(matches) != 1:
+        raise ValueError(f"SEAD definition payload admission differs: {table}")
+    digest = matches[0]["sha256"]
+    payload = _read_object(root / relative, digest)
+    if payload.get("table") != table or not isinstance(payload.get("rows"), list):
+        raise ValueError(f"SEAD definition table identity differs: {table}")
+    result: dict[int, dict[str, Any]] = {}
+    for row in payload["rows"]:
+        identity = row[key]
+        if type(identity) is not int or identity <= 0 or identity in result:
+            raise ValueError(
+                f"SEAD definition source key is invalid or duplicated: {table}"
+            )
+        result[identity] = row
+    return result, digest
+
+
+def _definition_fields(
+    method_id: object,
+    element_id: object,
+    methods: dict[int, dict[str, Any]],
+    elements: dict[int, dict[str, Any]],
+) -> dict[str, object]:
+    for name, value in (("method", method_id), ("abundance element", element_id)):
+        if value is not None and (type(value) is not int or value <= 0):
+            raise ValueError(f"Invalid SEAD {name} identity")
+    method = methods.get(method_id) if isinstance(method_id, int) else None
+    element = elements.get(element_id) if isinstance(element_id, int) else None
+    return {
+        "dataset_method_id": method_id,
+        "dataset_method_status": "linked"
+        if method
+        else ("not_reported" if method_id is None else "definition_unavailable"),
+        "dataset_method_name": method.get("method_name") if method else None,
+        "dataset_method_description": method.get("description") if method else None,
+        "abundance_element_id": element_id,
+        "abundance_element_status": "linked"
+        if element
+        else ("not_reported" if element_id is None else "definition_unavailable"),
+        "abundance_element_name": element.get("element_name") if element else None,
+        "abundance_element_description": element.get("element_description")
+        if element
+        else None,
+    }
+
+
 def _reconcile_abundance(
     row: dict[str, Any], raw_rows: dict[int, dict[str, Any]]
 ) -> None:
@@ -154,7 +214,9 @@ def _reconcile_abundance(
         )
 
 
-def build_screen(data_root: Path) -> tuple[dict[str, Any], str]:
+def build_screen(
+    data_root: Path, *, include_methods: bool = False
+) -> tuple[dict[str, Any], str]:
     """Return a source-bound refusal report and sample-level native export."""
     root = governed_sead_evidence_root(data_root)
     manifest = _read_object(
@@ -180,6 +242,7 @@ def build_screen(data_root: Path) -> tuple[dict[str, Any], str]:
     abundance_digest = native["source_table_sha256"]["tbl_abundances"]
     raw_abundances = _source_abundances(data_root, abundance_digest)
     dataset_names: dict[str, str] = {}
+    dataset_methods: dict[str, Any] = {}
     for row in _parts(root, files, relations, "dataset_semantics"):
         dataset_id = row["dataset_semantics_id"]
         name = str(row["dataset"]["dataset_name"])
@@ -188,6 +251,12 @@ def build_screen(data_root: Path) -> tuple[dict[str, Any], str]:
                 f"SEAD dataset identity has conflicting names: {dataset_id}"
             )
         dataset_names[dataset_id] = name
+        method_id = row["dataset"].get("method_id")
+        if dataset_id in dataset_methods and dataset_methods[dataset_id] != method_id:
+            raise ValueError(
+                f"SEAD dataset identity has conflicting methods: {dataset_id}"
+            )
+        dataset_methods[dataset_id] = method_id
     candidate_datasets = {
         key: name for key, name in dataset_names.items() if "pollen" in name.casefold()
     }
@@ -220,10 +289,38 @@ def build_screen(data_root: Path) -> tuple[dict[str, Any], str]:
     counts: Counter[str] = Counter()
     countries: Counter[str] = Counter()
     tables: Counter[str] = Counter()
+    method_counts: Counter[str] = Counter()
+    element_status_counts: Counter[str] = Counter()
     sites: set[str] = set()
     samples: set[str] = set()
     output = io.StringIO(newline="")
-    writer = csv.DictWriter(output, fieldnames=CSV_FIELDS, lineterminator="\n")
+    methods: dict[int, dict[str, Any]] = {}
+    elements: dict[int, dict[str, Any]] = {}
+    definition_digests: dict[str, str] = {}
+    if include_methods:
+        methods, definition_digests["tbl_methods"] = _raw_definitions(
+            data_root, "tbl_methods", "method_id"
+        )
+        elements, definition_digests["tbl_abundance_elements"] = _raw_definitions(
+            data_root, "tbl_abundance_elements", "abundance_element_id"
+        )
+    extra_fields = (
+        (
+            "dataset_method_id",
+            "dataset_method_status",
+            "dataset_method_name",
+            "dataset_method_description",
+            "abundance_element_id",
+            "abundance_element_status",
+            "abundance_element_name",
+            "abundance_element_description",
+        )
+        if include_methods
+        else ()
+    )
+    writer = csv.DictWriter(
+        output, fieldnames=(*CSV_FIELDS, *extra_fields), lineterminator="\n"
+    )
     writer.writeheader()
     for row in sorted(candidate_rows, key=lambda item: item["observation_id"]):
         _reconcile_abundance(row, raw_abundances)
@@ -244,8 +341,22 @@ def build_screen(data_root: Path) -> tuple[dict[str, Any], str]:
         sites.add(str(entity["site_id"]))
         if entity["physical_sample_id"] is not None:
             samples.add(str(entity["physical_sample_id"]))
+        method_fields = (
+            _definition_fields(
+                dataset_methods[dataset_id],
+                row["source_row"].get("abundance_element_id"),
+                methods,
+                elements,
+            )
+            if include_methods
+            else {}
+        )
+        if include_methods:
+            method_counts[str(method_fields["dataset_method_id"])] += 1
+            element_status_counts[str(method_fields["abundance_element_status"])] += 1
         writer.writerow(
             {
+                **method_fields,
                 "observation_id": row["observation_id"],
                 "source_table": row["source_table"],
                 "source_record_id": row["source_record_id"],
@@ -295,6 +406,22 @@ def build_screen(data_root: Path) -> tuple[dict[str, Any], str]:
         "sample_observation_csv": "sample-observations.csv",
         "sample_observation_csv_sha256": _sha(csv_text.encode("utf-8")),
     }
+    if include_methods:
+        report["schema_version"] = "sead-pollen-named-dataset-method-review.v1"
+        report["definition_source_sha256"] = definition_digests
+        report["dataset_method_observation_counts"] = dict(
+            sorted(method_counts.items())
+        )
+        report["abundance_element_status_counts"] = dict(
+            sorted(element_status_counts.items())
+        )
+        report["method_interpretation"] = (
+            "Dataset method and abundance element are source-declared context; "
+            "neither alone establishes an observation-specific pollen proxy."
+        )
+        report["definition_source_locator"] = (
+            f"sead/raw/acquisitions/{SEAD_GOVERNED_EVIDENCE_RUN_ID}/payloads/"
+        )
     if len(candidate_rows) != sum(countries.values()) or len(candidate_rows) != sum(
         tables.values()
     ):
@@ -307,11 +434,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--include-methods", action="store_true")
     args = parser.parse_args()
     output = cast(Path, args.output)
     if output.exists():
         raise ValueError(f"SEAD screen output already exists: {output}")
-    report, csv_text = build_screen(cast(Path, args.data_root))
+    report, csv_text = build_screen(
+        cast(Path, args.data_root), include_methods=args.include_methods
+    )
     output.mkdir(parents=True)
     (output / "sample-observations.csv").write_text(csv_text, encoding="utf-8")
     (output / "report.json").write_text(
