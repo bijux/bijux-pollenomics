@@ -10,7 +10,15 @@ from bijux_pollenomics.analysis.chronology.marker_reworking import (
 )
 
 
-def model(lower, upper, ages, in_situ, redeposited, fraction, **overrides):
+def model(
+    lower: F,
+    upper: F,
+    ages: tuple[str, str],
+    in_situ: F,
+    redeposited: F,
+    fraction: F,
+    **overrides: str,
+) -> MarkerMixture:
     support = {
         "source_id": "synthetic-source",
         "core_id": "synthetic-core",
@@ -19,7 +27,19 @@ def model(lower, upper, ages, in_situ, redeposited, fraction, **overrides):
         "sampling_unit": "marker",
     }
     support.update(overrides)
-    return MarkerMixture(lower, upper, ages, in_situ, redeposited, fraction, **support)
+    return MarkerMixture(
+        lower,
+        upper,
+        ages,
+        in_situ,
+        redeposited,
+        fraction,
+        support["source_id"],
+        support["core_id"],
+        support["depth_unit"],
+        support["age_definition"],
+        support["sampling_unit"],
+    )
 
 
 def test_overlapping_component_laws_do_not_identify_mixture_fraction() -> None:

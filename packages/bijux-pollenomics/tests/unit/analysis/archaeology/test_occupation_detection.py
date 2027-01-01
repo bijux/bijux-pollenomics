@@ -19,7 +19,7 @@ def test_equal_detection_laws_cannot_identify_permanent_fraction() -> None:
     seasonal = model(F(0), F(1, 2), F(1, 2))
     permanent = model(F(1), F(1, 2), F(1, 2))
     bounds = permanent_bounds((seasonal, permanent), observed_probability=F(1, 2))
-    assert (bounds.minimum, bounds.maximum) == (0, 1)
+    assert (bounds.minimum, bounds.maximum) == (F(0), F(1))
     assert bounds.minimum_witness == seasonal
     assert bounds.maximum_witness == permanent
     assert seasonal.observation_probability == permanent.observation_probability
@@ -31,7 +31,7 @@ def test_calibrated_detection_and_zero_detection_are_separate() -> None:
     assert identified.minimum == identified.maximum == F(1, 2)
     invisible = tuple(model(F(p), F(0), F(0)) for p in range(2))
     unresolved = permanent_bounds(invisible, observed_probability=F(0))
-    assert (unresolved.minimum, unresolved.maximum) == (0, 1)
+    assert (unresolved.minimum, unresolved.maximum) == (F(0), F(1))
     with pytest.raises(ValueError, match="incompatible"):
         permanent_bounds(invisible, observed_probability=F(1, 2))
 

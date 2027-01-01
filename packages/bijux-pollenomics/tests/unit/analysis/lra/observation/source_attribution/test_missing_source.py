@@ -26,7 +26,8 @@ def test_allowed_noise_and_overlapping_columns_can_explain_the_same_residual() -
     noise = LinearExperiment(
         ("a", "b"), ((F(1),), (F(0),)), (F(0), F(1)), (F(1), F(1)), (F(0), F(1))
     )
-    assert minimum_missing_source(noise, (Candidate((F(1),), F(0)),)).amplitude == 0
+    noise_result = minimum_missing_source(noise, (Candidate((F(1),), F(0)),))
+    assert noise_result is not None and noise_result.amplitude == 0
     overlap = LinearExperiment(("a",), ((F(1), F(0)),), (F(1),), (F(1),), (F(0),))
     states = (Candidate((F(1), F(0)), F(0)), Candidate((F(0), F(1)), F(1)))
     result = minimum_missing_source(overlap, states)

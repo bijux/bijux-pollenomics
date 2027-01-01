@@ -13,8 +13,13 @@ from bijux_pollenomics.reporting.modeled_context.manifest import _palette_contra
 
 def test_actual_atlas_upper_inclusive_thresholds_and_missing_values() -> None:
     rows = _palette_contract()
+    maxima = []
+    for row in rows:
+        maximum = row["maximum"]
+        assert isinstance(maximum, int) and not isinstance(maximum, bool)
+        maxima.append(F(maximum))
     legend = Legend(
-        tuple(F(row["maximum"]) for row in rows),
+        tuple(maxima),
         tuple(str(row["label"]) for row in rows),
     )
     assert legend.classify(F(0)) == rows[0]["label"]
