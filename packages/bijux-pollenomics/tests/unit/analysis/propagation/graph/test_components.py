@@ -33,6 +33,8 @@ def test_disjoint_edge_can_increase_active_count_but_not_fixed_universe_count() 
     assert account_components((), ()).full_components == 0
     excluded = replace(ab, candidate_status="excluded_spatial")
     assert account_components(ids, (excluded,)).active_components == 0
+    with pytest.raises(ValueError, match="status"):
+        account_components(ids, (replace(ab, candidate_status="unknown"),))
     with pytest.raises(ValueError, match="universe"):
         account_components(ids[:1], (ab,))
     with pytest.raises(ValueError, match="distinct"):

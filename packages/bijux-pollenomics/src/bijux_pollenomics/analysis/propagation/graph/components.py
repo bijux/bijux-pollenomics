@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from ..network.models import PropagationCandidate
+from ..network.models import _CANDIDATE_STATUSES, PropagationCandidate
 from ..network.reconciliation import _connected_component_count
 
 
@@ -35,6 +35,8 @@ def account_components(
         raise ValueError("Event identities must be distinct")
     active: set[str] = set()
     for row in candidates:
+        if row.candidate_status not in _CANDIDATE_STATUSES:
+            raise ValueError("Candidate status is not recognized")
         if row.source_event_id not in universe or row.target_event_id not in universe:
             raise ValueError("Candidate endpoints must belong to the event universe")
         if row.candidate_status in {"definite_candidate", "possible_candidate"}:
