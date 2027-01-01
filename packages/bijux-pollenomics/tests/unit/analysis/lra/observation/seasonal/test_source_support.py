@@ -28,6 +28,12 @@ def test_annual_equivalence_and_seasonal_separation() -> None:
         ("other-source",),
         ("early",),
     )
+    assert compatible((a, c), Q(1), 0, (Q(1), Q(0)), target="deposition") == (
+        Q(0),
+        Q(1),
+        ("other-source",),
+        ("early",),
+    )
     assert compatible((a, b), Q(1), 0, (Q(1), Q(0))) == (
         Q(1, 2),
         Q(1, 2),
@@ -47,6 +53,13 @@ def test_crop_emission_factorization_and_zero_cases() -> None:
         )
         == 2
     )
+    perennial = SeasonalHistory(
+        "perennial",
+        ((Q(1, 2), Q(0)), (Q(1, 2), Q(0))),
+        ((Q(1), Q(0)), (Q(1), Q(0))),
+        ((Q(1), Q(1)), (Q(1), Q(1))),
+    )
+    assert contributions(perennial) == ((Q(1), Q(0)), Q(1))
     assert (
         cereal_emission(
             Q(4), Q(2), Q(1, 2), Q(1), mixture, removed_before_flowering=True
