@@ -2358,7 +2358,7 @@
         "evidence_pins": [
           {
             "path": "docs/report/method-certification/fixed-site-covariance/report.json",
-            "sha256": "2b524bf2659bcd519b49223c440d3e4ad71680c78076928d9adb9f5b805c6c47"
+            "sha256": "41b8378d422830589c268af2c393a1f0572592918f9051965879856676c414ef"
           }
         ]
       }

@@ -165,13 +165,13 @@
   "source_files": [
     {
       "path": "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/covariance_precision.py",
-      "bytes": 17441,
-      "sha256": "f2b0a7848110e5521eb4195a113edc76f0c79234824e70f1b76d348b372cc252"
+      "bytes": 19079,
+      "sha256": "6cc38021293f5481fbca574c702ecb9f5a45bb75bc770e5bb6b19b0a2758fd5f"
     },
     {
       "path": "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/fixed_site_covariance.py",
-      "bytes": 8316,
-      "sha256": "c392d469c4df9d7d009bda54d0611da0a0324c4fdc2512fdab5d31dec656de2e"
+      "bytes": 8077,
+      "sha256": "f4012bd9009d6a417eb01105e1a863f12645e409d38be9bf5c7377f9b962c695"
     },
     {
       "path": "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/covariance.py",
