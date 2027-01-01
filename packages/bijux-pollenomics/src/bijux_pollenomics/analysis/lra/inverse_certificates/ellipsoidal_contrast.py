@@ -83,3 +83,23 @@ def axis_excludes_box(
     """
     _parameters(center, rho, radius)
     return any(value < -radius or value > 1 + radius for value in center)
+
+
+def direction_from_joint_support(
+    center: tuple[Fraction, Fraction],
+    rho: Fraction,
+    radius: Fraction,
+    candidate: tuple[Fraction, Fraction],
+) -> str:
+    """Certify a strict paired direction, or retain an unresolved result.
+
+    Both bounds use the same joint ellipsoid. They are support bounds, not
+    confidence intervals, and the candidate establishes nonempty support.
+    """
+    lower = lower_certificate(center, rho, radius, candidate).lower
+    reverse = lower_certificate(center[::-1], rho, radius, candidate[::-1]).lower
+    if lower > 0:
+        return "positive"
+    if reverse > 0:
+        return "negative"
+    return "unresolved"

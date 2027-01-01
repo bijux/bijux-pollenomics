@@ -6,6 +6,7 @@ import pytest
 
 from bijux_pollenomics.analysis.lra.inverse_certificates.ellipsoidal_contrast import (
     axis_excludes_box,
+    direction_from_joint_support,
     lower_certificate,
 )
 
@@ -34,3 +35,19 @@ def test_infeasible_singular_zero_and_nonsharp_controls() -> None:
         lower_certificate((Q(1, 2), Q(1, 2)), Q(1, 2), Q(1, 4), (Q(0), Q(1)))
     with pytest.raises(ValueError, match="square root"):
         lower_certificate((Q(1, 2), Q(1, 2)), Q(0), Q(1, 4), (Q(1, 2), Q(1, 2)))
+
+
+def test_direction_uses_nonempty_joint_support_not_separate_ranges() -> None:
+    positive = (Q(3, 4), Q(1, 4))
+    assert (
+        direction_from_joint_support(positive, Q(7, 8), Q(1, 4), positive) == "positive"
+    )
+    assert (
+        direction_from_joint_support(positive[::-1], Q(7, 8), Q(1, 4), positive[::-1])
+        == "negative"
+    )
+    equal = (Q(1, 2), Q(1, 2))
+    assert direction_from_joint_support(equal, Q(1, 2), Q(1, 4), equal) == "unresolved"
+    assert direction_from_joint_support(equal, Q(1, 2), Q(0), equal) == "unresolved"
+    with pytest.raises(ValueError, match="outside"):
+        direction_from_joint_support(equal, Q(1, 2), Q(1, 4), (Q(0), Q(1)))
