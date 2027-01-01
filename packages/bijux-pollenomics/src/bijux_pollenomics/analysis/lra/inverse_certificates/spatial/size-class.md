@@ -16,7 +16,10 @@ alternatives produce distinct small and large scenarios; separately labelled
 retained values, not evidence that all intermediate radii are possible.
 An independently stated synthetic interval `[90,110] m` admits both classes.
 A radius of `1/10 km` converts to 100 m. The original source and geometry
-labels are retained for each option instead of selecting one to fit a result.
+labels and their exact radius bounds are retained for each option instead of
+selecting one to fit a result. The returned threshold retains its source and
+method identity. A `conditional` status means only that the stated model
+inputs were classified; it does not authenticate either source.
 
 Missing method threshold and missing geometry are explicit, distinct states;
 neither establishes a class. The method-specific meaning, source and physical

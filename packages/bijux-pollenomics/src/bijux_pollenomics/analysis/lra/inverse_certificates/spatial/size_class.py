@@ -53,8 +53,9 @@ class Threshold:
 class Classification:
     """Threshold disposition and retained source-specific class alternatives."""
 
-    status: Literal["qualified", "missing_threshold", "missing_geometry"]
-    options: tuple[tuple[str, str, tuple[str, ...]], ...]
+    status: Literal["conditional", "missing_threshold", "missing_geometry"]
+    threshold: Threshold | None
+    options: tuple[tuple[RadiusInterval, tuple[str, ...]], ...]
 
 
 def classify(
@@ -68,15 +69,16 @@ def classify(
     if any(not isinstance(row, RadiusInterval) for row in rows):
         raise ValueError("every geometry alternative must be a radius interval")
     if threshold is None:
-        return Classification("missing_threshold", ())
+        return Classification(
+            "missing_threshold", None, tuple((row, ()) for row in rows)
+        )
     if not isinstance(threshold, Threshold):
         raise ValueError("a method-owned radius threshold is required")
     if not rows:
-        return Classification("missing_geometry", ())
+        return Classification("missing_geometry", threshold, ())
     options = tuple(
         (
-            row.source,
-            row.geometry,
+            row,
             tuple(
                 kind
                 for admitted, kind in (
@@ -88,7 +90,7 @@ def classify(
         )
         for row in rows
     )
-    return Classification("qualified", options)
+    return Classification("conditional", threshold, options)
 
 
 def kilometres_to_metres(value: Fraction) -> Fraction:
