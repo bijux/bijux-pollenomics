@@ -4,7 +4,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#2903](https://github.com/bijux/bijux-pollenomics/pull/2903) — Preserve chronology and replay boundaries
 
-- [#1535](https://github.com/bijux/bijux-pollenomics/issues/1535) Preserve disjoint owned date claims in sample exports and test source-versus-merged filtering. Overlapping claim ownership remains to be qualified.
+- [#1535](https://github.com/bijux/bijux-pollenomics/issues/1535) Preserve source-owned disjoint and overlapping date claims in sample exports and test source-versus-merged filtering. Locality projection of overlapping claims remains to be qualified.
 - [#1881](https://github.com/bijux/bijux-pollenomics/issues/1881) Correct package test guidance and report both alias and runtime versions.
 - [#2887](https://github.com/bijux/bijux-pollenomics/issues/2887) Define the compatibility contract and preserve nested runtime imports.
 - [#2893](https://github.com/bijux/bijux-pollenomics/issues/2893) Separate shared input capture from method-specific workflows.
