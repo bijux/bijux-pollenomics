@@ -149,3 +149,22 @@ single-receiver observation as the first front, showing nuisance confounding;
 one front and one epoch; multiple introductions are outside the family and
 must not be forced into its certificate. Qualified Swedish geometry, chronology,
 receiver support and amplitude assumptions are missing.
+
+## Finite packing and reconstruction error
+
+Let M≥2 equiprobable admissible landscapes be pairwise separated by at least
+`2δ` in the declared metric. Decode an estimate to a nearest landscape. If its
+estimation error is strictly below δ, the correct state is the unique nearest
+one. Thus `P(error≥δ) ≥ P(decoding error)`. Fano's inequality in bits gives
+`P(decoding error) ≥ max(0, [H(Θ|Y)−1]/log₂M)`. The bound can be vacuous;
+it neither identifies the true landscape nor certifies a physical model.
+
+For four synthetic one-cell covers `(0,1/3,2/3,1)` with δ=1/6, a constant
+observation has `H(Θ|Y)=2` bits and yields lower bound 1/2. An observation
+revealing which pair contains the state leaves one bit and gives the vacuous
+bound zero; unique labels also give zero. All prior state probabilities are
+1/4. The deterministic finite implementation computes conditional entropy
+exactly when observation-fiber sizes are powers of two and refuses unsupported
+fiber sizes, M≤1, nonphysical cover and insufficient separation. The constant
+case's exact optimal index error is 3/4, which independently exceeds the lower
+bound. Swedish receiver kernels, landscape support and noise are not qualified.
