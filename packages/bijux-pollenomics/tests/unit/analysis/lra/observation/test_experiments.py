@@ -50,3 +50,12 @@ def test_distinct_experiments_can_be_incomparable_for_distinct_losses() -> None:
     assert (
         bayes_optimal_risk(b, prior, second) == 0 < bayes_optimal_risk(a, prior, second)
     )
+
+
+def test_grouping_can_strictly_increase_bayes_risk() -> None:
+    fine = ((F(1), F(0), F(0)), (F(0), F(1, 2), F(1, 2)))
+    grouping = ((F(1), F(0)), (F(1), F(0)), (F(0), F(1)))
+    prior = (F(1, 2), F(1, 2))
+    losses = ((F(0), F(1)), (F(1), F(0)))
+    assert bayes_optimal_risk(fine, prior, losses) == 0
+    assert bayes_optimal_risk(garble(fine, grouping), prior, losses) == F(1, 4)
