@@ -7,6 +7,7 @@ import pytest
 from bijux_pollenomics.analysis.ecology.interpretation_support import (
     Evidence,
     Explanation,
+    Prediction,
     assess,
 )
 
@@ -24,8 +25,22 @@ def test_shared_pollen_signal_cannot_separate_natural_and_human_explanations() -
         ),
     )
     models = (
-        Explanation("natural", (F(1, 2), F(1, 10), F(0))),
-        Explanation("human", (F(1, 2), F(1, 10), F(1, 4))),
+        Explanation(
+            "natural",
+            (
+                Prediction("open", "open cover", "fraction", F(1, 2)),
+                Prediction("cereal", "cereal pollen", "fraction", F(1, 10)),
+                Prediction("land use", "cultivated area", "fraction", F(0)),
+            ),
+        ),
+        Explanation(
+            "human",
+            (
+                Prediction("open", "open cover", "fraction", F(1, 2)),
+                Prediction("cereal", "cereal pollen", "fraction", F(1, 10)),
+                Prediction("land use", "cultivated area", "fraction", F(1, 4)),
+            ),
+        ),
     )
     result = assess(evidence, models, site="lake", window="century")
     assert result.compatible == ("natural", "human")
@@ -36,7 +51,10 @@ def test_shared_pollen_signal_cannot_separate_natural_and_human_explanations() -
 
 def test_unavailable_ancestry_and_mismatched_support_are_explicit() -> None:
     evidence = (Evidence("map", "use", "fraction", "lake", "century", None, F(1, 4)),)
-    models = (Explanation("natural", (F(0),)), Explanation("human", (F(1, 4),)))
+    models = (
+        Explanation("natural", (Prediction("map", "use", "fraction", F(0)),)),
+        Explanation("human", (Prediction("map", "use", "fraction", F(1, 4)),)),
+    )
     result = assess(evidence, models, site="lake", window="century")
     assert result.compatible == ("human",)
     assert result.unknown_ancestry == ("map",)
@@ -44,3 +62,39 @@ def test_unavailable_ancestry_and_mismatched_support_are_explicit() -> None:
         assess(evidence, models, site="other", window="century")
     with pytest.raises(ValueError):
         Evidence("map", "use", "", "lake", "century", None, F(1))
+
+
+def test_prediction_axes_require_identity_quantity_unit_and_order() -> None:
+    evidence = (
+        Evidence("a", "open cover", "fraction", "lake", "window", "source", F(1, 2)),
+        Evidence(
+            "b", "cereal pollen", "fraction", "lake", "window", "source", F(1, 10)
+        ),
+    )
+    first = Prediction("a", "open cover", "fraction", F(1, 2))
+    second = Prediction("b", "cereal pollen", "fraction", F(1, 10))
+    bad_axes = (
+        (second, first),
+        (first,),
+        (first, first),
+        (first, Prediction("b", "cereal pollen", "percent", F(1, 10))),
+        (first, Prediction("b", "cereal cover", "fraction", F(1, 10))),
+        (first, Prediction("c", "cereal pollen", "fraction", F(1, 10))),
+    )
+    for predictions in bad_axes:
+        with pytest.raises(ValueError, match="matched evidence"):
+            assess(
+                evidence,
+                (Explanation("candidate", predictions),),
+                site="lake",
+                window="window",
+            )
+    with pytest.raises(ValueError, match="matched evidence"):
+        assess(
+            (evidence[0], evidence[0]),
+            (Explanation("candidate", (first, first)),),
+            site="lake",
+            window="window",
+        )
+    with pytest.raises(ValueError):
+        Prediction(" a", "open cover", "fraction", F(1, 2))

@@ -2,8 +2,9 @@
 
 A finite assessment lists named evidence quantities, units, site and window,
 observed exact values or an unavailable status, and source ancestry where
-known. Each hypothesized explanation supplies one prediction on the same
-ordered axes. The checker retains every candidate compatible with all supplied
+known. Each hypothesized explanation supplies an explicit evidence identity, quantity,
+unit and predicted value for every axis, in the same order. Missing, repeated,
+reordered or mismatched prediction axes are refused. The checker retains every candidate compatible with all supplied
 observations, reports unavailable observations and flags repeated or unknown
 ancestry. Exact equality is a synthetic no-error observation rule; named
 support and ancestry are caller assertions, not authenticated relationships.

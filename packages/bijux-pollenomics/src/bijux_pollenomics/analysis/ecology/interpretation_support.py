@@ -19,10 +19,19 @@ class Evidence:
     def __post_init__(self) -> None:
         values = (self.identity, self.quantity, self.unit, self.site, self.window)
         if (
-            any(not isinstance(value, str) or not value.strip() for value in values)
+            any(
+                not isinstance(value, str)
+                or not value.strip()
+                or value != value.strip()
+                for value in values
+            )
             or (
                 self.ancestry is not None
-                and (not isinstance(self.ancestry, str) or not self.ancestry.strip())
+                and (
+                    not isinstance(self.ancestry, str)
+                    or not self.ancestry.strip()
+                    or self.ancestry != self.ancestry.strip()
+                )
             )
             or (self.value is not None and type(self.value) is not Fraction)
         ):
@@ -32,11 +41,33 @@ class Evidence:
 
 
 @dataclass(frozen=True, slots=True)
+class Prediction:
+    """An exact value on one explicitly named evidence quantity and unit."""
+
+    evidence_id: str
+    quantity: str
+    unit: str
+    value: Fraction
+
+    def __post_init__(self) -> None:
+        if (
+            any(
+                not isinstance(value, str)
+                or not value.strip()
+                or value != value.strip()
+                for value in (self.evidence_id, self.quantity, self.unit)
+            )
+            or type(self.value) is not Fraction
+        ):
+            raise ValueError("a named prediction axis and exact value are required")
+
+
+@dataclass(frozen=True, slots=True)
 class Explanation:
     """One jointly specified model prediction in the ordered evidence axes."""
 
     identity: str
-    predictions: tuple[Fraction, ...]
+    predictions: tuple[Prediction, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,13 +98,20 @@ def assess(
         or len({item.identity for item in evidence}) != len(evidence)
         or any(item.site != site or item.window != window for item in evidence)
         or any(
-            not isinstance(model.identity, str) or not model.identity.strip()
+            not isinstance(model.identity, str)
+            or not model.identity.strip()
+            or model.identity != model.identity.strip()
             for model in candidates
         )
         or len({model.identity for model in candidates}) != len(candidates)
         or any(
             len(model.predictions) != len(evidence)
-            or any(type(value) is not Fraction for value in model.predictions)
+            or any(not isinstance(value, Prediction) for value in model.predictions)
+            or any(
+                (value.evidence_id, value.quantity, value.unit)
+                != (item.identity, item.quantity, item.unit)
+                for item, value in zip(evidence, model.predictions, strict=True)
+            )
             for model in candidates
         )
     ):
@@ -90,7 +128,7 @@ def assess(
             model.identity
             for model in candidates
             if all(
-                item.value is None or item.value == predicted
+                item.value is None or item.value == predicted.value
                 for item, predicted in zip(evidence, model.predictions, strict=True)
             )
         ),
