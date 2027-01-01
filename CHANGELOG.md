@@ -5,7 +5,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#2875](https://github.com/bijux/bijux-pollenomics/pull/2875) — Qualify scientific source and replay boundaries
 
-- [#1646](https://github.com/bijux/bijux-pollenomics/issues/1646) Expose source bibliography identities and relationship counts; distinct publication identity remains qualified.
+- [#1646](https://github.com/bijux/bijux-pollenomics/issues/1646) Expose native bibliography identities and relationship counts, and reproduce their ranking sensitivity; distinct publication identity remains qualified.
 - [#1643](https://github.com/bijux/bijux-pollenomics/issues/1643) Expose retained SEAD method and element definitions; a positive pollen control remains.
 - [#1650](https://github.com/bijux/bijux-pollenomics/issues/1650) Keep the recorded dataset method and abundance element separate in the pollen-name review; domain qualification remains.
 - [#1642](https://github.com/bijux/bijux-pollenomics/issues/1642) Preserve fractional relative-period and geochronology values at the bounded projection.
