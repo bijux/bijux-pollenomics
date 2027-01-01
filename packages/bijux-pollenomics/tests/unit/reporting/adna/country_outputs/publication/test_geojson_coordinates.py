@@ -1,7 +1,7 @@
 """Country animal GeoJSON only publishes geographic numeric positions."""
 
-from pathlib import Path
 import json
+from pathlib import Path
 
 import pytest
 
@@ -60,14 +60,41 @@ def test_missing_coordinate_is_unmapped_and_genuine_zero_is_retained(
         output, bundle({"latitude": None, "longitude": 0})
     )
     assert json.loads(output.read_text(encoding="utf-8"))["features"] == []
-    keys = """animal_scope chronology_evidence_class chronology_precision_posture
-        coordinate_basis coordinate_confidence coordinate_source_artifact_path
-        coordinate_source_locator coordinate_supplementary_source coordinate_support_gap_note
-        country country_assignment_confidence country_assignment_reason evidence_row_id
-        feature_id interpretation_note locality paper_doi paper_title project_accession
-        sample_namespace site_record_id source_artifact_kind source_artifact_path
-        source_locator source_support_status source_url species_common_name species_latin_name
-        support_class time_end_bp time_label time_mean_bp time_start_bp""".split()
+    keys = [
+        "animal_scope",
+        "chronology_evidence_class",
+        "chronology_precision_posture",
+        "coordinate_basis",
+        "coordinate_confidence",
+        "coordinate_source_artifact_path",
+        "coordinate_source_locator",
+        "coordinate_supplementary_source",
+        "coordinate_support_gap_note",
+        "country",
+        "country_assignment_confidence",
+        "country_assignment_reason",
+        "evidence_row_id",
+        "feature_id",
+        "interpretation_note",
+        "locality",
+        "paper_doi",
+        "paper_title",
+        "project_accession",
+        "sample_namespace",
+        "site_record_id",
+        "source_artifact_kind",
+        "source_artifact_path",
+        "source_locator",
+        "source_support_status",
+        "source_url",
+        "species_common_name",
+        "species_latin_name",
+        "support_class",
+        "time_end_bp",
+        "time_label",
+        "time_mean_bp",
+        "time_start_bp",
+    ]
     row: dict[str, object] = dict.fromkeys(keys, "")
     for key in (
         "sample_record_ids",

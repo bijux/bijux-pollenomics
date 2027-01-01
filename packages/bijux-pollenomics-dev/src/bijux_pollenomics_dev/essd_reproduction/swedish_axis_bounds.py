@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import suppress
 import csv
 from dataclasses import dataclass
 from fractions import Fraction
@@ -157,10 +158,8 @@ def check_weights(
 
     def stop() -> None:
         if os.name == "posix":
-            try:
+            with suppress(ProcessLookupError):
                 os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
         else:
             process.kill()
 

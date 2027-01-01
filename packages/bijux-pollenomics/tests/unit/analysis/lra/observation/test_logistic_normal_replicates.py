@@ -20,7 +20,7 @@ def test_shared_pair_identifies_variance_but_independent_grains_do_not():
         overdispersed,
     )
     assert count_law(overdispersed) == (overdispersed, Fraction(1, 4), overdispersed)
-    assert 0.25 == numerical_pair_moment(0.0)
+    assert numerical_pair_moment(0.0) == 0.25
     assert 0.25 < numerical_pair_moment(1.0) < numerical_pair_moment(2.0) < 0.5
 
 
