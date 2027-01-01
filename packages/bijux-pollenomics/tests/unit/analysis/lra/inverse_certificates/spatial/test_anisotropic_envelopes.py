@@ -78,3 +78,15 @@ def test_support_map_is_accessible_and_matches_synthetic_bounds() -> None:
     assert root.attrib["role"] == "img"
     assert "[5/12, 7/12]" in text
     assert "model bound" in text
+
+
+def test_malformed_cells_and_source_keys_are_refused() -> None:
+    good = (Cell("a", F(0), F(0), F(1)),)
+    with pytest.raises(ValueError):
+        envelopes((Cell([], F(0), F(0), F(1)),), (), F(1))  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        envelopes(good, (Measurement([], "source", F(0), F(1)),), F(1))  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        envelopes(good, None, F(1))  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        envelopes(good, (), F(-1))

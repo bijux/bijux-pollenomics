@@ -47,7 +47,8 @@ def envelopes(
     unavailable; incompatible intervals raise rather than becoming zeros.
     """
     if (
-        not cells
+        not isinstance(cells, tuple)
+        or not cells
         or any(not isinstance(c, Cell) for c in cells)
         or any(
             type(c.identity) is not str
@@ -66,11 +67,14 @@ def envelopes(
             "a nonempty unique cell frame with normalized nonnegative weights is required"
         )
     by_id = {c.identity: c for c in cells}
-    if any(
+    if not isinstance(measurements, tuple) or any(
         not isinstance(m, Measurement)
         or type(m.source) is not str
         or not m.source
         or m.source != m.source.strip()
+        or type(m.cell) is not str
+        or not m.cell
+        or m.cell != m.cell.strip()
         or m.cell not in by_id
         or type(m.low) is not Fraction
         or type(m.high) is not Fraction
