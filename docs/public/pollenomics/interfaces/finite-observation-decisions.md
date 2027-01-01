@@ -96,3 +96,27 @@ relative to prevalence `1/2`. Under the model, the expected naive fraction is
 restricted source or equate zero grains with absence of vegetation or cultivation.
 Source-specific Swedish coverage and a qualified inclusion mechanism are not
 established by this synthetic ledger.
+
+## Structural zeros and low intensity
+
+For independent replicates of `X=0` with probability π and otherwise
+`X ~ Poisson(λ)`, with `0≤π≤1` and `λ>0`, the zero probability is
+`π+(1−π)e^(−λ)`; for `k>0`, `P(X=k)=(1−π)e^(−λ) λ^k/k!`. The likelihood
+is the product of these complete count probabilities. At `π=1` λ is not
+identified; as λ approaches zero the positive-state law also concentrates at
+zero. The zero frequency alone identifies only the composite zero probability,
+not both parameters. For `π<1` and λ>0 the complete distribution identifies
+`λ=2 P(X=2)/P(X=1)`, then π from `P(X=0)`. Under independent identically
+distributed replicates and fixed interior parameters, empirical probabilities
+converge to those probabilities, supporting consistent estimation; shared
+replicate effects or a moving boundary require separate assumptions.
+
+A synthetic detection-only experiment takes `e^(−λ)=1/2`, comparing π=0
+with π=`1/2`. Two independent replicates have positive-count distributions
+`(1/4,1/2,1/4)` and `(9/16,3/8,1/16)`. The equal-prior minimum testing error
+is `(1−TV)/2 = 11/32`, calculated from the complete finite laws; no test can
+achieve a smaller average error for these two hypotheses. A positive detection
+has nonzero probability under both, but their full distributions differ. More
+independent replicates can distinguish these fixed separated laws; one observed
+zero cannot. The example does not establish pollen, vegetation or cultivation
+absence, nor qualify real counting effort or dependence.
