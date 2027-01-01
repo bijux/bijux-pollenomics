@@ -25,6 +25,8 @@ def test_disconnected_and_boundary_cases() -> None:
     assert threshold(((F(1, 2), F(0)), (F(0), F(1, 2)))) == "below"
     with pytest.raises(ValueError):
         threshold(((F(-1), F(0)), (F(0), F(1))))
+    with pytest.raises(ValueError):
+        continuous_threshold(((F(-1), F(0)), (F(0), F(1))), F(0), F(1))
 
 
 def test_local_growth_does_not_imply_global_persistence() -> None:

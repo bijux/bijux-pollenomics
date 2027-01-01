@@ -37,9 +37,14 @@ def continuous_threshold(
         or extinction <= 0
     ):
         raise ValueError("gain must be nonnegative and extinction positive")
+    threshold(dispersal)  # Validate the graph even when the gain is zero.
+    (a, b), (c, d) = dispersal
     return threshold(
-        tuple(tuple(gain * value / extinction for value in row) for row in dispersal)
-    )  # type: ignore[arg-type]
+        (
+            (gain * a / extinction, gain * b / extinction),
+            (gain * c / extinction, gain * d / extinction),
+        )
+    )
 
 
 def nonlinear_update(state: Fraction) -> Fraction:
