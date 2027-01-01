@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="230" viewBox="0 0 650 230" role="img" aria-labelledby="title desc">
+<title id="title">Synthetic cultivation footprints</title>
+<desc id="desc">Two unit cells in two periods: reuse has union one and intersection one; alternation has union two and intersection zero. Both histories have area-time two.</desc>
+<rect width="650" height="230" fill="white"/>
+<g font-family="sans-serif" font-size="15" fill="#171717"><text x="20" y="25">Synthetic two-cell model (one area unit per cell)</text><text x="165" y="55">period 1</text><text x="255" y="55">period 2</text><text x="20" y="87">Reuse</text><text x="20" y="159">Alternation</text><text x="370" y="100">Union 1; intersection 1</text><text x="370" y="172">Union 2; intersection 0</text><text x="20" y="218">Both histories: cultivated area-time = 2</text></g>
+<g fill="none" stroke="#333"><rect x="165" y="65" width="36" height="60"/><rect x="255" y="65" width="36" height="60"/><rect x="165" y="137" width="36" height="60"/><rect x="255" y="137" width="36" height="60"/><path d="M165 95h36 M255 95h36 M165 167h36 M255 167h36"/></g>
+<g fill="#306b46"><rect x="166" y="66" width="34" height="29"/><rect x="256" y="66" width="34" height="29"/><rect x="166" y="138" width="34" height="29"/><rect x="256" y="168" width="34" height="28"/></g>
+</svg>

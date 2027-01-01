@@ -80,3 +80,26 @@ def test_geometry_replay_and_memory_nonidentifiability() -> None:
     np.testing.assert_allclose(
         observed, np.tile(np.array(expected, dtype=float), (2, 1)), rtol=0, atol=1e-10
     )
+
+
+def test_exact_rate_chart_refuses_binary_floats_and_boolean_values() -> None:
+    import pytest
+
+    with pytest.raises(ValueError):
+        innovations_to_rates((Q(2), Q(3)), 0.5)  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        innovations_to_rates((Q(2), 3.0), Q(1, 2))  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        rates_to_innovations((Q(2), True), Q(1, 2))
+    with pytest.raises(ValueError):
+        integrate(Q(0), (Q(1),), Q(0), Q(1), (0.5,))  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        integrate(float("nan"), (Q(1),), Q(0), Q(1), (Q(1),))  # type: ignore[arg-type]
+
+
+def test_exact_integer_inputs_remain_supported() -> None:
+    rates = innovations_to_rates((2, 4), Q(1, 2))
+    assert rates == (Q(3), Q(4))
+    assert all(type(rate) is Q for rate in rates)
+    assert rates_to_innovations((3, 4), Q(1, 2)) == (Q(2), Q(4))
+    assert integrate(10, (3, 4), 0, 5, (0, 5, 10)) == (Q(10), Q(25), Q(45))
