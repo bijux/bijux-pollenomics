@@ -48,16 +48,23 @@ def _render_human_overlap_markdown(payload: dict[str, object]) -> str:
         "",
         _comparison_disposition_line(payload),
         "",
-        "| Country | Species | Human localities | Overlapping | Non-overlapping | Non-comparable | Status |",
-        "| --- | --- | ---: | ---: | ---: | ---: | --- |",
+        "Sample support describes overlapping source date intervals, not biological co-occurrence. Envelope-only counts require complete owned sample intervals; incomplete support is unresolved.",
+        "",
+        "| Country | Species | Human localities | Envelope overlap | Sample supported | Envelope only | Sample support unresolved | Non-overlapping | Non-comparable | Status |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     if not rows:
-        lines.append("| No overlap rows | - | 0 | 0 | 0 | 0 | no_context_rows |")
+        lines.append(
+            "| No overlap rows | - | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no_context_rows |"
+        )
     else:
         for row in rows:
             lines.append(
                 f"| {row['country']} | {row['species_latin_name']} | "
                 f"{row['human_locality_count']} | {row['overlapping_human_localities']} | "
+                f"{row.get('sample_supported_human_localities', 'unavailable')} | "
+                f"{row.get('envelope_only_human_localities', 'unavailable')} | "
+                f"{row.get('sample_support_unresolved_human_localities', 'unavailable')} | "
                 f"{row['non_overlapping_human_localities']} | {row['noncomparable_human_localities']} | "
                 f"{row['overlap_status']} |"
             )

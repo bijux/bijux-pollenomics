@@ -74,6 +74,7 @@ def validate_collection_summary_payload(payload: Mapping[str, object]) -> None:
         raise ValueError(
             "collection summary field `source_family_state_rows` must be a list"
         )
+    source_family_keys: set[str] = set()
     for row in source_family_state_rows:
         if not isinstance(row, Mapping):
             raise ValueError(
@@ -93,6 +94,33 @@ def validate_collection_summary_payload(payload: Mapping[str, object]) -> None:
                 raise ValueError(
                     f"collection summary source-family state row missing field: {key}"
                 )
+        source_key = row["source_key"]
+        if (
+            not isinstance(source_key, str)
+            or not source_key.strip()
+            or source_key in source_family_keys
+        ):
+            raise ValueError(
+                "collection summary source-family owner must be nonempty and unique"
+            )
+        source_family_keys.add(source_key)
+        for field in (
+            "raw_status",
+            "normalized_status",
+            "reviewed_status",
+            "published_status",
+        ):
+            status = row[field]
+            if not isinstance(status, str) or status not in {
+                "present",
+                "missing",
+                "invalid",
+                "optional_absent",
+                "refused",
+            }:
+                raise ValueError(
+                    f"collection summary source-family state has invalid {field}"
+                )
         if row["authority_status"] not in {
             "admitted",
             "not_required",
@@ -111,9 +139,13 @@ def validate_collection_summary_payload(payload: Mapping[str, object]) -> None:
             )
         coverage_metrics = row["coverage_metrics"]
         if not isinstance(coverage_metrics, Mapping) or any(
-            value is not None
-            and (isinstance(value, bool) or not isinstance(value, int) or value < 0)
-            for value in coverage_metrics.values()
+            not isinstance(key, str)
+            or not key.strip()
+            or (
+                value is not None
+                and (isinstance(value, bool) or not isinstance(value, int) or value < 0)
+            )
+            for key, value in coverage_metrics.items()
         ):
             raise ValueError(
                 "collection summary source-family state row has invalid coverage metrics"

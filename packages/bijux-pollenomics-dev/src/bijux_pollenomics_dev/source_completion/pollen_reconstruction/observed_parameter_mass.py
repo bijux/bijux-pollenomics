@@ -11,6 +11,10 @@ def partition_reported_counts(
     """Return included and excluded NISP after validating the reported denominator."""
     if type(reported_nisp) is not int or reported_nisp < 0:
         raise ValueError("Reported source NISP sum must be a nonnegative integer")
+    if isinstance(panel_names, (str, bytes)) or not isinstance(panel_names, Collection):
+        raise TypeError("Parameter panel must be a collection of taxon names")
+    if any(not isinstance(name, str) or not name.strip() for name in panel_names):
+        raise ValueError("Parameter panel taxon names must be nonempty text")
     included = 0
     excluded = 0
     for name, count in counts.items():

@@ -152,3 +152,85 @@ def test_aadr_browser_and_index_keep_claim_gaps_and_dataset_ownership() -> None:
         "console.log(JSON.stringify([matches,featureTimeAdmission({...feature,time_start_bp:1200})]));"
     )
     assert observed == [[True, False, True], {"status": "refused", "window": None}]
+
+
+def test_locality_keeps_aadr_sample_claims_separate_in_browser_and_index() -> None:
+    feature = _feature()
+    feature["source_family"] = "aadr"
+    support = feature["sample_chronologies"][0]
+    support["chronology"].update(
+        {
+            "time_start_bp": 1000,
+            "time_end_bp": 3000,
+            "time_mean_bp": None,
+            "precision_posture": "sample_coverage_envelope",
+        }
+    )
+    support["source_date_claims"] = [
+        {"younger_bp": 1000, "older_bp": 1000, "datasets": ["1240k"]},
+        {"younger_bp": 3000, "older_bp": 3000, "datasets": ["ho"]},
+    ]
+    assert feature_occurrence_intervals(feature) == (
+        (300, 310),
+        (1000, 1000),
+        (3000, 3000),
+    )
+    index = build_indexes([{"key": "aadr", "features": [feature]}])
+    assert index["time_interval_feature_indexes"] == [
+        [300, 310, "aadr", 0],
+        [1000, 1000, "aadr", 0],
+        [3000, 3000, "aadr", 0],
+    ]
+    observed = run_node_json(
+        "const TIME_HAS_DATA=true;let timeStartBp=1000;function timeWindowEndBp(){return timeStartBp;}function timeFilterUsesFullExtent(){return false;}"
+        + template_block(
+            "function finiteTimeValue", "function pointFeatureInTimeWindow"
+        )
+        + "\nconst feature="
+        + json.dumps(feature)
+        + ";const matches=[1000,2000,3000].map(value=>{timeStartBp=value;return featureInTimeWindow({applies_time_filter:true},feature);});console.log(JSON.stringify(matches));"
+    )
+    assert observed == [True, False, True]
+
+
+@pytest.mark.parametrize(
+    "failure",
+    ["empty", "foreign-source", "wrong-envelope", "boolean", "missing-datasets"],
+)
+def test_invalid_locality_aadr_claims_are_refused_in_python_and_browser(
+    failure: str,
+) -> None:
+    feature = _feature()
+    feature["source_family"] = "aadr"
+    support = feature["sample_chronologies"][0]
+    support["chronology"].update(
+        {
+            "time_start_bp": 1000,
+            "time_end_bp": 3000,
+            "time_mean_bp": None,
+            "precision_posture": "sample_coverage_envelope",
+        }
+    )
+    support["source_date_claims"] = [
+        {"younger_bp": 1000, "older_bp": 1000, "datasets": ["1240k"]},
+        {"younger_bp": 3000, "older_bp": 3000, "datasets": ["ho"]},
+    ]
+    if failure == "empty":
+        support["source_date_claims"] = []
+    elif failure == "foreign-source":
+        feature["source_family"] = "other"
+    elif failure == "wrong-envelope":
+        support["chronology"]["time_start_bp"] = 900
+    elif failure == "boolean":
+        support["source_date_claims"][0]["younger_bp"] = True
+    else:
+        support["source_date_claims"][0]["datasets"] = []
+    assert feature_temporal_admission(feature) == ("refused", None)
+    assert feature_occurrence_intervals(feature) == ()
+    observed = run_node_json(
+        template_block("function finiteTimeValue", "function pointFeatureInTimeWindow")
+        + "\nconsole.log(JSON.stringify(featureTimeAdmission("
+        + json.dumps(feature)
+        + ")));"
+    )
+    assert observed == {"status": "refused", "window": None}

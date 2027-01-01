@@ -39,6 +39,33 @@ def require_declared_routes(actual: dict[str, str], expected: dict[str, str]) ->
         )
 
 
+def _source_target_observations(
+    owners: list[dict[str, Any]], routes: dict[str, str]
+) -> dict[str, Any]:
+    """Retain each source owner's observed status for the declared target routes."""
+    targets = sorted(set(routes.values()))
+    return {
+        "target_axis": targets,
+        "samples": [
+            {
+                "sample_id": owner["sample_id"],
+                "reported_target_observation_status": scenario_input(
+                    {
+                        "counts": owner["counts"],
+                        "reported_pollen_NISP_sum": owner["reported_nisp"],
+                    },
+                    routes,
+                    targets,
+                    sparse_zero_hypothesis=True,
+                    mutually_exclusive_partition_hypothesis=True,
+                )["reported_target_observation_status"],
+            }
+            for owner in owners
+        ],
+        "scope": "Declared source routes only; no implicit-zero or taxonomic-completeness claim.",
+    }
+
+
 def _panel_windows(
     profile: dict[str, Any],
     retained: dict[str, Any],
@@ -271,6 +298,10 @@ def evaluate(
             "input_identity": bound.input_identity,
             "source_owners": owners,
             "panel_routes": panel_routes,
+            "source_target_observations": {
+                scenario: _source_target_observations(owners, routes)
+                for scenario, routes in panel_routes.items()
+            },
             "grouping_order": compare_order(cases[bound.case["scenario"]]),
             "census": {
                 "source_owners": len(owners),

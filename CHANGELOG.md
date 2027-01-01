@@ -2,6 +2,21 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2902](https://github.com/bijux/bijux-pollenomics/pull/2902) — Preserve source evidence and chronology boundaries
+
+- [#1074](https://github.com/bijux/bijux-pollenomics/issues/1074) Require explicit Boolean transfer assumptions.
+- [#1322](https://github.com/bijux/bijux-pollenomics/issues/1322) Separate sample-supported, envelope-only and unresolved chronology overlaps.
+- [#1535](https://github.com/bijux/bijux-pollenomics/issues/1535) Retain distinct AADR date claims in locality map filtering.
+- [#1870](https://github.com/bijux/bijux-pollenomics/issues/1870) Identify whether capability metrics reconcile with source-stage metrics.
+- [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Validate source-family summary identities, states and metric names.
+- [#1910](https://github.com/bijux/bijux-pollenomics/issues/1910) Preserve fractional dating uncertainty and define the range-only BP window grammar.
+- [#2119](https://github.com/bijux/bijux-pollenomics/issues/2119) Preserve target observation status under declared source routes.
+- [#2180](https://github.com/bijux/bijux-pollenomics/issues/2180) Require a collection of taxon names for panel membership.
+- [#2341](https://github.com/bijux/bijux-pollenomics/issues/2341) Write experiment JSON as UTF-8 with stable newlines.
+- [#2344](https://github.com/bijux/bijux-pollenomics/issues/2344) Bound LandClim runtime probes and preserve timeout diagnostics.
+
+These changes advance the linked issues; source qualification, wider consumer coverage and other stated acceptance criteria remain open.
+
 ### [#2901](https://github.com/bijux/bijux-pollenomics/pull/2901) — Certify finite spatial observation limits
 
 - [#2683](https://github.com/bijux/bijux-pollenomics/issues/2683) Bound point recovery over a declared Lipschitz class.

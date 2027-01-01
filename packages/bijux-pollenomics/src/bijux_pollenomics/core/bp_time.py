@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from decimal import Decimal, InvalidOperation
 import math
 import re
 
@@ -8,15 +9,33 @@ BP_WINDOW_PATTERN = re.compile(
 )
 
 
-def parse_numeric_bp_year(value: object) -> int | None:
-    """Parse a numeric BP-year value and round to the nearest integer."""
-    candidate = str(value).strip().replace(",", "")
+def _parse_finite_number(value: object) -> float | None:
+    candidate = str(value).strip()
     if not candidate:
         return None
-    try:
-        return int(round(float(candidate)))
-    except ValueError:
+    if (
+        "," in candidate
+        and re.fullmatch(
+            r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?(?:[eE][+-]?\d+)?",
+            candidate,
+        )
+        is None
+    ):
         return None
+    try:
+        ungrouped = candidate.replace(",", "")
+        number = float(ungrouped)
+        if not math.isfinite(number) or (number == 0 and Decimal(ungrouped) != 0):
+            return None
+        return number
+    except (InvalidOperation, ValueError, OverflowError):
+        return None
+
+
+def parse_numeric_bp_year(value: object) -> int | None:
+    """Parse a finite numeric BP-year value and round to the nearest integer."""
+    number = _parse_finite_number(value)
+    return None if number is None else int(round(number))
 
 
 def clamp_bp_year(value: int | None, *, minimum: int = 0) -> int | None:
@@ -52,14 +71,21 @@ def derive_bp_interval_from_mean_and_stddev(
     sigma_multiplier: float = 2.0,
 ) -> tuple[int, int] | None:
     """Approximate an interval from a BP mean and standard deviation."""
-    mean_value = parse_numeric_bp_year(mean_bp)
-    stddev_value = parse_numeric_bp_year(stddev_bp)
-    if mean_value is None:
+    mean_value = _parse_finite_number(mean_bp)
+    stddev_value = _parse_finite_number(stddev_bp)
+    if (
+        mean_value is None
+        or stddev_value is None
+        or stddev_value < 0
+        or not math.isfinite(sigma_multiplier)
+        or sigma_multiplier < 0
+    ):
         return None
-    if stddev_value is None or stddev_value <= 0:
-        return (mean_value, mean_value)
-    margin = int(round(float(stddev_value) * sigma_multiplier))
-    return normalize_bp_interval(mean_value - margin, mean_value + margin)
+    margin = stddev_value * sigma_multiplier
+    lower, upper = mean_value - margin, mean_value + margin
+    if not math.isfinite(lower) or not math.isfinite(upper):
+        return None
+    return (int(round(lower)), int(round(upper)))
 
 
 def midpoint_bp_year(start_bp: int | None, end_bp: int | None) -> int | None:
@@ -89,7 +115,7 @@ def mean_bp_year_from_interval(interval: tuple[int, int] | None) -> int | None:
 
 
 def parse_bp_window_label(value: object) -> tuple[int, int] | None:
-    """Parse a BP window label such as `0-100 BP`."""
+    """Parse a range-only BP window label such as `0-100 BP`; points are not windows."""
     text = str(value).strip()
     match = BP_WINDOW_PATTERN.fullmatch(text)
     if match is None:
@@ -102,10 +128,11 @@ def parse_bp_window_label(value: object) -> tuple[int, int] | None:
 
 def sqrt_uniform_interval_width(stddev_bp: object) -> float | None:
     """Return the full width implied by a uniform-distribution sigma."""
-    stddev_value = parse_numeric_bp_year(stddev_bp)
-    if stddev_value is None or stddev_value <= 0:
+    stddev_value = _parse_finite_number(stddev_bp)
+    if stddev_value is None or stddev_value < 0:
         return None
-    return float(stddev_value) * math.sqrt(12)
+    width = stddev_value * math.sqrt(12)
+    return width if math.isfinite(width) else None
 
 
 __all__ = [

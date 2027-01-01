@@ -60,6 +60,25 @@ def _aadr_claim_intervals(
     return tuple(intervals)
 
 
+def _locality_occurrence_intervals(
+    feature: Mapping[str, object],
+) -> tuple[tuple[float, float], ...]:
+    """Keep AADR claim components distinct without changing sample-count consumers."""
+    supports = mapping_sample_chronologies(feature)
+    ordinary = tuple(
+        (interval.younger_bp, interval.older_bp)
+        for _, interval in mapping_sample_intervals(feature)
+    )
+    claimed = [support for support in supports if support.source_date_claims]
+    if claimed and str(feature.get("source_family", "")).casefold() != "aadr":
+        raise ValueError("Date claim components require their AADR source owner")
+    return ordinary + tuple(
+        (claim.younger_bp, claim.older_bp)
+        for support in claimed
+        for claim in support.source_date_claims
+    )
+
+
 def feature_temporal_admission(
     feature: Mapping[str, object],
     *,
@@ -206,10 +225,10 @@ def feature_temporal_admission(
             identifiers
         ):
             return ("refused", None)
-        intervals = tuple(
-            (interval.younger_bp, interval.older_bp)
-            for _, interval in mapping_sample_intervals(feature)
-        )
+        try:
+            intervals = _locality_occurrence_intervals(feature)
+        except (TypeError, ValueError):
+            return ("refused", None)
         if not intervals:
             return ("contextual", None)
         return (
@@ -430,8 +449,8 @@ def feature_occurrence_intervals(
     if temporal_profile is None and "sample_chronologies" in feature:
         if feature.get("chronology_role") != "locality_sample_coverage_hull":
             return ()
-        return tuple(
-            (interval.younger_bp, interval.older_bp)
-            for _, interval in mapping_sample_intervals(feature)
-        )
+        try:
+            return _locality_occurrence_intervals(feature)
+        except (TypeError, ValueError):
+            return ()
     return () if interval is None else (interval,)

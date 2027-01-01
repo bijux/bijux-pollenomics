@@ -3,6 +3,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from ....adna.domain.locality import (
+    mapping_sample_chronologies,
+    mapping_sample_intervals,
+)
 from ....core.temporal_semantics import (
     InvalidBpIntervalError,
     canonical_bp_interval,
@@ -36,9 +40,14 @@ def _build_animal_human_chronology_overlap(
             overlapping = 0
             non_overlapping = 0
             noncomparable = 0
+            sample_supported = 0
+            envelope_only = 0
+            sample_support_unresolved = 0
             for human_locality in report.localities:
                 matched = False
                 comparable = False
+                sample_matched = False
+                sample_comparisons_complete = True
                 for row in species_rows:
                     animal_interval = _interval_from_row(row)
                     human_interval = _interval_from_record(human_locality)
@@ -47,9 +56,29 @@ def _build_animal_human_chronology_overlap(
                     comparable = True
                     if _intervals_overlap(animal_interval, human_interval):
                         matched = True
-                        break
+                        human_payload = (
+                            human_locality.as_dict()
+                            if callable(getattr(human_locality, "as_dict", None))
+                            else {}
+                        )
+                        human_samples, human_complete = _sample_intervals(human_payload)
+                        animal_samples, animal_complete = _sample_intervals(row)
+                        sample_comparisons_complete &= (
+                            human_complete and animal_complete
+                        )
+                        sample_matched |= any(
+                            _intervals_overlap(animal, human)
+                            for animal in animal_samples
+                            for human in human_samples
+                        )
                 if matched:
                     overlapping += 1
+                    if sample_matched:
+                        sample_supported += 1
+                    elif sample_comparisons_complete:
+                        envelope_only += 1
+                    else:
+                        sample_support_unresolved += 1
                 elif comparable:
                     non_overlapping += 1
                 else:
@@ -63,6 +92,9 @@ def _build_animal_human_chronology_overlap(
                     "animal_locality_count": len(species_rows),
                     "human_locality_count": len(report.localities),
                     "overlapping_human_localities": overlapping,
+                    "sample_supported_human_localities": sample_supported,
+                    "envelope_only_human_localities": envelope_only,
+                    "sample_support_unresolved_human_localities": sample_support_unresolved,
                     "non_overlapping_human_localities": non_overlapping,
                     "noncomparable_human_localities": noncomparable,
                     "assignment_confidence": summarize_confidence(
@@ -80,6 +112,32 @@ def _build_animal_human_chronology_overlap(
         "schema_version": "animal-human-chronology-overlap.v1",
         "rows": rows,
     }
+
+
+def _sample_intervals(
+    payload: dict[str, object],
+) -> tuple[list[tuple[float, float]], bool]:
+    """Return owned sample claims and whether every named sample has support."""
+    identifiers = payload.get("sample_ids", payload.get("sample_record_ids", []))
+    try:
+        supports = mapping_sample_chronologies(payload)
+        ordinary = mapping_sample_intervals(payload)
+    except (TypeError, ValueError):
+        return [], False
+    if not isinstance(identifiers, (list, tuple)) or not identifiers:
+        return [], False
+    intervals = [(span.younger_bp, span.older_bp) for _, span in ordinary]
+    covered = {support.sample_id for support, _ in ordinary}
+    for support in supports:
+        if not support.source_date_claims:
+            continue
+        if str(payload.get("source_family", "")).casefold() != "aadr":
+            return [], False
+        intervals.extend(
+            (claim.younger_bp, claim.older_bp) for claim in support.source_date_claims
+        )
+        covered.add(support.sample_id)
+    return intervals, covered == set(identifiers)
 
 
 def _build_animal_pollen_chronology_overlap(
@@ -210,8 +268,8 @@ def _normalize_interval(
 
 
 def _intervals_overlap(
-    left: tuple[int, int],
-    right: tuple[int, int],
+    left: tuple[float, float],
+    right: tuple[float, float],
 ) -> bool:
     try:
         left_interval = canonical_bp_interval(*left)

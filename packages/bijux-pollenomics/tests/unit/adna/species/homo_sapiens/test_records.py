@@ -53,7 +53,7 @@ def test_parser_keeps_zero_bp_and_normalizes_source_whitespace(tmp_path: Path) -
     write_anno_file(
         path,
         [
-            " S1 \t M1 \tG1\t Upp  sala \t Sweden \t0\t0\t Paper  A \t2022\t\t0\tAG\tF\t\tDirect: IntCal20",
+            " S1 \t M1 \tG1\t Upp  sala \t Sweden \t0\t0\t Paper  A \t2022\t\t0\tAG\tF\t0\tDirect: IntCal20",
         ],
         header=AADR_HEADER
         + "\tDate standard deviation in BP\tMethod for Determining Date",
@@ -137,17 +137,18 @@ def test_invalid_source_deviation_cannot_become_a_point_date(
 @pytest.mark.parametrize(
     ("stddev", "expected"),
     [
-        ("", (1000, 1000)),
-        ("..", (1000, 1000)),
+        ("", (None, None)),
+        ("..", (None, None)),
         ("0", (1000, 1000)),
-        ("0.4", (1000, 1000)),
-        ("0.50", (1000, 1000)),
-        ("0.51", (998, 1002)),
+        ("0.4", (999, 1001)),
+        ("0.50", (999, 1001)),
+        ("0.51", (999, 1001)),
+        ("1.4", (997, 1003)),
         ("30", (940, 1060)),
     ],
 )
 def test_existing_missing_zero_and_positive_deviation_behaviour(
-    tmp_path: Path, stddev: str, expected: tuple[int, int]
+    tmp_path: Path, stddev: str, expected: tuple[int | None, int | None]
 ) -> None:
     path = tmp_path / "ho" / "test.anno"
     write_anno_file(
@@ -162,12 +163,10 @@ def test_existing_missing_zero_and_positive_deviation_behaviour(
     assert (sample.time_start_bp, sample.time_end_bp) == expected
     assert sample.date_stddev_bp == stddev
     assert sample.dating_basis == (
-        "bp_window" if stddev in {"", ".."} else "bp_mean_and_stddev"
+        "unknown" if stddev in {"", ".."} else "bp_mean_and_stddev"
     )
     assert sample.chronology.precision_posture == (
-        "sample_approximate_or_modeled"
-        if stddev in {"", "..", "0.4", "0.50"}
-        else "sample_precise_interval"
+        "unresolved" if stddev in {"", ".."} else "sample_precise_interval"
     )
 
 
@@ -256,7 +255,7 @@ def test_file_and_byte_parsers_admit_only_complete_annotation_rows(
         assert [record] == from_bytes()
         assert record.genetic_id == "S1"
         assert record.date_stddev_bp == ""
-        assert record.dating_basis == "bp_window"
+        assert record.dating_basis == "unknown"
 
 
 @pytest.mark.parametrize(

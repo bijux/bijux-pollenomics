@@ -166,3 +166,34 @@ def test_native_output_byte_drift_is_refused(tmp_path: Path) -> None:
     (tmp_path / "comparison/562/regional-cover.csv").write_bytes(b"changed\n")
     with pytest.raises(ValueError, match="Native output bytes changed"):
         _native_output_closure(tmp_path)
+
+
+def test_runtime_probe_distinguishes_success_failure_and_timeout() -> None:
+    import subprocess
+    import sys
+
+    from bijux_pollenomics_dev.essd_reproduction.example_reexecution import (
+        _runtime_probe,
+    )
+
+    assert _runtime_probe((sys.executable, "-c", "print('ready')")) == ("ready\n", "")
+    with pytest.raises(subprocess.CalledProcessError) as failed:
+        _runtime_probe(
+            (
+                sys.executable,
+                "-c",
+                "import sys; print('failure', file=sys.stderr); sys.exit(3)",
+            )
+        )
+    assert failed.value.returncode == 3
+    assert b"failure" in failed.value.stderr
+    with pytest.raises(subprocess.TimeoutExpired) as timed_out:
+        _runtime_probe(
+            (
+                sys.executable,
+                "-c",
+                "import time; print('started', flush=True); time.sleep(10)",
+            ),
+            timeout_seconds=0.3,
+        )
+    assert b"started" in timed_out.value.output

@@ -330,3 +330,13 @@ def test_landclim_publishers_retain_shared_identity_import(tmp_path: Path) -> No
         landclim_taxonomy_mass,
     ):
         assert owner._identity(source, tmp_path) == expected
+
+
+def test_parameter_panel_requires_an_axis_not_a_scalar_string() -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_parameter_mass import (
+        partition_reported_counts,
+    )
+
+    assert partition_reported_counts({"Al": 2, "Alnus": 3}, {"Alnus"}, 5) == (3, 2)
+    with pytest.raises((TypeError, ValueError), match="panel"):
+        partition_reported_counts({"Al": 2, "Alnus": 3}, "Alnus", 5)
