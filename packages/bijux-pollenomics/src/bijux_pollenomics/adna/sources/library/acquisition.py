@@ -228,6 +228,13 @@ def refresh_source_library(
             receipts.finish("failed")
             raise
         return receipts.finish("published" if pending_captures else "no_new_captures")
+    except (KeyboardInterrupt, SystemExit):
+        # Individual attempt receipts remain authoritative if this checkpoint fails.
+        try:
+            receipts.finish("in_progress")
+        except OSError:
+            pass
+        raise
     finally:
         _clear_source_library_caches()
 
