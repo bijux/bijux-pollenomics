@@ -20,3 +20,9 @@ site aliases, spatial distances, time overlap, taxon support, source rights or
 the completeness of the external search. Exhaustiveness applies only to the
 supplied candidate set. This advances roster disposition in #2149; it does
 not qualify Bökesjön, Krageholmssjön or any Swedish donor route.
+
+Selection is conditional on currently qualified candidates: an unresolved
+candidate may later prove eligible and change the ordering or displace a
+selected source. An unresolved record is not counted as an independent donor
+and an eligible selection is not a robustness certificate against resolution
+of missing evidence.
