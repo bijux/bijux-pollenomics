@@ -54,6 +54,8 @@ def has_modeled_rows(layers: Sequence[Mapping[str, object]]) -> bool:
 
     found = False
     for layer in layers:
+        if layer.get("key") == LANDCLIM_TEMPORAL_LAYER_KEY:
+            found = True
         geojson = layer.get("geojson")
         if not isinstance(geojson, Mapping):
             continue

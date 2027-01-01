@@ -26,6 +26,7 @@ from bijux_pollenomics.reporting.modeled_context.publication_projection import (
 )
 from bijux_pollenomics.reporting.modeled_context.refusal_capture import (
     classify_landclim_refusals,
+    has_modeled_rows,
     verify_rendered_refusals,
     verify_source_correspondence,
 )
@@ -127,6 +128,18 @@ def test_source_inventory_matches_retained_rows_and_refuses_tampering(
     misowned[0]["key"] = "different-layer"
     with pytest.raises(ValueError, match="layer identity"):
         verify_source_correspondence(inventory, misowned)
+    for replacement in (None, "different-dataset"):
+        missing_identity = deepcopy(layers)
+        for feature in missing_identity[0]["geojson"]["features"]:
+            props = feature["properties"]
+            if props.get("dataset_id") == "937075":
+                if replacement is None:
+                    del props["dataset_id"]
+                else:
+                    props["dataset_id"] = replacement
+        assert has_modeled_rows(missing_identity)
+        with pytest.raises(ValueError, match="source membership"):
+            verify_source_correspondence(inventory, missing_identity)
     projected = project_modeled_context_layers(layers)
     verify_rendered_refusals(inventory, projected)
     restored = verify_source_correspondence(inventory, projected)

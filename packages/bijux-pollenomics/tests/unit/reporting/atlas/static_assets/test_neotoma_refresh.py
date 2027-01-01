@@ -287,3 +287,16 @@ def test_candidate_round_trips_projected_modeled_refusals(
     with pytest.raises(ValueError, match="LandClim modeled source changed"):
         build_neotoma_site_atlas_candidate(**inputs)
     assert not Path(inputs["output_root"]).exists()
+
+
+def test_candidate_requires_source_pins_for_governed_empty_landclim_layer(
+    tmp_path: Path,
+) -> None:
+    layer = {
+        "key": "landclim-reveals-temporal-grid",
+        "geojson": {"type": "FeatureCollection", "features": []},
+    }
+    inputs = _inputs(tmp_path, [layer])
+    with pytest.raises(ValueError, match="require landclim_archive_sha256"):
+        build_neotoma_site_atlas_candidate(**inputs)
+    assert not Path(inputs["output_root"]).exists()

@@ -123,8 +123,8 @@ def build_neotoma_site_atlas_candidate(
     """Build a new artifact tree; input hashes do not establish source rights.
 
     The caller owns the retained identity, the compact materialization and the
-    review of cross-domain publication changes. Retained PANGAEA modeled rows
-    require the archive and quality-workbook SHA-256 pins for the qualified
+    review of cross-domain publication changes. A retained LandClim temporal
+    layer requires archive and quality-workbook SHA-256 pins for the qualified
     LandClim source receipt. The source and boundary rechecks are sequential,
     not an atomic snapshot or an attestation of the executing code.
     """
