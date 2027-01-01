@@ -109,7 +109,7 @@ def test_published_table_matches_the_joint_exact_calculations() -> None:
     )
 
     with (Path(two_cell.__file__).parent / "transport-scenarios.csv").open(
-        newline=""
+        encoding="utf-8", newline=""
     ) as stream:
         rows = list(csv.DictReader(stream))
     assert [row["scenario"] for row in rows] == ["forward", "unchanged", "reverse"]
