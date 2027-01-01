@@ -238,6 +238,12 @@ def derive(
                 "present_evidence_paths": present,
                 "missing_evidence_paths": missing,
                 "coverage_metrics": row["coverage_metrics"],
+                "coverage_metric_reconciliation": {
+                    key: "matches_source_stage"
+                    if key in producer_metrics
+                    else "no_source_stage_metric"
+                    for key in sorted(metrics)
+                },
                 "reason_codes": reasons,
                 "human_review_required": row["human_review_required"],
             }

@@ -383,3 +383,25 @@ def test_retained_evidence_distinguishes_equal_length_drift_and_missing_files(
     assert changed["changed"] == ["data/a.json"]
     assert changed["missing"] == ["docs/b.json"]
     assert changed["unexpected_presence"] == ["docs/missing.json"]
+
+
+def test_capability_metrics_distinguish_stage_matches_from_unverified_assertions(
+    documents: tuple[Path, dict[str, Any], dict[str, Any]],
+) -> None:
+    root, contract, stage = documents
+    stage["capability_materialization_audit"]["rows"][0]["coverage_metrics"] = {
+        "admitted_records": 0,
+        "unverified_sites": 1,
+        "not_available": None,
+    }
+    rows = derive(root, contract, stage)["rows"]
+    row = next(
+        item
+        for item in rows
+        if item["source_key"] == "a" and item["dimension"] == "site_identity"
+    )
+    assert row["coverage_metric_reconciliation"] == {
+        "admitted_records": "matches_source_stage",
+        "unverified_sites": "no_source_stage_metric",
+        "not_available": "no_source_stage_metric",
+    }
