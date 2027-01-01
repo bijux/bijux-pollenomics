@@ -133,23 +133,56 @@ def test_unmeasured_taxon_refuses_before_extreme_arithmetic(
 @pytest.mark.parametrize(
     ("counts", "deposition", "ppe", "covariance", "refusal"),
     [
-        ([1, 1], [1e-308, 1e-308], [1, 1], [[1, 0], [0, 1]], "total"),
-        ([0, 1], [1e-308, 1e308], [1, 1], [[1, 0], [0, 1]], "derivatives"),
+        (
+            [1, 1],
+            [1e-308, 1e-308],
+            [1, 1],
+            [[1, 0], [0, 1]],
+            (
+                "Fixed-site corrected total is invalid",
+                "Joint corrected count total is invalid",
+            ),
+        ),
+        (
+            [0, 1],
+            [1e-308, 1e308],
+            [1, 1],
+            [[1, 0], [0, 1]],
+            (
+                "Fixed-site count derivatives are not finite",
+                "Joint conditional derivatives are not finite",
+            ),
+        ),
         (
             [1, 1],
             [1e308, 1e308],
             [5e-324, 5e-324],
             [[1, 0], [0, 1]],
-            "derivative",
+            (
+                "PPE covariance derivative is not finite",
+                "PPE covariance derivative is not finite",
+            ),
         ),
         (
             [1, 1],
             [1e200, 1e200],
             [1e-200, 1e-200],
             [[1e200, 0], [0, 1e200]],
-            "[Cc]ovariance",
+            (
+                "Covariance intermediate is not finite",
+                "Covariance intermediate is not finite",
+            ),
         ),
-        ([1, 1], [1e308, 1e-308], [1, 1], [[0, 0], [0, 0]], "positive cover"),
+        (
+            [1, 1],
+            [1e308, 1e-308],
+            [1, 1],
+            [[0, 0], [0, 0]],
+            (
+                "Fixed-site positive cover is not representable",
+                "Joint positive cover is not representable",
+            ),
+        ),
     ],
     ids=[
         "corrected-total",
@@ -165,14 +198,16 @@ def test_finite_inputs_with_unrepresentable_covariance_arithmetic_refuse(
     deposition: Sequence[float],
     ppe: Sequence[float],
     covariance: Sequence[Sequence[float]],
-    refusal: str,
+    refusal: tuple[str, str],
 ) -> None:
     # The API owns its numerical-domain refusal even when the caller raises
     # on NumPy warnings. No partial composition or nonfinite derivative leaks.
     with warnings.catch_warnings():
         warnings.simplefilter("error", RuntimeWarning)
-        with np.errstate(all="raise"), pytest.raises(ValidationError, match=refusal):
+        with np.errstate(all="raise"), pytest.raises(ValidationError) as failure:
             evaluate(consumer, counts, deposition, ppe, ppe_covariance=covariance)
+    assert str(failure.value) == refusal[consumer == "joint"]
+    assert failure.value.reason_code == "invalid_input"
 
 
 @pytest.mark.parametrize("consumer", ["fixed", "joint"])
