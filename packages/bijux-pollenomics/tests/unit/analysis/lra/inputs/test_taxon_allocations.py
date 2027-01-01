@@ -22,7 +22,7 @@ def test_split_source_and_unique_mapping_keep_integer_lineage_and_witnesses() ->
         assert all(
             type(value) is int for row in witness.source_allocations for value in row
         )
-    low, high = target_extrema(witnesses, 0)
+    low, high = target_extrema(sources, ("cereal", "grass"), 0)
     assert (low.target_counts[0], high.target_counts[0]) == (0, 2)
     assert high.source_allocations == ((2, 0), (0, 1))
 
@@ -35,8 +35,10 @@ def test_overlap_and_infeasible_target_constraints_are_not_silenced() -> None:
     assert not enumerate_allocations(
         (parent,), ("cereal", "grass"), target_bounds=((3, 3), (0, 2))
     )
-    with pytest.raises(ValueError, match="nonempty compatible"):
-        target_extrema((), 0)
+    with pytest.raises(ValueError, match="nonempty feasible"):
+        target_extrema(
+            (parent,), ("cereal", "grass"), 0, target_bounds=((3, 3), (0, 2))
+        )
     with pytest.raises(ValueError, match="undeclared target"):
         enumerate_allocations((child,), ("grass",))
     with pytest.raises(ValueError, match="nonnegative integer"):
@@ -96,3 +98,16 @@ def test_nested_aggregate_is_checked_but_not_double_counted() -> None:
         reconcile_nested_categories(
             (parent, child_a, child_b), retained_ids=("parent", "a")
         )
+
+
+def test_extrema_enumerate_the_declared_complete_constraint_region() -> None:
+    sources = (
+        SourceCategory("split", 2, ("a",), ("cereal", "grass")),
+        SourceCategory("grass", 1, ("b",), ("grass",)),
+    )
+    lower, upper = target_extrema(
+        sources, ("cereal", "grass"), 0, target_bounds=((1, 1), (2, 2))
+    )
+    assert lower.target_counts == upper.target_counts == (1, 2)
+    with pytest.raises(ValueError, match="declared target"):
+        target_extrema(sources, ("cereal", "grass"), 2)

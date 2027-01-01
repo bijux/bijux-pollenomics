@@ -61,7 +61,8 @@ In a synthetic example, native group `a` contains two observations that can map
 to cereal or grass, and native group `b` contains one observation mapped only
 to grass. The feasible target totals are `(0, 3)`, `(1, 2)` and `(2, 1)`.
 The cereal bounds are zero and two, each attained by a reported integer
-lineage. An independent checker verifies row conservation, allowed mappings
+lineage. Extrema are derived from the complete declared finite region, not a
+caller-selected subset of witnesses. An independent checker verifies row conservation, allowed mappings
 and target totals without enumerating the allocation space. A fractional expectation such as one cereal from an assumed mixture
 is a derived expectation, not a recovered observation. The implementation
 refuses large enumeration spaces rather than returning partial bounds.

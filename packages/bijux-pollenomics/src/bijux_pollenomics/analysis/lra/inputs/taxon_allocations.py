@@ -124,16 +124,18 @@ def enumerate_allocations(
 
 
 def target_extrema(
-    witnesses: tuple[AllocationWitness, ...], target_index: int
+    sources: tuple[SourceCategory, ...],
+    targets: tuple[str, ...],
+    target_index: int,
+    *,
+    target_bounds: tuple[tuple[int, int], ...] | None = None,
 ) -> tuple[AllocationWitness, AllocationWitness]:
-    """Return attaining witnesses for a target, refusing an empty feasible set."""
-    if (
-        not witnesses
-        or type(target_index) is not int
-        or target_index < 0
-        or any(target_index >= len(witness.target_counts) for witness in witnesses)
-    ):
-        raise ValueError("target extrema require a nonempty compatible witness set")
+    """Enumerate the complete region and return attaining target extrema."""
+    if type(target_index) is not int or not 0 <= target_index < len(targets):
+        raise ValueError("target index must identify a declared target")
+    witnesses = enumerate_allocations(sources, targets, target_bounds=target_bounds)
+    if not witnesses:
+        raise ValueError("target extrema require a nonempty feasible population")
     return (
         min(witnesses, key=lambda witness: witness.target_counts[target_index]),
         max(witnesses, key=lambda witness: witness.target_counts[target_index]),
