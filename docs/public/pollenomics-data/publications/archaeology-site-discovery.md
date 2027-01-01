@@ -57,9 +57,18 @@ Every site enters one of four transparent tiers:
 4. inventory only.
 
 Within a tier, sites are ordered by chronology-kind breadth, represented
-chronology source-record count, bibliography count, dataset count, then stable
-name and SEAD identifier. The order helps a reader find sites for which the
-repository can already support a deeper evidence review.
+chronology source-record count, bibliography relationship count, dataset count,
+then stable name and SEAD identifier. The relationship count is retained as a
+rough indicator of linked-record review workload. It is not a count of distinct
+publications or an indicator of research quality; this interpretation leaves
+the existing ranking policy unchanged.
+
+New discovery exports also report the distinct native SEAD bibliography IDs,
+the IDs themselves, and the number of relationships without an ID. The native
+ID count distinguishes multiple links to one source record, but separate SEAD
+records can still describe the same publication. An unidentified link is not
+counted as a distinct identified record. Previously retained downloads remain
+at their recorded source epoch until rebuilt and published.
 
 It must not be relabelled “best sites,” “most important sites,” or “active
 sites.” A low-ranked site may be archaeologically exceptional but poorly
