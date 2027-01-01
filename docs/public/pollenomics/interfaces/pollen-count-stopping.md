@@ -85,3 +85,12 @@ synthetic one-count comparison, the known `9/10` channel has Bayes risk
 `1/10`; admitting an additional `1/2`-sensitivity, `1/2`-specificity channel
 raises the finite-family minimax risk to `1/2`. This is conditional on the
 listed alternatives and does not characterize completely unknown calibration.
+
+The finite allocation comparison can also combine explicitly conditionally
+independent sites, retaining each site's channel, count cap, cost and stopping
+rule. In the synthetic `9/10` channel example, one count at site A has risk
+`1/10` and maximum cost 1. One at A plus two at B has risk `7/250` and
+maximum cost 3; it is selected over the one-site allocation at budget 3, but
+is infeasible at budget 2. This joint model assumes conditional independence
+of site observations and calibrated channels. It does not claim real lakes,
+shared calibration errors or scientific samples satisfy those assumptions.

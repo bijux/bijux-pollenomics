@@ -125,3 +125,35 @@ def test_unknown_channel_uses_one_common_minimax_policy() -> None:
         minimax_calibration_policy(
             model, (CountingDesign("large", F(1), F(1), F(1), 12),)
         )
+
+
+def test_joint_allocation_compares_distinct_site_counts_under_budget() -> None:
+    from bijux_pollenomics.analysis.lra.inputs.detection_design import (
+        SamplingAllocation,
+        evaluate_sampling_allocation,
+        optimal_sampling_allocations,
+    )
+
+    model = DetectionModel(F(0), F(1), F(1, 2), F(1), F(1))
+    first = CountingDesign("site-a", F(9, 10), F(9, 10), F(1), 1)
+    second = CountingDesign("site-b", F(9, 10), F(9, 10), F(1), 2)
+    no_counts = SamplingAllocation("none", ())
+    one_site = SamplingAllocation("one-site", (first,))
+    both = SamplingAllocation("both-sites", (first, second))
+    assert evaluate_sampling_allocation(model, no_counts).expected_loss == F(1, 2)
+    assert evaluate_sampling_allocation(model, one_site).expected_loss == F(1, 10)
+    assert evaluate_sampling_allocation(model, both).expected_loss == F(7, 250)
+    assert [
+        w.source_id
+        for w in optimal_sampling_allocations(
+            model, (no_counts, one_site, both), budget=F(2)
+        )
+    ] == ["one-site"]
+    assert [
+        w.source_id
+        for w in optimal_sampling_allocations(
+            model, (no_counts, one_site, both), budget=F(3)
+        )
+    ] == ["both-sites"]
+    with pytest.raises(ValueError, match="site identities"):
+        SamplingAllocation("duplicate", (first, first))

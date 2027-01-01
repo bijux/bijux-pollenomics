@@ -287,3 +287,98 @@ def minimax_calibration_policy(
         )
     minimum = min(policy.worst_loss for policy in policies)
     return tuple(policy for policy in policies if policy.worst_loss == minimum)
+
+
+@dataclass(frozen=True)
+class SamplingAllocation:
+    """One finite allocation across explicitly independent counting sites."""
+
+    source_id: str
+    sites: tuple[CountingDesign, ...]
+
+    def __post_init__(self) -> None:
+        if not self.source_id.strip() or len(
+            {site.source_id for site in self.sites}
+        ) != len(self.sites):
+            raise ValueError(
+                "allocation and site identities must be nonempty and unique"
+            )
+
+
+def evaluate_sampling_allocation(
+    model: DetectionModel, allocation: SamplingAllocation
+) -> DetectionWitness:
+    """Evaluate one joint terminal decision under declared site independence.
+
+    Each site uses its own calibrated channel, cost and stopping rule. This
+    model does not assert that actual lakes or calibration errors are independent.
+    """
+    from itertools import product
+
+    first_spaces = []
+    second_spaces = []
+    maximum_cost = Fraction(0)
+    for site in allocation.sites:
+        sensitivity = _probability(site.sensitivity, "sensitivity")
+        specificity = _probability(site.specificity, "specificity")
+        first = _outcomes(
+            site,
+            _observed_probability(model.absent_prevalence, sensitivity, specificity),
+        )
+        second = _outcomes(
+            site,
+            _observed_probability(model.present_prevalence, sensitivity, specificity),
+        )
+        if (
+            first.keys() != second.keys()
+            or sum(first.values(), Fraction(0)) != 1
+            or sum(second.values(), Fraction(0)) != 1
+        ):
+            raise ValueError("site stopping outcome population is incomplete")
+        first_spaces.append(tuple(first.items()))
+        second_spaces.append(second)
+        maximum_cost += site.cap * site.cost_per_count
+    if math.prod(len(space) for space in first_spaces) > 100_000:
+        raise ValueError("joint terminal population exceeds the enumeration limit")
+    loss = Fraction(0)
+    for outcomes in product(*first_spaces):
+        first_probability = math.prod(
+            (probability for _, probability in outcomes), start=Fraction(1)
+        )
+        second_probability = math.prod(
+            (
+                space[key]
+                for space, (key, _) in zip(second_spaces, outcomes, strict=True)
+            ),
+            start=Fraction(1),
+        )
+        loss += min(
+            (1 - model.prior_present) * first_probability * model.false_positive_loss,
+            model.prior_present * second_probability * model.false_negative_loss,
+        )
+    return DetectionWitness(allocation.source_id, maximum_cost, loss)
+
+
+def optimal_sampling_allocations(
+    model: DetectionModel,
+    allocations: tuple[SamplingAllocation, ...],
+    *,
+    budget: Fraction,
+) -> tuple[DetectionWitness, ...]:
+    """Return every least-risk allocation in the explicitly listed finite set."""
+    if type(budget) is not Fraction or budget < 0:
+        raise ValueError("budget must be a nonnegative exact fraction")
+    if not allocations or len(
+        {allocation.source_id for allocation in allocations}
+    ) != len(allocations):
+        raise ValueError("allocation identities must be nonempty and unique")
+    feasible = tuple(
+        witness
+        for allocation in allocations
+        if (witness := evaluate_sampling_allocation(model, allocation)).maximum_cost
+        <= budget
+    )
+    if not feasible:
+        return ()
+    minimum = min(witness.expected_loss for witness in feasible)
+    return tuple(witness for witness in feasible if witness.expected_loss == minimum)
