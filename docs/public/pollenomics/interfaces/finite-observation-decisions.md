@@ -30,7 +30,8 @@ The exact synthetic test groups the first two of three observed taxa. Its fine
 rows are `(1/2, 1/2, 0)` and `(0, 1/2, 1/2)`; the common grouping channel
 produces `(1, 0)` and `(1/2, 1/2)`. Equal prior and 0–1 loss give risk 1/4 for
 both experiments. The code validates every channel row and checks all
-deterministic rules independently. A state-dependent channel is not admitted as
+deterministic rules independently; enumeration refuses more than 100,000 rules
+rather than materializing an incomplete certificate. A state-dependent channel is not admitted as
 one common garbling: it could create information about the state. A separate
 four-state example observes either the first or the second bit; each experiment
 has lower risk for its own bit, so neither dominates for every decision. Real
