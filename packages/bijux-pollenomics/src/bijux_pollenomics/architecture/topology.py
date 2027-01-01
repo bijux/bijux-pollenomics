@@ -110,6 +110,14 @@ def audit_repository_topology(
     violations: list[TopologyViolation] = []
 
     source_directories = _python_directories(source)
+    if not source_directories:
+        violations.append(
+            TopologyViolation(
+                "empty_source_inventory",
+                ".",
+                "no Python source files were found in the declared source root",
+            )
+        )
     for directory in source_directories:
         relative = directory.relative_to(source)
         display_path = _display_path(relative)
