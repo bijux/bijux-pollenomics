@@ -98,6 +98,16 @@ class PollenomicsCompatibilityTests(unittest.TestCase):
     def test_nested_runtime_types_keep_identity_under_alias_imports(self) -> None:
         self.assertIs(AliasMapReport, RuntimeMapReport)
 
+    def test_local_facades_keep_their_module_identity(self) -> None:
+        import pollenomics.command_line as commands
+        import pollenomics.reporting as reporting
+        import pollenomics.reporting.models as models
+
+        self.assertEqual(commands.__name__, "pollenomics.command_line")
+        self.assertEqual(reporting.__name__, "pollenomics.reporting")
+        self.assertEqual(models.__name__, "pollenomics.reporting.models")
+        self.assertIs(models.MultiCountryMapReport, RuntimeMapReport)
+
 
 def _extract_command_choices(parser: argparse.ArgumentParser) -> set[str]:
     for action in parser._actions:

@@ -81,6 +81,15 @@ from pollenomics import build_product_scope, collect_data
 from pollenomics.reporting import generate_published_reports
 ```
 
+Local compatibility facades take precedence, including `pollenomics.cli`,
+`pollenomics.command_line`, `pollenomics.reporting`, and
+`pollenomics.reporting.models`. Their public objects are forwarded to the
+canonical runtime, but the facade modules retain their own identities. Nested
+runtime modules without a local facade, such as `pollenomics.reporting.api`
+and `pollenomics.command_line.parsing`, resolve to the same module objects as
+their `bijux_pollenomics` counterparts. This behavior applies in either import
+order for compatible distribution versions.
+
 ```mermaid
 flowchart LR
     Short["pollenomics command or import"] --> Resolver["compatibility forwarding"]

@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from importlib import import_module
 from importlib.abc import Loader, MetaPathFinder
-from importlib.machinery import ModuleSpec
+from importlib.machinery import ModuleSpec, PathFinder
 from importlib.util import find_spec
 import sys
 from types import ModuleType
@@ -55,15 +55,17 @@ class _RuntimeAliasFinder(MetaPathFinder):
     def find_spec(
         self,
         fullname: str,
-        path: object | None = None,
+        path: Sequence[str] | None = None,
         target: ModuleType | None = None,
     ) -> ModuleSpec | None:
         """Return an alias-module spec when the runtime module exists."""
-        del path, target
+        del target
         if not fullname.startswith(self._alias_prefix):
             return None
         module_suffix = fullname.removeprefix(self._alias_prefix)
-        if module_suffix.partition(".")[0] in self.local_submodules:
+        if module_suffix.partition(".")[0] in self.local_submodules and (
+            "." not in module_suffix or PathFinder.find_spec(fullname, path)
+        ):
             return None
         runtime_name = f"{self.runtime_package}.{module_suffix}"
         runtime_spec = find_spec(runtime_name)
