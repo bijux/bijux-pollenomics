@@ -8,6 +8,10 @@ import yaml
 ROOT = Path(__file__).resolve().parents[4]
 WORKFLOW = ".github/workflows/reveals-repeat-identity.yml"
 TESTS = (
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_real_measurements.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/uncertainty/test_covariance_correction_domain.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/normalization/test_reveals_coordinate_precision.py",
+    "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_laminar_construction.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_covariance_precision.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_covariance_precision_consumers.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_joint_fixed_site_covariance.py",
