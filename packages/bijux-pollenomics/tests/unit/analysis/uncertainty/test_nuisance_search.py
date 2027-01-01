@@ -20,7 +20,8 @@ def test_search_changes_null_law_and_supremum_controls_size() -> None:
     rare = {"00": F(9, 16), "01": F(3, 16), "10": F(3, 16), "11": F(1, 16)}
     assert sum(fair[s] for s in space if searched[s] == 1) == F(3, 4)
     assert sum(fair[s] for s in space if x[s] == 1) == F(1, 2)
-    assert rejection_probability(x, fair, F(1, 2)) == F(1, 2)
+    fixed_p = supremum_tail_probabilities(x, (fair, rare))
+    assert rejection_probability(fixed_p, fair, F(1, 2)) == F(1, 2)
     p = supremum_tail_probabilities(searched, (fair, rare))
     assert p == {"00": F(1), "01": F(3, 4), "10": F(3, 4), "11": F(3, 4)}
     for alpha in (F(0), F(1, 2), F(3, 4), F(1)):
