@@ -171,20 +171,12 @@
     "docs/overrides/partials/source.html": {
       "sha256": "bb84852011ed775a285b6489993dc75448db14a5401d4a5623b94c1e744203b7",
       "source": "bijux-docs/partials/source.html"
-    },
-    "makes/bijux-py/ci/docs.mk": {
-      "sha256": "34818d1d0fbced08b2543079f8f0a58a1ffe3f72ab2d33b37faf6f4fe02bdd56",
-      "source": "bijux-makes-py/ci/docs.mk"
-    },
-    "makes/bijux-py/root/docs.mk": {
-      "sha256": "602ef6401bdb385e80ecdc8206844d8bc2ed1b2dbb209e27fb8b308dd2a7b012",
-      "source": "bijux-makes-py/root/docs.mk"
     }
   },
   "schema": 1,
   "source": {
     "mode": "accepted-github",
-    "origin": "https://github.com/bijux/bijux-std.git",
-    "sha": "0a6b2ac346c3662b58cc00099820637dfa58afd9"
+    "origin": "https://github.com/bijux/bijux-ui.git",
+    "sha": "7a1f5061fcac4cdd45ce0a82c25371fab7ab1e00"
   }
 }

@@ -62,7 +62,7 @@ def verify_workflow(document: dict[str, Any]) -> None:
         "Set up supported uv",
         "Set up Node.js",
         "Check nonpublishing workflow contract",
-        "Admit exact documentation standards",
+        "Admit exact documentation UI source",
         "Locate hosted Chromium",
         "Install admitted documentation renderer",
         "Check retained publication downloads",
@@ -89,6 +89,21 @@ def verify_workflow(document: dict[str, Any]) -> None:
         == "publication",
         "the fully admitted build must execute under its retention identity",
     )
+    ui_source = by_name["Admit exact documentation UI source"]
+    require(
+        ui_source.get("shell") == "bash"
+        and all(
+            clause in ui_source.get("run", "")
+            for clause in (
+                'ui_ref="$(cat .github/standards/bijux-ui.sha)"',
+                '[[ "$ui_ref" =~ ^[0-9a-f]{40}$ ]]',
+                "bash .bijux/shared/bijux-checks/scripts/materialize-ui-source.sh",
+                'echo "BIJUX_UI_ROOT=$BIJUX_UI_ROOT" >> "$GITHUB_ENV"',
+                'echo "BIJUX_UI_REF=$BIJUX_UI_REF" >> "$GITHUB_ENV"',
+            )
+        ),
+        "the accepted UI source must be materialized and exported",
+    )
     downloads = by_name["Check retained publication downloads"]
     download_commands = downloads.get("run")
     require(
@@ -108,7 +123,7 @@ def verify_workflow(document: dict[str, Any]) -> None:
         by_name["Check native report configuration"].get("run")
         == (
             "artifacts/docs/publication/python/bin/python "
-            ".bijux/shared/bijux-docs/security/render_publication.py "
+            "${{ env.BIJUX_UI_ROOT }}/v1/shared/bijux-docs/security/render_publication.py "
             "--config mkdocs.yml --site-dir artifacts/docs/site "
             "--site-url https://bijux.io/bijux-pollenomics/ "
             "--interactive-report-owner configs/docs/maps/report-owner.json --preflight"
