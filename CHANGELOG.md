@@ -6,6 +6,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Use the accepted UI v1 renderer while retaining repository-owned scientific report and download admission.
 - Preserve the historical atlas recipe and bind current scientific export and claim inputs; full hosted publication qualification remains pending.
+- Allow the source-publication qualification enough time to reconstruct the complete scientific site.
 
 ### [#2875](https://github.com/bijux/bijux-pollenomics/pull/2875) — Qualify scientific source and replay boundaries
 
