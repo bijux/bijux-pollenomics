@@ -557,6 +557,23 @@ def test_native_exact_bounds_contain_source_point_before_narrowing(
         assert manifest["chronology_posture"] == (
             "conditional_point_membership_reported_bounds_not_propagated"
         )
+        from tests.unit.reporting.lra_products.support import geometry_fixture
+
+        geometry_path = tmp_path / "point-geometry.json"
+        geometry_path.write_text(
+            json.dumps(geometry_fixture(product.directory, request))
+        )
+        report = render_lra_report(
+            product.directory,
+            expected_manifest_sha256=product.manifest_sha256,
+            geometry_path=geometry_path,
+            expected_geometry_sha256=hashlib.sha256(
+                geometry_path.read_bytes()
+            ).hexdigest(),
+            destination=tmp_path / "point-report",
+        )
+        rows = json.loads((report.directory / "model-estimates.json").read_bytes())
+        assert rows and all(row["reported_age_bounds_bp"] == bounds for row in rows)
     else:
         with pytest.raises(LRARefusal, match="native point.*bounds"):
             run_lra_request(request, input_root=tmp_path, destination=destination)
