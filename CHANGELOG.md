@@ -19,7 +19,6 @@ Repository changes are recorded by pull request, newest merge first.
 - [#1037](https://github.com/bijux/bijux-pollenomics/issues/1037) Exercise single-taxon and zero-total boundaries of the existing pollen samplers.
 - [#1647](https://github.com/bijux/bijux-pollenomics/issues/1647) Retain common-horizon alternatives under a stated shared-offset model.
 - [#2206](https://github.com/bijux/bijux-pollenomics/issues/2206) Calculate a conditional lower bound over an explicitly Cartesian trajectory relaxation.
-- [#1588](https://github.com/bijux/bijux-pollenomics/issues/1588) Retain possible first adjacent-positive observations under missing detection states.
 - [#2116](https://github.com/bijux/bijux-pollenomics/issues/2116) Reject malformed sample and chronology identities in the whole-model comparison.
 - [#1778](https://github.com/bijux/bijux-pollenomics/issues/1778) Bound a finite selected-group proportion under stated inclusion ratios.
 - [#2198](https://github.com/bijux/bijux-pollenomics/issues/2198) Preserve dependence in a finite joint genetic and pollen evidence law.
