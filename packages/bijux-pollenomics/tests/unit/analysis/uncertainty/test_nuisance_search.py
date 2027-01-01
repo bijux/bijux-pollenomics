@@ -51,3 +51,11 @@ def test_regular_identifiable_nuisance_control_conditions_exactly() -> None:
         conditional_probability(
             {"00": F(1), "01": F(0), "10": F(0), "11": F(0)}, {"01", "10"}, {"10"}
         )
+
+
+def test_regular_alternative_retains_identifiable_shared_nuisance() -> None:
+    q, delta = F(1, 4), F(1, 4)
+    r = q + delta
+    law = {"00": (1 - r) * (1 - q), "01": (1 - r) * q, "10": r * (1 - q), "11": r * q}
+    assert law["01"] + law["11"] == q
+    assert conditional_probability(law, {"01", "10"}, {"10"}) == F(3, 4)

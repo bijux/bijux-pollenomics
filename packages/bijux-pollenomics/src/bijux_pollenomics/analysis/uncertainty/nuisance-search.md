@@ -32,6 +32,13 @@ several rational q values. At q=0 or q=1 the conditioning event has zero
 probability and is refused. Identifiability from the distribution does not
 mean one realized Y exactly estimates q.
 
+The corresponding regular directional alternative has independent
+`X~Bernoulli(q+δ)` and `Y~Bernoulli(q)`, with `0<q<1` and `0<q+δ<1`;
+the null is δ=0. The law of Y identifies the same nuisance q under both
+hypotheses. For q=1/4 and δ=1/4, the conditional probability of 10 given
+X+Y=1 is 3/4, rather than the null value 1/2. This specifies the parameterized
+alternative and its nuisance instead of merely dropping the searched direction.
+
 This is a synthetic probability table. A source-component application needs
 qualified likelihoods, sampling support, nuisance domains and the actual
 model-selection procedure. Calibrated rejection does not prove that an omitted
