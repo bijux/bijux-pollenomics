@@ -3,8 +3,10 @@
 For finite marginal laws `μᵢ` and event cost `c(i,j)`, the minimum and maximum
 of `Σᵢⱼ c(i,j)πᵢⱼ` over nonnegative tables with row sums `μ₁` and column sums
 `μ₂` are transport linear programs. The independent product gives a feasible
-coupling, so consistent probability marginals are feasible. A finite primal
-witness and feasible dual potentials with equal objective certify sharpness;
+coupling, so consistent probability marginals are feasible. The finite feasible
+polytope is closed and bounded, so both extrema are attained; finite linear
+programming strong duality supplies equal-valued dual optima. An explicit
+primal witness and feasible dual potentials with equal objective certify sharpness;
 for minimization the dual constraints are `αᵢ+βⱼ≤cᵢⱼ`, and they reverse for
 maximization. Model-specific probabilities can be combined with explicit
 nonnegative normalized model weights when the admissible conditional couplings
