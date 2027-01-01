@@ -127,6 +127,41 @@ def test_legacy_mirrored_normalized_digest_needs_hash_authority(
         validate_collection_summary_payload(payload)
 
 
+@pytest.mark.parametrize(
+    ("owner", "field", "value"),
+    [
+        ("source_metadata", "version", "v63"),
+        ("source_provenance", "version", "v63"),
+        ("source_traceability", "source_version", "v63"),
+        ("source_traceability", "source_version", None),
+        ("source_provenance", "version", " "),
+    ],
+)
+def test_legacy_declared_versions_cannot_disagree(
+    tmp_path: Path, owner: str, field: str, value: object
+) -> None:
+    payload = _summary_with_counts()
+    payload.update(
+        collected_sources=["aadr"],
+        source_output_roots={"aadr": "data/aadr"},
+        source_metadata={"aadr": {"version": "v62"}},
+        source_hashes={"aadr": {"snapshot_sha256": "a" * 64}},
+        source_provenance={"aadr": {"version": "v62"}},
+        source_replacement_rules={"aadr": {"refresh_mode": "staging_swap"}},
+        source_traceability={"aadr": {"source_version": "v62"}},
+    )
+    validate_collection_summary_payload(payload)
+    row = payload[owner]
+    assert isinstance(row, dict)
+    row["aadr"][field] = value
+    path = tmp_path / "collection_summary.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="legacy source versions disagree"):
+        validate_collection_summary_file(path)
+    del row["aadr"][field]
+    validate_collection_summary_payload(payload)
+
+
 class CollectionSummarySchemaUnitTests(unittest.TestCase):
     def test_validate_collection_summary_payload_accepts_complete_payload(self) -> None:
         payload: dict[str, object] = {

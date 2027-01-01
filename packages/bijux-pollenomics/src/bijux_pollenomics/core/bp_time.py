@@ -11,7 +11,7 @@ BP_WINDOW_PATTERN = re.compile(
 
 def _parse_finite_number(value: object) -> float | None:
     candidate = str(value).strip()
-    if not candidate:
+    if not candidate or "_" in candidate:
         return None
     if (
         "," in candidate
@@ -35,7 +35,8 @@ def _parse_finite_number(value: object) -> float | None:
 def parse_numeric_bp_year(value: object) -> int | None:
     """Parse a finite numeric value, using three-digit comma groups when present.
 
-    Signed and exponential values are permitted; rounding uses Python's
+    Signed and exponential values are permitted; underscores are not a source
+    numeric grouping. Rounding uses Python's
     nearest-integer, ties-to-even rule. This parser does not establish whether
     a signed value is admissible for a particular source or temporal profile.
     """

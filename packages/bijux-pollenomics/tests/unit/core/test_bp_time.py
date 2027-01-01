@@ -10,7 +10,8 @@ from bijux_pollenomics.core.bp_time import (
 
 
 @pytest.mark.parametrize(
-    "value", ["1,2", "1,,234", "12,34", "1,2345", "inf", "-inf", "nan", "1e309"]
+    "value",
+    ["1,2", "1,,234", "12,34", "1,2345", "1_000", "inf", "-inf", "nan", "1e309"],
 )
 def test_invalid_grouping_and_nonfinite_values_are_refused(value: str) -> None:
     assert parse_numeric_bp_year(value) is None
@@ -55,6 +56,32 @@ def test_uniform_width_preserves_fractional_and_zero_uncertainty() -> None:
     assert sqrt_uniform_interval_width("0") == 0
     assert sqrt_uniform_interval_width(None) is None
     assert sqrt_uniform_interval_width("-1") is None
+
+
+def test_source_and_core_refuse_underscore_grouping_consistently() -> None:
+    from bijux_pollenomics.adna.species.homo_sapiens_schema import (
+        sample_time_input_reason,
+        sample_time_interval,
+    )
+    from bijux_pollenomics.core.bp_time import derive_bp_interval_from_mean_and_stddev
+
+    schema = {"date_mean_bp": "mean", "date_stddev_bp": "sigma"}
+    good = {"mean": "1,000", "sigma": "1.4"}
+    assert sample_time_interval(good, schema) == (997, 1003)
+    assert derive_bp_interval_from_mean_and_stddev(good["mean"], good["sigma"]) == (
+        997,
+        1003,
+    )
+    for field, reason in (
+        ("mean", "invalid_mean_bp"),
+        ("sigma", "invalid_standard_deviation"),
+    ):
+        row = {**good, field: "1_000"}
+        assert sample_time_input_reason(row, schema) == reason
+        assert sample_time_interval(row, schema) is None
+        assert (
+            derive_bp_interval_from_mean_and_stddev(row["mean"], row["sigma"]) is None
+        )
 
 
 @pytest.mark.parametrize(

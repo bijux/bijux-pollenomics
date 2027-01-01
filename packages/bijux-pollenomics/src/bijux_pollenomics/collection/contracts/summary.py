@@ -256,6 +256,25 @@ def _validate_source_identity(
             raise ValueError(
                 f"collection summary legacy hash receipt contains versioned owner: {source}"
             )
+        declared_versions = [
+            row[key]
+            for row, key in (
+                (metadata, "version"),
+                (provenance, "version"),
+                (traceability, "source_version"),
+            )
+            if key in row
+        ]
+        if (
+            any(
+                not isinstance(version, str) or not version.strip()
+                for version in declared_versions
+            )
+            or len(set(declared_versions)) > 1
+        ):
+            raise ValueError(
+                f"collection summary legacy source versions disagree: {source}"
+            )
         if not _is_sha256(hashes.get("snapshot_sha256")):
             raise ValueError(
                 f"collection summary missing or invalid snapshot_sha256: {source}"
