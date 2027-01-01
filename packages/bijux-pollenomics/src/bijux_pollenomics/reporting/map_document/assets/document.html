@@ -6899,21 +6899,35 @@ __URL_STATE_CONTROLLER__
             if (['time_start_bp','time_end_bp','time_mean_bp'].some(key=>chronology[key] !== null && chronology[key] !== undefined && !Number.isSafeInteger(chronology[key]))) return {status:'refused',window:null};
             if (Object.prototype.hasOwnProperty.call(support,'source_date_claims')) {
               const claims = support.source_date_claims;
+              const allowedPostures = ['sample_precise_point','sample_precise_interval','sample_approximate_or_modeled','contextual_interval','sample_coverage_envelope'];
               if (typeof feature.source_family !== 'string' || feature.source_family.toLowerCase() !== 'aadr'
-                  || chronology.refusal_reason_code || chronology.precision_posture !== 'sample_coverage_envelope'
-                  || chronology.time_mean_bp != null || !Array.isArray(claims) || claims.length < 2) return {status:'refused',window:null};
+                  || chronology.refusal_reason_code
+                  || (chronology.precision_posture === 'sample_coverage_envelope' && chronology.time_mean_bp != null)
+                  || !Array.isArray(claims) || claims.length < 2) return {status:'refused',window:null};
               let youngest = Infinity, oldest = -Infinity;
+              const claimKeys = new Set(), claimWindows = [];
               for (const claim of claims) {
                 if (!claim || typeof claim !== 'object' || Array.isArray(claim)
                     || !Number.isSafeInteger(claim.younger_bp) || !Number.isSafeInteger(claim.older_bp)
                     || claim.younger_bp < 0 || claim.younger_bp > claim.older_bp
                     || !Array.isArray(claim.datasets) || !claim.datasets.length
                     || claim.datasets.some(name => typeof name !== 'string' || !name.trim())) return {status:'refused',window:null};
-                windows.push({start:claim.younger_bp,end:claim.older_bp,sample_id:support.sample_id});
+                const claimKey = JSON.stringify([claim.younger_bp,claim.older_bp,claim.datasets]);
+                if (claimKeys.has(claimKey)) return {status:'refused',window:null};
+                claimKeys.add(claimKey);
+                claimWindows.push({start:claim.younger_bp,end:claim.older_bp,sample_id:support.sample_id});
                 youngest = Math.min(youngest, claim.younger_bp);
                 oldest = Math.max(oldest, claim.older_bp);
               }
               if (chronology.time_start_bp !== youngest || chronology.time_end_bp !== oldest) return {status:'refused',window:null};
+              const ordered = [...claimWindows].sort((left,right)=>left.start-right.start || left.end-right.end);
+              let previousEnd = ordered[0].end, hasGap = false;
+              for (const window of ordered.slice(1)) {
+                if (window.start > previousEnd) hasGap = true;
+                previousEnd = Math.max(previousEnd, window.end);
+              }
+              if (hasGap && (chronology.precision_posture !== 'sample_coverage_envelope' || chronology.time_mean_bp != null)) return {status:'refused',window:null};
+              if (allowedPostures.includes(chronology.precision_posture)) windows.push(...claimWindows);
               continue;
             }
             if (chronology.refusal_reason_code) continue;

@@ -498,9 +498,24 @@ def test_sample_support_rejects_disjoint_claims_without_contextual_posture(
         dict[str, object], serialize_sample_record(sample)["sample_chronology"]
     )
     chronology = cast(dict[str, object], support["chronology"])
-    chronology["precision_posture"] = "bounded_interval"
+    chronology["precision_posture"] = "sample_precise_interval"
     with pytest.raises(ValueError, match="Disjoint sample date claims"):
         AdnaSampleChronologySupport.from_dict(support)
+
+
+def test_locality_preserves_overlapping_dataset_claims(
+    human_sample: Callable[..., AdnaSampleRecord],
+) -> None:
+    from bijux_pollenomics.adna import summarize_sample_localities
+    from bijux_pollenomics.adna.domain.locality import mapping_sample_chronologies
+
+    sample = merge_duplicate_samples(
+        human_sample(dataset="1240k", younger_bp=1000, older_bp=2000),
+        human_sample(dataset="ho", younger_bp=1500, older_bp=3000),
+    )
+    (locality,) = summarize_sample_localities((sample,))
+    (support,) = mapping_sample_chronologies(locality.as_dict())
+    assert support.source_date_claims == sample.merged_date_claims
 
 
 def test_aadr_map_projection_retains_dataset_claim_components(

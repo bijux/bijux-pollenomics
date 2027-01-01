@@ -126,10 +126,22 @@ def _sample_intervals(
         return [], False
     if not isinstance(identifiers, (list, tuple)) or not identifiers:
         return [], False
-    intervals = [(span.younger_bp, span.older_bp) for _, span in ordinary]
+    intervals = [
+        (span.younger_bp, span.older_bp)
+        for support, span in ordinary
+        if not support.source_date_claims
+    ]
     covered = {support.sample_id for support, _ in ordinary}
     for support in supports:
         if not support.source_date_claims:
+            continue
+        if (
+            support.chronology.precision_posture != "sample_coverage_envelope"
+            and support.chronology.as_temporal_semantics(source_family="AADR")[
+                "comparability_posture"
+            ]
+            not in {"numeric_interval", "numeric_interval_with_caveat"}
+        ):
             continue
         if str(payload.get("source_family", "")).casefold() != "aadr":
             return [], False

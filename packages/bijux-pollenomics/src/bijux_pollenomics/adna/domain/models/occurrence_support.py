@@ -99,9 +99,12 @@ class AdnaSampleChronologySupport:
             for claim in ordered[1:]:
                 has_gap |= claim.younger_bp > older
                 older = max(older, claim.older_bp)
-            if has_gap and (
-                text(chronology, "precision_posture") != "sample_coverage_envelope"
-                or endpoint("time_mean_bp") is not None
+            if (
+                has_gap
+                and text(chronology, "precision_posture") != "sample_coverage_envelope"
+            ) or (
+                text(chronology, "precision_posture") == "sample_coverage_envelope"
+                and endpoint("time_mean_bp") is not None
             ):
                 raise ValueError(
                     "Disjoint sample date claims require a contextual envelope"
