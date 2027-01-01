@@ -13,6 +13,15 @@ def family():
         ),
         History("natural-open", old, (F(1, 8), F(3, 8), F(1, 4), F(1, 4)), F(1), F(1)),
         History("different-response", old, old, F(2), F(1)),
+        History(
+            "pasture-specific",
+            (F(1, 2), F(0), F(1, 4), F(1, 4)),
+            (F(1, 2), F(0), F(1, 4), F(1, 4)),
+            F(1),
+            F(1),
+            F(1),
+            F(0),
+        ),
     )
 
 
@@ -29,6 +38,12 @@ def test_sharp_joint_fiber_and_proxy():
         F(1, 8),
         ("pasture-expands",),
         ("pasture-expands",),
+    )
+    assert bounds(family(), obs, new_pasture_proxy=F(1, 2)) == (
+        F(0),
+        F(0),
+        ("pasture-specific",),
+        ("pasture-specific",),
     )
     assert bounds(family(), ((F(0), F(0)),) * 2) is None
 
@@ -55,7 +70,7 @@ def test_published_synthetic_table_and_figure_follow_witnesses():
     directory = Path(finite_fiber.__file__).parent
     with (directory / "pasture-fiber.csv").open(newline="", encoding="utf-8") as stream:
         rows = {row["history"]: row for row in csv.DictReader(stream)}
-    for history in family()[:2]:
+    for history in (family()[0], family()[1], family()[3]):
         row = rows[history.identity]
         assert F(row["old_pasture"]) == history.old[0]
         assert F(row["new_pasture"]) == history.new[0]

@@ -13,6 +13,8 @@ class History:
     new: tuple[Fraction, Fraction, Fraction, Fraction]
     grass_response: Fraction
     cereal_response: Fraction
+    pasture_grass: Fraction = Fraction(1)
+    natural_grass: Fraction = Fraction(1)
 
 
 def bounds(
@@ -63,13 +65,20 @@ def bounds(
             or h.grass_response <= 0
             or type(h.cereal_response) is not Fraction
             or h.cereal_response <= 0
+            or any(
+                type(a) is not Fraction or not 0 <= a <= 1
+                for a in (h.pasture_grass, h.natural_grass)
+            )
         ):
             raise ValueError(
                 "distinct named histories need disjoint closed cover and positive exact responses"
             )
         names.add(h.identity)
         predictions = tuple(
-            (h.grass_response * (s[0] + s[1]), h.cereal_response * s[2])
+            (
+                h.grass_response * (h.pasture_grass * s[0] + h.natural_grass * s[1]),
+                h.cereal_response * s[2],
+            )
             for s in (h.old, h.new)
         )
         if predictions == observed and (
