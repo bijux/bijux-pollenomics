@@ -33,7 +33,7 @@ from bijux_pollenomics_lra.provenance.content_identity import (
 )
 from bijux_pollenomics_lra.provenance.identity import sha256_object
 from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
-from bijux_pollenomics_lra.workflows.input_capture import (
+from bijux_pollenomics_lra.workflows.capture import (
     _copy_value,
     _frame,
     reject_capture_metadata,

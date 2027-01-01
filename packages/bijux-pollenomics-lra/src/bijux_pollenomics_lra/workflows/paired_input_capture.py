@@ -9,7 +9,7 @@ import pandas as pd
 
 from bijux_pollenomics_lra.models.configuration import LoveConfig, LRAConfig
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.workflows.input_capture import (
+from bijux_pollenomics_lra.workflows.capture import (
     _copy_value,
     _frame,
     _immutable_scalar,
