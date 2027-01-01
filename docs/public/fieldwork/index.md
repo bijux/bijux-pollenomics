@@ -14,6 +14,8 @@ Bijux Pollenomics, that is a distinct evidence role: it can establish that a
 visit occurred and preserve what was documented, but it cannot replace pollen,
 archaeology, hydrography, or ancient-DNA evidence.
 
+Compare candidate evidence without treating a ranking as field authorization in [the evidence-comparison guide](evidence-comparison.md).
+
 ## Evidence Role
 
 ```mermaid

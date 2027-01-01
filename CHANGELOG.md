@@ -2,6 +2,23 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2899](https://github.com/bijux/bijux-pollenomics/pull/2899) — Qualify finite evidence and counting uncertainty
+
+- [#2592](https://github.com/bijux/bijux-pollenomics/issues/2592) Compare exact evidence vectors with explicit missingness and reproduce a synthetic figure.
+- [#2698](https://github.com/bijux/bijux-pollenomics/issues/2698) Compare finite weakest-direction and contrast-specific calibration designs.
+- [#2703](https://github.com/bijux/bijux-pollenomics/issues/2703) Enumerate and certify exact count witnesses for declared percentage rounding.
+- [#2827](https://github.com/bijux/bijux-pollenomics/issues/2827) Check budgeted synthetic loss frontiers with explicit units and unsupported weighted-sum cases.
+- [#2784](https://github.com/bijux/bijux-pollenomics/issues/2784) Preserve integer taxon allocations, nested source partitions and independent conservation checks.
+- [#2771](https://github.com/bijux/bijux-pollenomics/issues/2771) Separate conditional Poisson count variance from sample-volume variation.
+- [#2788](https://github.com/bijux/bijux-pollenomics/issues/2788) Compare residual losses under common positive covariance states.
+- [#2773](https://github.com/bijux/bijux-pollenomics/issues/2773) Evaluate correlated Gaussian date ordering and a same-moment mixture control.
+- [#2714](https://github.com/bijux/bijux-pollenomics/issues/2714) Evaluate declared target-or-cap stopped count paths and fixed-total controls.
+- [#2826](https://github.com/bijux/bijux-pollenomics/issues/2826) Compare finite synthetic counting allocations and calibration alternatives.
+- Bind the research source lock to the precision inventory accepted in [#2872](https://github.com/bijux/bijux-pollenomics/pull/2872).
+- [#1611](https://github.com/bijux/bijux-pollenomics/issues/1611), [#2635](https://github.com/bijux/bijux-pollenomics/issues/2635) and [#2607](https://github.com/bijux/bijux-pollenomics/issues/2607) gain finite preference and design witnesses; broader acceptance remains open.
+
+The scientific examples are synthetic and do not establish source qualification, field suitability or historical conclusions.
+
 ### [#2872](https://github.com/bijux/bijux-pollenomics/pull/2872) — Publish scientific documentation from UI source
 
 - Use the accepted UI v1 renderer while retaining repository-owned scientific report and download admission.
