@@ -136,30 +136,13 @@ def compare_summary(
     return "within-enclosure" if low <= value <= high else "outside-enclosure"
 
 
-def common_fields(
-    cells: tuple[Cell, ...],
-    target: Target,
-    fields: tuple[Field, ...],
-    constraints: tuple[Constraint, ...],
-) -> tuple[tuple[str, ...], tuple[tuple[str, tuple[str, ...]], ...]]:
-    """Exhaust a declared complete finite field family with joint constraints.
-
-    Constraint weights are nonnegative linear response weights; their ordered
-    axes must match the mask, but regional weight vectors may overlap. They are
-    normalized by their own positive sums. An empty feasible result is a
-    certificate only for the declared finite family, not for a continuous box.
-    """
+def _constraints(
+    cells: tuple[Cell, ...], target: Target, constraints: tuple[Constraint, ...]
+) -> None:
     _mask(cells)
     _target(target)
-    if (
-        not isinstance(fields, tuple)
-        or not fields
-        or not isinstance(constraints, tuple)
-    ):
-        raise ValueError(
-            "a nonempty retained field family and constraint tuple are required"
-        )
-    field_names: set[str] = set()
+    if not isinstance(constraints, tuple):
+        raise ValueError("a retained constraint tuple is required")
     constraint_names: set[str] = set()
     for constraint in constraints:
         if (
@@ -186,6 +169,65 @@ def common_fields(
         if constraint.target != target:
             raise ValueError("constraint target is incompatible with the field")
         constraint_names.add(constraint.identity)
+
+
+def global_conflict(
+    cells: tuple[Cell, ...],
+    target: Target,
+    constraints: tuple[Constraint, ...],
+    multipliers: tuple[Fraction, ...],
+) -> bool:
+    """Check a rational linear contradiction over all fields, not a sample grid.
+
+    Positive multipliers select upper bounds, negative multipliers lower bounds.
+    Zero combined field coefficient and a strictly negative bound prove 0≤b<0.
+    False means this witness does not establish conflict.
+    """
+    _constraints(cells, target, constraints)
+    if (
+        not constraints
+        or not isinstance(multipliers, tuple)
+        or len(multipliers) != len(constraints)
+        or any(type(m) is not Fraction for m in multipliers)
+    ):
+        raise ValueError("one exact multiplier per nonempty constraint is required")
+    coefficients = tuple(
+        sum(
+            (
+                m * c.weights[i] / sum(c.weights, Fraction())
+                for c, m in zip(constraints, multipliers, strict=True)
+            ),
+            Fraction(),
+        )
+        for i in range(len(cells))
+    )
+    bound = sum(
+        (
+            m * (c.upper if m >= 0 else c.lower)
+            for c, m in zip(constraints, multipliers, strict=True)
+        ),
+        Fraction(),
+    )
+    return all(x == 0 for x in coefficients) and bound < 0
+
+
+def common_fields(
+    cells: tuple[Cell, ...],
+    target: Target,
+    fields: tuple[Field, ...],
+    constraints: tuple[Constraint, ...],
+) -> tuple[tuple[str, ...], tuple[tuple[str, tuple[str, ...]], ...]]:
+    """Exhaust a declared complete finite field family with joint constraints.
+
+    Constraint weights are nonnegative linear response weights; their ordered
+    axes must match the mask, but regional weight vectors may overlap. They are
+    normalized by their own positive sums. An empty feasible result is a
+    certificate only for the declared finite family, not for a continuous box.
+    """
+    _constraints(cells, target, constraints)
+    if not isinstance(fields, tuple) or not fields:
+        raise ValueError("a nonempty retained field family is required")
+    field_names: set[str] = set()
     accepted: list[str] = []
     rejected: list[tuple[str, tuple[str, ...]]] = []
     for field in fields:

@@ -15,6 +15,7 @@ from bijux_pollenomics.analysis.land_cover.atlas_consistency import (
     Target,
     common_fields,
     compare_summary,
+    global_conflict,
     national_enclosure,
 )
 
@@ -112,6 +113,18 @@ def test_joint_conflict_despite_each_constraint_being_individually_possible() ->
     )
     assert accepted == ()
     assert {name for name, _ in rejected} == {"00", "01", "10", "11"}
+    assert global_conflict(
+        cells, TARGET, (national, west, coast), (Q(-1), Q(1, 2), Q(1, 2))
+    )
+    assert not global_conflict(
+        cells, TARGET, (national, west, coast), (Q(-1), Q(1, 2), Q(1, 3))
+    )
+    loose_coast = Constraint(
+        "coast-loose", TARGET, AXIS, (Q(0), Q(1), Q(0)), Q(0), Q(1)
+    )
+    assert not global_conflict(
+        cells, TARGET, (national, west, loose_coast), (Q(-1), Q(1, 2), Q(1, 2))
+    )
     with pytest.raises(ValueError, match="axes"):
         common_fields(
             cells, TARGET, (Field("misaligned", AXIS[::-1], (Q(0), Q(0), Q(0))),), ()
