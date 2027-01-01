@@ -20,6 +20,7 @@ class LandClimRefusalInventory:
 
     source: LandClimAtlasSourceCapture
     zero_mass_ids: frozenset[str]
+    no_pollen_ids: frozenset[str]
 
     @property
     def records(self) -> dict[str, dict[str, Any]]:
@@ -38,14 +39,17 @@ def classify_landclim_refusals(
 ) -> LandClimRefusalInventory:
     """Classify represented source rows before inspecting atlas presentation."""
     zero_mass = set()
+    no_pollen = set()
     for identity, row in source.records.items():
         estimates = row["reconstruction_values"]
-        if row["quality_class"] != "no_pollen_data" and all(
+        if row["quality_class"] == "no_pollen_data":
+            no_pollen.add(identity)
+        elif all(
             type(estimates.get(key)) in (int, float) and estimates[key] == 0
             for key in EXACT_TAXON_KEYS
         ):
             zero_mass.add(identity)
-    return LandClimRefusalInventory(source, frozenset(zero_mass))
+    return LandClimRefusalInventory(source, frozenset(zero_mass), frozenset(no_pollen))
 
 
 def has_modeled_rows(layers: Sequence[Mapping[str, object]]) -> bool:
@@ -158,7 +162,10 @@ def verify_rendered_refusals(
     capture: LandClimRefusalInventory, layers: Sequence[Mapping[str, object]]
 ) -> None:
     """Check rendered refusal membership against source-derived classification."""
-    from .contracts import PANGAEA_ZERO_MASS_PUBLICATION_POSTURE
+    from .contracts import (
+        PANGAEA_UNAVAILABLE_PUBLICATION_POSTURE,
+        PANGAEA_ZERO_MASS_PUBLICATION_POSTURE,
+    )
     from .validation import model_features
 
     try:
@@ -173,5 +180,11 @@ def verify_rendered_refusals(
         if feature.properties.get("publication_value_posture")
         == PANGAEA_ZERO_MASS_PUBLICATION_POSTURE
     }
-    if withheld != capture.zero_mass_ids:
+    unavailable = {
+        feature.properties["record_id"]
+        for feature in model_features(layers)
+        if feature.properties.get("publication_value_posture")
+        == PANGAEA_UNAVAILABLE_PUBLICATION_POSTURE
+    }
+    if withheld != capture.zero_mass_ids or unavailable != capture.no_pollen_ids:
         raise ValueError("LandClim rendered refusal inventory differs from its source")

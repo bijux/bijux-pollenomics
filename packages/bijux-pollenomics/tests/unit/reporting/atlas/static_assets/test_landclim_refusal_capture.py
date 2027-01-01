@@ -108,6 +108,7 @@ def test_source_inventory_matches_retained_rows_and_refuses_tampering(
     inventory = classify_landclim_refusals(captured)
     assert len(inventory.records) == 1875
     assert len(inventory.zero_mass_ids) == 5
+    assert len(inventory.no_pollen_ids) == 307
     document = json.loads(
         (
             original / "landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
@@ -144,6 +145,26 @@ def test_source_inventory_matches_retained_rows_and_refuses_tampering(
     verify_rendered_refusals(inventory, projected)
     restored = verify_source_correspondence(inventory, projected)
     assert project_modeled_context_layers(restored) == projected
+    # Raw source rows are admissible before rendering, but a rendered layer
+    # must expose every source-qualified no-pollen refusal as unavailable.
+    raw_unavailable = deepcopy(projected)
+    index = next(
+        index
+        for index, feature in enumerate(layers[0]["geojson"]["features"])
+        if feature["properties"].get("record_id") in inventory.no_pollen_ids
+    )
+    raw_unavailable[0]["geojson"]["features"][index] = deepcopy(
+        layers[0]["geojson"]["features"][index]
+    )
+    verify_source_correspondence(inventory, raw_unavailable)
+    with pytest.raises(ValueError, match="rendered refusal inventory"):
+        verify_rendered_refusals(inventory, raw_unavailable)
+    wrong_unavailable = deepcopy(projected)
+    wrong_unavailable[0]["geojson"]["features"][index]["properties"][
+        "publication_value_posture"
+    ] = "invalid_zero_mass_replaced_with_null"
+    with pytest.raises(ValueError, match="rendered refusal inventory"):
+        verify_rendered_refusals(inventory, wrong_unavailable)
     bad: Any = deepcopy(projected)
     target = next(
         f
