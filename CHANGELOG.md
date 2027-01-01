@@ -12,7 +12,7 @@ Repository changes are recorded by pull request, newest merge first.
 - [#1648](https://github.com/bijux/bijux-pollenomics/issues/1648) Reconcile retained SEAD chosen-age owners and keep their unqualified chronology contextual. Source selection lineage remains open.
 - [#1901](https://github.com/bijux/bijux-pollenomics/issues/1901) Refuse foreign chronology owners in complete animal atlas sample rosters.
 - [#2882](https://github.com/bijux/bijux-pollenomics/issues/2882) Validate the exact source-pinned Marquer taxon roster before calculating open-land composition; retained publication results are unchanged.
-- [#2891](https://github.com/bijux/bijux-pollenomics/issues/2891) Reconcile modeled atlas refusals with independently replayed, pinned LandClim source rows before rendering.
+- [#2891](https://github.com/bijux/bijux-pollenomics/issues/2891) Reconcile modeled atlas refusals with independently replayed LandClim source rows. Retained LandClim layers now require archive and quality-workbook identity pins.
 - [#2740](https://github.com/bijux/bijux-pollenomics/issues/2740) Check exact synthetic kernel mixtures against nonlinear and convex families, distinguishing kernel equality from one-source prediction equality.
 - [#2738](https://github.com/bijux/bijux-pollenomics/issues/2738) Derive and check synthetic radial-kernel integrability and a bounded capped-kernel error, without asserting physical kernel validity.
 - [#2741](https://github.com/bijux/bijux-pollenomics/issues/2741) Bound detection error for an explicitly finite synthetic lead-210 design, including unknown and zero-variance cases.
