@@ -477,3 +477,39 @@ def test_large_draw_population_uses_derived_binary64_mean_bound(tmp_path: Path) 
         csv.writer(stream).writerows(rows)
     with pytest.raises(ValueError, match="mean"):
         assess_love_draw_means(tmp_path, payload, contract)
+
+
+def test_unsupported_love_ring_refuses_claimed_raw_or_conditioned_draws(
+    tmp_path: Path,
+) -> None:
+    import numpy as np
+
+    from bijux_pollenomics.analysis.lra.outputs.love_draws import assess_love_draw_means
+
+    missing = np.full((2, 1, 2), np.nan)
+    (tmp_path / "aux_cover_draw_status.csv").write_text(
+        "draw,ring_1\n0,unsupported\n1,unsupported\n"
+    )
+    (tmp_path / "aux_cover_draw_accounting.csv").write_text(
+        "index,ring,radius_m,supported,attempted,valid,zero_positive_mass,nonfinite,failed\n"
+        "0,ring_1,100.0,False,0,0,0,0,0\n"
+    )
+    (tmp_path / "cover_mean.csv").write_text("ring_id,Alnus,Betula\nring_1,,\n")
+    payload = {
+        "taxa": ["Alnus", "Betula"],
+        "rings": [{"mean_m": 100.0}],
+        "configuration": {"love": {"repeats": 2, "max_ring": 1}},
+    }
+    contract = {"method": "analytical", "analytical_cover_policy": "clip-and-renormalize"}
+    archive = tmp_path / "monte_carlo_samples.npz"
+    np.savez_compressed(archive, raw_cover=missing, cover=missing)
+    _, populations = assess_love_draw_means(tmp_path, payload, contract)
+    assert populations[0].attempted == 0
+    for key in ("raw_cover", "cover"):
+        claimed = missing.copy()
+        claimed[0, 0, 0] = 0.25
+        arrays = {"raw_cover": missing, "cover": missing}
+        arrays[key] = claimed
+        np.savez_compressed(archive, **arrays)
+        with pytest.raises(ValueError, match="Unsupported LOVE ring"):
+            assess_love_draw_means(tmp_path, payload, contract)

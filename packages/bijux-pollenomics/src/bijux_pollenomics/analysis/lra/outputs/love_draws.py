@@ -197,8 +197,10 @@ def _assess_arrays(
         ):
             raise ValueError("LOVE draw accounting differs from retained population")
         if set(ring_status) == {"unsupported"}:
-            if not np.isnan(cover[:, ring, :]).all() or any(
-                value for value in means[ring][1:]
+            if (
+                not np.isnan(raw[:, ring, :]).all()
+                or not np.isnan(cover[:, ring, :]).all()
+                or any(value for value in means[ring][1:])
             ):
                 raise ValueError("Unsupported LOVE ring has claimed values")
             populations.append(expected)
