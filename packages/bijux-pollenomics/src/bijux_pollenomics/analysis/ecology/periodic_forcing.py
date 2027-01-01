@@ -40,21 +40,29 @@ class SeasonalModel:
             self.duration_a + self.duration_b
         )
 
+    def _season_exponents(self) -> tuple[float, float]:
+        try:
+            values = (
+                float(self.rate * self.duration_a),
+                float(self.rate * self.duration_b),
+            )
+        except OverflowError as exc:
+            raise ValueError("season parameters exceed the numerical domain") from exc
+        if not all(isfinite(value) and value > 0 for value in values):
+            raise ValueError("season parameters exceed the numerical domain")
+        return values
+
     def period_map(self, initial: float) -> float:
         """Numerically evaluate one cycle for an admitted initial fraction."""
         if not isfinite(initial) or not 0 <= initial <= 1:
             raise ValueError("initial fraction must be finite and within [0,1]")
-        a, b = float(self.rate * self.duration_a), float(self.rate * self.duration_b)
-        if not all(isfinite(value) and value > 0 for value in (a, b)):
-            raise ValueError("season parameters exceed the numerical domain")
+        a, b = self._season_exponents()
         first = initial * exp(-a) + float(self.target_a) * -expm1(-a)
         return first * exp(-b) + float(self.target_b) * -expm1(-b)
 
     def periodic_initial(self) -> float:
         """Numerically evaluate the unique fixed point of the period map."""
-        a, b = float(self.rate * self.duration_a), float(self.rate * self.duration_b)
-        if not all(isfinite(value) and value > 0 for value in (a, b)):
-            raise ValueError("season parameters exceed the numerical domain")
+        a, b = self._season_exponents()
         numerator = float(self.target_a) * -expm1(-a) * exp(-b) + float(
             self.target_b
         ) * -expm1(-b)

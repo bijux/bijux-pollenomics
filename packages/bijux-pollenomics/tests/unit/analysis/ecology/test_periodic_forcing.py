@@ -34,3 +34,13 @@ def test_noncontractive_noninvariant_and_bad_initial_states_refused() -> None:
         SeasonalModel(F(1), F(1), F(1), F(0), F(2))
     with pytest.raises(ValueError):
         SeasonalModel(F(1), F(1), F(1), F(0), F(1)).period_map(1.1)
+
+
+@pytest.mark.parametrize("rate", [F(10**400), F(1, 10**400)])
+def test_unrepresentable_season_exponents_are_refused(rate: F) -> None:
+    model = SeasonalModel(rate, F(1), F(1), F(0), F(1))
+    assert model.mean == F(1, 2)
+    with pytest.raises(ValueError, match="numerical domain"):
+        model.period_map(0.5)
+    with pytest.raises(ValueError, match="numerical domain"):
+        model.periodic_initial()
