@@ -157,3 +157,25 @@ changing the result; imposing both `w₁+w₂=1` and `w₁+w₂=0` is infeasible
 These are linearized-model calculations, not a guarantee of nonlinear global
 identification. A Swedish receiver model, error covariance and observation
 units require independent qualification.
+
+## A finite-universe bound on undetected taxa
+
+Let U be a known finite taxon universe and let each actually present taxon be
+detected independently in each of r independent replicates with probability at
+least d. The probability that any specified set of `k+1` present taxa is missed
+is at most `(1−d)^(r(k+1))`. A union bound over the `choose(U,k+1)` possible
+sets gives simultaneous error at most their product. Choose the smallest k
+whose product is at most α, or use the trivial bound `U−observed` when no such k
+exists. Thus the upper bound covers the number of unseen present taxa with
+probability at least `1−α`; it does not assume all U taxa are present.
+
+The tests enumerate every possible true richness from zero to U=4 under an
+independent synthetic detection law, verifying exact error at α=1/10. Perfect
+detection gives zero unseen; zero or near-zero minimum detection gives the
+finite-universe trivial bound. A shared replicate failure can make simultaneous
+misses positively dependent, invalidating the product probability and this
+coverage argument. Without a finite universe or other restrictive assumptions,
+there is no finite universal bound as detection tends to zero. A synthetic
+sensitivity calculation can vary d and r through `unseen_upper_bound`; it concerns
+sampled pollen taxa, not regional plant richness. Swedish detection protocols
+and independent replicates are not established here.
