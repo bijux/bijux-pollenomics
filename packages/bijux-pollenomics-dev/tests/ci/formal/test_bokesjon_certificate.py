@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 
 from bijux_pollenomics_dev.ci.formal import bokesjon_certificate as subject
-from bijux_pollenomics_dev.ci.formal import gate
+from bijux_pollenomics_dev.ci.formal import gate, registry
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot import (
     point_membership,
     sample_contributions,
@@ -48,7 +48,7 @@ def test_issued_receipt_refuses_stale_inputs_and_ignores_unrelated_changes(
     for name in ("lean-toolchain", "lakefile.toml", "lake-manifest.json"):
         put(repo, "formal/" + name)
         put(build, name)
-    for name in ("bokesjon_certificate.py", "gate.py", "axioms.py"):
+    for name in ("bokesjon_certificate.py", "gate.py", "registry.py", "axioms.py"):
         put(repo, subject.PREFIX / "ci/formal" / name)
     put(repo, subject.PREFIX / "ci/__init__.py")
     put(repo, subject.PREFIX / "ci/formal/__init__.py")
@@ -69,6 +69,8 @@ def test_issued_receipt_refuses_stale_inputs_and_ignores_unrelated_changes(
             return str(repo / subject.PILOT / "sample_contributions.py")
         if module is point_membership:
             return str(repo / subject.PILOT / "point_membership.py")
+        if module is registry:
+            return str(repo / subject.PREFIX / "ci/formal/registry.py")
         return str(repo / subject.PREFIX / "ci/formal/gate.py")
 
     monkeypatch.setattr(inspect, "getfile", getfile)
@@ -102,12 +104,25 @@ def test_issued_receipt_refuses_stale_inputs_and_ignores_unrelated_changes(
     raw = json.dumps(receipt, sort_keys=True).encode()
     digest = hashlib.sha256(raw).hexdigest()
     subject.verify(repo, build, raw, digest)
+    with monkeypatch.context() as foreign:
+        foreign.setattr(
+            inspect,
+            "getfile",
+            lambda module: (
+                str(tmp_path / "foreign/registry.py")
+                if module is registry
+                else getfile(module)
+            ),
+        )
+        with pytest.raises(ValueError, match="registry.*another checkout"):
+            subject.verify(repo, build, raw, digest)
     put(repo, "unrelated.txt", b"not a dependency")
     subject.verify(repo, build, raw, digest)
     for path in (
         repo / subject.SOURCE,
         repo / subject.PROTOCOL,
         repo / "formal/lakefile.toml",
+        repo / subject.PREFIX / "ci/formal/registry.py",
         repo / "formal" / imported,
         build / ".lake/build/bin/age-window-checker",
         build / ".formal-gate-build.json",

@@ -12,7 +12,7 @@ import subprocess
 import sys
 from typing import Any
 
-from . import gate
+from . import gate, registry
 
 PREFIX = Path("packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev")
 PILOT = PREFIX / "source_completion/pollen_reconstruction/bokesjon_pilot"
@@ -102,6 +102,11 @@ def _snapshot(repository: Path, build: Path) -> dict[str, Any]:
         != (repository / PREFIX / "ci/formal/gate.py").resolve()
     ):
         raise ValueError("Formal gate is loaded from another checkout")
+    if (
+        Path(inspect.getfile(registry)).resolve()
+        != (repository / PREFIX / "ci/formal/registry.py").resolve()
+    ):
+        raise ValueError("Formal registry is loaded from another checkout")
     pilot = repository / PILOT
     if (
         not pilot.is_dir()
@@ -123,6 +128,7 @@ def _snapshot(repository: Path, build: Path) -> dict[str, Any]:
         Path("formal/Tests/Time/AgeWindowAudit.lean"),
         PREFIX / "ci/formal/bokesjon_certificate.py",
         PREFIX / "ci/formal/gate.py",
+        PREFIX / "ci/formal/registry.py",
         PREFIX / "ci/formal/axioms.py",
         PREFIX / "ci/__init__.py",
         PREFIX / "ci/formal/__init__.py",
