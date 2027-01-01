@@ -12,9 +12,9 @@ Repository changes are recorded by pull request, newest merge first.
 - [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481) Trace the retained site 4519 reconciliation through map projection and browser time filtering; deployed-reader reconciliation remains.
 - [#1742](https://github.com/bijux/bijux-pollenomics/issues/1742) Withhold closed geochronology intervals when source errors are absent; source interpretation remains.
 - [#1647](https://github.com/bijux/bijux-pollenomics/issues/1647) Account for retained geochronology uncertainty identities; calibration and provider semantics remain.
-- [#1858](https://github.com/bijux/bijux-pollenomics/issues/1858) Qualify native depth precision through relational and sequence readers and replay the retained cohort.
+- [#1858](https://github.com/bijux/bijux-pollenomics/issues/1858) Bind sequence depth and age claims to archived source bytes, test precision and ordering, and independently replay the retained cohort.
 - [#2341](https://github.com/bijux/bijux-pollenomics/issues/2341) Specify UTF-8 in selected replay text readers; source-pinned readers remain.
-- [#2524](https://github.com/bijux/bijux-pollenomics/issues/2524) Add numerical regression controls to the hosted Linux workflow; cross-platform qualification remains.
+- [#2524](https://github.com/bijux/bijux-pollenomics/issues/2524) Bind numerical regression controls to their intended failures and exercise them in the hosted Linux workflow.
 
 ### [#2869](https://github.com/bijux/bijux-pollenomics/pull/2869) — Preserve LRA draw support and paired uncertainty evidence
 

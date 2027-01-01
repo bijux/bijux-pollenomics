@@ -428,13 +428,15 @@ repository admission rule, not a claim about Neotoma's measurement precision
 or an assignment of a depth unit. The reader reports unsupported or missing
 values and duplicate finite depths rather than inventing an order.
 
-At source revision `7c9aa4f0900019e4ad4e3dd8e21edd9c96771c0e`, the maintained
+At source revision `5f2d150eadc9a56d32921aa95e88392136d090e5`, the maintained
 sequence producer completed on its retained, digest-checked Nordic and Swedish
 inputs. The separate observer independently checked 5,840 captured sample
 rows, 12,824 taxon/scope rows and 185,996 native observations, with no model
 fits. The 5,660 selected samples represent the existing development cohort,
 not all Swedish sites. The producer and observer remain conditional on their
-recorded source snapshot and do not establish chronology accuracy.
+recorded source snapshot and do not establish chronology accuracy. The producer and
+observer bind retained sample depths and age claims to the parsed bytes of the
+archived Neotoma snapshot; non-matching or ambiguous claims are refused.
 
 A cross-boundary control passes exact decimal-string depths through native
 JSON decoding, relational sample projection and Nordic sequence ordering. It
