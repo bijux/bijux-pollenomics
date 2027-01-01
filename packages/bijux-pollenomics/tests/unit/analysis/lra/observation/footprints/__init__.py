@@ -1,0 +1,1 @@
+"""Finite receiver-footprint controls."""
