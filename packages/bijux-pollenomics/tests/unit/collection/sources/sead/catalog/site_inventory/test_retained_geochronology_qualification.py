@@ -56,6 +56,9 @@ def test_retained_uncertainty_references_and_bounded_source_intervals() -> None:
         if row["error_older"] is None or row["error_younger"] is None
     ]
     assert len(missing) == 11
+    assert all(
+        row["error_older"] is None and row["error_younger"] is None for row in missing
+    )
     assert all(_geochronology_interval(row, bounded=True) is None for row in missing)
     limited = [row for row in records if row["dating_uncertainty_id"] == 3]
     assert definitions[3]["uncertainty"] == ">"
