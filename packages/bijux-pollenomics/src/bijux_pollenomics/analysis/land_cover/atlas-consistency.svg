@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 85" role="img" aria-label="Synthetic national cover enclosure from 0.28 to 0.52 and summary at 0.50">
+  <text x="2" y="15">Synthetic cover fraction, fixed mask</text>
+  <rect data-name="national enclosure" x="56" y="26" width="48" height="12" fill="#547ca5" />
+  <rect data-name="national summary" x="100" y="45" width="0" height="12" fill="#b85c38" />
+  <line x1="100" x2="100" y1="43" y2="59" stroke="#b85c38" stroke-width="2" />
+  <text x="0" y="78">0</text><text x="196" y="78">1</text>
+</svg>
