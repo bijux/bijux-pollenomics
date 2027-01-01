@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import hashlib
-import re
 from dataclasses import dataclass
+import hashlib
 from pathlib import Path, PurePosixPath
+import re
 from typing import Any
 
 from .reference_grade_approvals import REVIEWED_REFERENCE_GRADE_CONTEXTS

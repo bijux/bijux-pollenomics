@@ -1,7 +1,7 @@
 """Separate vegetation/pollen denominators, zeros and invalid analytical outputs."""
 
-import json
 from decimal import Decimal, localcontext
+import json
 from math import inf, log, nextafter, sqrt
 from typing import Any
 
