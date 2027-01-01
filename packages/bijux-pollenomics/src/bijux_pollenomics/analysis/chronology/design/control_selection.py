@@ -161,3 +161,41 @@ def optimize_controls(
         return budget_optima, ()
     least_cost = min(d.cost for d in separating)
     return budget_optima, tuple(d for d in separating if d.cost == least_cost)
+
+
+def thresholded_age_law(
+    nuisance: str,
+    ages: tuple[Fraction, ...],
+    cutoffs: tuple[Fraction, ...],
+    shared_offsets: tuple[tuple[Fraction, Fraction], ...],
+) -> Law:
+    """Produce a joint threshold law from ages and one shared calibration offset.
+
+    Every pair is an offset and its probability, and the same selected offset
+    affects all depths. Thresholding is a declared synthetic observation law;
+    it is not a radiocarbon calibration or an observed material date.
+    """
+    if (
+        not isinstance(nuisance, str)
+        or not nuisance
+        or nuisance != nuisance.strip()
+        or not ages
+        or len(ages) != len(cutoffs)
+        or any(type(x) is not Fraction for x in (*ages, *cutoffs))
+        or not shared_offsets
+        or any(
+            type(offset) is not Fraction or type(mass) is not Fraction or mass < 0
+            for offset, mass in shared_offsets
+        )
+        or sum((mass for _, mass in shared_offsets), Fraction()) != 1
+    ):
+        raise ValueError(
+            "exact ages, cutoffs and a normalized shared-offset law are required"
+        )
+    outcomes: dict[tuple[bool, ...], Fraction] = {}
+    for offset, mass in shared_offsets:
+        observation = tuple(
+            age + offset >= cutoff for age, cutoff in zip(ages, cutoffs, strict=True)
+        )
+        outcomes[observation] = outcomes.get(observation, Fraction()) + mass
+    return Law(nuisance, tuple(sorted(outcomes.items())))

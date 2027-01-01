@@ -59,3 +59,26 @@ def test_shared_calibration_is_not_independently_reassigned() -> None:
     optimum, minimum = optimize_controls(control, first, second, F(1), F(1))
     assert optimum[0].separation == 1 and minimum[0].controls == ("d",)
     # Cross-pairing the two calibration identities would incorrectly give TV=0.
+
+
+def test_hiatus_slowdown_and_event_order_design() -> None:
+    from bijux_pollenomics.analysis.chronology.design.control_selection import (
+        thresholded_age_law,
+    )
+
+    controls = (Control("one", F(1), F(2), True), Control("two", F(2), F(1), True))
+    # A unit age jump below depth 1/2 contrasts with continuous 3/2*d.
+    hiatus_ages = tuple(c.depth + (1 if c.depth > F(1, 2) else 0) for c in controls)
+    slow_ages = tuple(F(3, 2) * c.depth for c in controls)
+    assert hiatus_ages == (F(2), F(3)) and slow_ages == (F(3, 2), F(3))
+    reference = F(7, 4)
+    assert hiatus_ages[0] > reference > slow_ages[0]
+    cutoff = (reference, F(5, 2))
+    offset = ((F(-1, 8), F(1, 2)), (F(1, 8), F(1, 2)))
+    first = (thresholded_age_law("shared-curve", hiatus_ages, cutoff, offset),)
+    second = (thresholded_age_law("shared-curve", slow_ages, cutoff, offset),)
+    best, minimum = optimize_controls(controls, first, second, F(2), F(1))
+    assert best[0].controls == ("one",) and best[0].separation == 1
+    assert minimum[0].controls == ("one",) and minimum[0].cost == 2
+    assert first[0].outcomes == (((True, True), F(1)),)
+    assert second[0].outcomes == (((False, True), F(1)),)

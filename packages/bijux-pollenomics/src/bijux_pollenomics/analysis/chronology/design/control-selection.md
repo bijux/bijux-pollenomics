@@ -34,3 +34,17 @@ The controls do not establish an actual hiatus, a valid radiometric material,
 fieldwork permission or the existence of an independent calibration. A source
 application requires qualified core depth and chronology, material access,
 measurement/error laws, shared calibration and a stated cost model.
+
+A concrete synthetic chronology comparison uses candidate depths 1 and 2 in a
+common depth unit. The hiatus family is `age(d)=d+1` below a discontinuity at
+`d=1/2`; the continuous slowdown family is `age(d)=3d/2`. At the candidates
+these yield `(2,3)` and `(3/2,3)` in a common increasing-age unit. Thus the
+first candidate, unlike the second, can separate the modeled histories. A
+hypothetical event at depth 1 has opposite age ordering relative to reference
+age `7/4` in the two families. The executable example applies one shared
+calibration offset, `±1/8` with equal probability, to every date, then records
+whether each offset age reaches its stated threshold. For these assumed laws,
+the depth-1 control alone has total-variation separation one and is the unique
+minimum-cost separating design. This thresholded readout is synthetic; neither
+the comparison nor the ordering establishes an observed hiatus, and an actual
+radiometric likelihood and available material require independent evidence.
