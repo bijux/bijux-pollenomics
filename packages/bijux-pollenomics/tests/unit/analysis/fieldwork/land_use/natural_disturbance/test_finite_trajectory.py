@@ -38,3 +38,16 @@ def test_zero_disturbance_and_absent_or_invalid_support() -> None:
     ):
         with pytest.raises(ValueError):
             minimum_additional_disturbance(states, limits)
+
+
+def test_cartesian_relaxation_can_use_a_source_forbidden_joint_path() -> None:
+    # Only these two complete paths are source-admissible.
+    source_paths = ((F(1), F(1, 2)), (F(1, 2), F(0)))
+    source_minimum = min(max(F(0), first - second) for first, second in source_paths)
+    relaxed, witness = minimum_additional_disturbance(
+        ((F(1), F(1, 2)), (F(1, 2), F(0))), (F(0),)
+    )
+    assert source_minimum == F(1, 2)
+    assert relaxed == 0
+    assert witness == (F(1, 2), F(1, 2))
+    assert witness not in source_paths

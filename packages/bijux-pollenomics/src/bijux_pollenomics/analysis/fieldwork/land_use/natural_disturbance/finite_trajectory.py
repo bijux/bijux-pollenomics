@@ -7,13 +7,16 @@ def minimum_additional_disturbance(
     states: tuple[tuple[Fraction, ...], ...],
     natural_decline_limits: tuple[Fraction, ...],
 ) -> tuple[Fraction, tuple[Fraction, ...]]:
-    """Minimize sum(d) over a finite set of joint forest trajectories.
+    """Minimize sum(d) over the Cartesian product of finite state sets.
 
-    Each forest state is an exact fraction in [0, 1]. On transition t, assume
+    This permits every cross-time combination. If the source admits only a
+    subset of those combinations, the result is an outer lower bound and the
+    returned path need not be source-feasible. Each forest state is an exact
+    fraction in [0, 1]. On transition t, assume
     F[t+1] >= F[t] - g[t] - d[t], with d[t] >= 0 and an independently
     attainable natural decline g[t] no greater than the supplied limit. This
-    result is sharp only on the explicitly supplied finite state grid, not on
-    unenumerated interval values or source-qualified ecological histories.
+    result is sharp only on that Cartesian grid, not for arbitrary joint source
+    constraints, unenumerated values or source-qualified ecological histories.
     """
     if (
         not states
