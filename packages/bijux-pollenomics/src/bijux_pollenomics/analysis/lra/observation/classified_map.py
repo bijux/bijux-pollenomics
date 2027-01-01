@@ -128,12 +128,25 @@ class Legend:
         return tuple(result)
 
     def compatible(self, admissible: Interval) -> tuple[str, ...]:
-        """List every class intersecting an independently declared value set."""
+        """List compatible classes, refusing unsupported portions of the set."""
+        if (
+            not self.clip
+            and admissible.intersection(
+                Interval(Fraction(0), Fraction(100), True, True)
+            )
+            != admissible
+        ):
+            raise ValueError("uncertainty set lies outside the declared map domain")
         return tuple(
             label
             for label, interval in zip(self.labels, self.inverse_images(), strict=True)
             if interval.intersection(admissible) is not None
         )
+
+    def unique_class(self, admissible: Interval) -> str | None:
+        """Return the sole class containing a valid set, otherwise unresolved."""
+        matches = self.compatible(admissible)
+        return matches[0] if len(matches) == 1 else None
 
     def classify(self, value: Fraction | None) -> str | None:
         """Return a class for an exact value; missing values remain missing."""

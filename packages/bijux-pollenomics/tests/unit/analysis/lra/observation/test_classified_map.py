@@ -41,7 +41,15 @@ def test_uncertainty_intersects_every_class_with_exact_boundary_semantics() -> N
     assert legend.compatible(Interval(F(10), F(30), True, True)) == ("a", "b")
     assert legend.compatible(Interval(F(5), F(40), True, True)) == ("a", "b", "c")
     assert legend.compatible(Interval(F(11), F(29), True, True)) == ("b",)
-    assert legend.compatible(Interval(F(101), None, True, False)) == ()
+    assert legend.unique_class(Interval(F(11), F(29), True, True)) == "b"
+    assert legend.unique_class(Interval(F(10), F(30), True, True)) is None
+    for interval in (
+        Interval(F(101), None, True, False),
+        Interval(F(-5), F(5), True, True),
+        Interval(F(95), F(105), True, True),
+    ):
+        with pytest.raises(ValueError, match="outside"):
+            legend.compatible(interval)
     with pytest.raises(ValueError, match="nonempty"):
         Interval(F(1), F(1), False, True)
 
