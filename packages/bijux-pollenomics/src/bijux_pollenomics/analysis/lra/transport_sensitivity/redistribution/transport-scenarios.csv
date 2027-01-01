@@ -1,0 +1,4 @@
+scenario,source_cell_1_ha,source_cell_2_ha,target_cell_1_ha,target_cell_2_ha,distance_km,cost_ha_km
+forward,1,0,0,1,3,3
+unchanged,1/2,1/2,1/2,1/2,3,0
+reverse,0,1,1,0,3,3
