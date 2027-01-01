@@ -27,3 +27,10 @@ background, basin and age-window links, the actual LOVE forward prediction,
 independent held-out observations, a justified count model and coordinated
 indicator-error reference remain necessary. A small or zero fitted residual
 does not validate vegetation, a receptor geometry or a historical claim.
+
+A further exact consumer control compares cover `(1/2,1/2)` with productivity
+`(1,1)` against cover `(1/4,3/4)` with productivity `(3,1)`. Both give pollen
+`(1/2,1/2)` and identical zero fitted residuals for counts `(1,1)`, despite
+different cover. This modeled ambiguity addresses the context-sensitivity
+question in #2158; it is not a qualified held-out observation or a claim that
+these parameter alternatives apply to a Swedish site.
