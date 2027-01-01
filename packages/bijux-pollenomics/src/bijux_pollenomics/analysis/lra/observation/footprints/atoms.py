@@ -126,6 +126,8 @@ def supported_kernel_overlap(
             raise ValueError("complete receiver support identity required")
     if left.geometry_revision != right.geometry_revision or left.period != right.period:
         raise ValueError("receiver geometry revision and period must match")
+    if left.receiver == right.receiver and left.atoms != right.atoms:
+        raise ValueError("one receiver identity cannot have conflicting support")
     coverage(areas, (left.atoms, right.atoms))
     for support, kernel in ((left, left_kernel), (right, right_kernel)):
         if kernel is None:
