@@ -129,7 +129,17 @@ def serialize_sample_record(
         chronology_strength=sample.chronology_strength,
         normalization_status=sample.chronology_normalization_status,
         conflict_note=sample.chronology_conflict_note,
-        source_date_claims=sample.merged_date_claims,
+        source_date_claims=(
+            sample.merged_date_claims
+            if len(
+                {
+                    (claim.younger_bp, claim.older_bp)
+                    for claim in sample.merged_date_claims
+                }
+            )
+            > 1
+            else ()
+        ),
     ).as_dict()
     payload["sample_identity"] = {
         "namespace": sample.sample_namespace,
