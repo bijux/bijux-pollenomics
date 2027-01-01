@@ -55,3 +55,17 @@ def test_uncertain_contemporaneity_retains_distinct_joint_histories():
     assert admissible_pairings(family, F(1), F(8), F(0)) == ()
     with pytest.raises(ValueError):
         admissible_pairings((family[0], family[0]), F(1), F(4), F(0))
+
+
+def test_one_shot_support_cannot_silently_appear_empty():
+    from bijux_pollenomics.analysis.chronology.reservoir.pairing import (
+        PairHypothesis,
+        admissible_pairings,
+    )
+
+    with pytest.raises(ValueError):
+        feasible_ages(iter((F(1),)), (F(3),), F(4), F(0))
+    with pytest.raises(ValueError):
+        admissible_pairings(
+            iter((PairHypothesis("p", F(1), F(1), F(3)),)), F(1), F(4), F(0)
+        )

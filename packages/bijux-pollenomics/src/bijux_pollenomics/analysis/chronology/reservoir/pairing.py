@@ -13,7 +13,9 @@ def feasible_ages(
 ) -> tuple[tuple[Fraction, Fraction], ...]:
     """Enumerate declared nonnegative calendar ages and offsets for C(t)=t²."""
     if (
-        not ages
+        not isinstance(ages, tuple)
+        or not isinstance(offsets, tuple)
+        or not ages
         or not offsets
         or any(type(x) is not Fraction or x < 0 for x in (*ages, *offsets))
         or type(observation) is not Fraction
@@ -122,7 +124,8 @@ def admissible_pairings(
     from the labels. An empty result means no supplied hypothesis fits.
     """
     if (
-        not hypotheses
+        not isinstance(hypotheses, tuple)
+        or not hypotheses
         or any(not isinstance(h, PairHypothesis) for h in hypotheses)
         or any(
             type(v) is not Fraction
