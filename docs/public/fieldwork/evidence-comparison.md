@@ -160,6 +160,7 @@ budget.
 
 The `design_frontier` routine enumerates the cost-feasible input population and
 returns nondominated designs without assigning weights. `weighted_minima`
-requires an explicit positive scaling and preserves all ties. This is an exact
+requires an explicit positive scaling with the matching unit for each axis and
+preserves all ties. Missing or mismatched unit declarations are refused. This is an exact
 finite synthetic result. Qualified Swedish candidates, timing and landscape
 losses, covariance and real costs remain prerequisites for an applied comparison.

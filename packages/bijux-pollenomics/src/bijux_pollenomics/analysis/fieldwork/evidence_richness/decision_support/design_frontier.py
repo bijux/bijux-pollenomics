@@ -26,6 +26,22 @@ class Design:
 
 
 @dataclass(frozen=True)
+class LossWeight:
+    """Positive scalarization coefficient with its referenced loss unit."""
+
+    value: Fraction
+    per_unit: str
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.value) is not Fraction
+            or self.value <= 0
+            or not self.per_unit.strip()
+        ):
+            raise ValueError("loss weight requires a positive exact value and unit")
+
+
+@dataclass(frozen=True)
 class Frontier:
     """Feasible designs and all attained Pareto-minimal witnesses."""
 
@@ -65,13 +81,19 @@ def design_frontier(
 
 
 def weighted_minima(
-    frontier: Frontier, *, weights: tuple[Fraction, ...]
+    frontier: Frontier, *, weights: tuple[LossWeight, ...]
 ) -> tuple[Design, ...]:
     """Return all minima for a declared positive inverse-unit scaling scenario."""
     if not frontier.feasible:
         raise ValueError("no feasible designs for the stated budget")
+    if len(weights) != len(frontier.axes) or any(
+        not isinstance(weight, LossWeight) or weight.per_unit != axis.unit
+        for axis, weight in zip(frontier.axes, weights, strict=False)
+    ):
+        raise ValueError("each loss axis requires an explicit matching unit scaling")
+    coefficients = tuple(weight.value for weight in weights)
     values = tuple(
-        utility(frontier.axes, Candidate(design.source_id, design.losses), weights)
+        utility(frontier.axes, Candidate(design.source_id, design.losses), coefficients)
         for design in frontier.feasible
     )
     best = max(values)  # utility negates every lower-is-better loss.
