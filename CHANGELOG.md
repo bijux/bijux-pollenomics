@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2597](https://github.com/bijux/bijux-pollenomics/pull/2597) — Secure source-register and OpenAPI dependencies
+
+- Upgrade the optional source-register PyArrow dependency to 26.0.1.
+- Update the OpenAPI toolchain to glob 15 and minimatch 11.0.33; validate the pinned API schema with both tools.
+
 ### [#2541](https://github.com/bijux/bijux-pollenomics/pull/2541) — Preserve scientific input identity and numeric boundaries
 
 - [#2522](https://github.com/bijux/bijux-pollenomics/issues/2522) Isolate prepared LRA arrays from later caller mutations and preserve regional-cover calculations.
