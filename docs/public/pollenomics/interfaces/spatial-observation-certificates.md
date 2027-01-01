@@ -126,3 +126,26 @@ or capacity below the required mass makes both infeasible. The two path
 witnesses demonstrate that endpoints do not determine intermediate routes.
 Qualified Swedish temporal maps, movement restrictions and physical meaning of
 costs are missing; mathematical cover transfer is not observed migration.
+
+## Finite front identifiability
+
+For one declared epoch, a synthetic front at latitude t defines cell cover
+`baseline + amplitude·1[latitude≤t]`, with nonnegative amplitude and cover in
+`[0,1]`. Each finite receiver is a nonnegative unit-weight average of those
+cells. A model state includes front, baseline and amplitude; alternative
+positions may use any nuisance state in the declared finite family. For
+componentwise error bounded by ε, two prediction vectors are compatible with
+one observation exactly when every coordinate differs by at most `2ε`.
+Enumerating every distinct-front pair therefore gives a complete ambiguity
+certificate for this finite family. A displacement is uniformly detectable only
+if every admitted pair at or above that displacement is outside these overlapping
+error boxes; report a failed certificate when no such nonvacuous pair exists.
+
+On synthetic latitudes 0, 1, 2 with baseline 0 and amplitude 1/2, identity
+receivers distinguish fronts 0 and 1 without error. A receiver restricted to
+latitude 0 cannot. A zero-amplitude model with baseline 1/2 gives the same
+single-receiver observation as the first front, showing nuisance confounding;
+ε=1/4 also makes the two identity-receiver error boxes touch. This model assumes
+one front and one epoch; multiple introductions are outside the family and
+must not be forced into its certificate. Qualified Swedish geometry, chronology,
+receiver support and amplitude assumptions are missing.
