@@ -131,3 +131,35 @@ selects `(1, 0)` as the unique least-cost design in this same finite model.
 and returns every equal-cost witness, or an empty result if none meets the
 threshold. This precision statement applies only to the first coordinate; it
 does not imply that the second coordinate is identified.
+
+## Synthetic timing and landscape trade-offs
+
+Consider a separate, finite design set with three lower-is-better losses:
+timing, national cover and expansion area. Their synthetic units differ; a
+weighted sum requires an explicit inverse-unit scaling for every axis. In this
+example the full set is declared physically feasible by the synthetic model,
+each design costs one unit and the budget is one. The joint loss vectors are
+inputs to the model, not independent uncertainty distributions.
+
+| Synthetic design | Timing loss | Cover loss | Expansion loss | Frontier |
+| --- | ---: | ---: | ---: | --- |
+| `a` | 0 | 2 | 0 | yes |
+| `b` | 11/10 | 11/10 | 0 | yes |
+| `c` | 2 | 0 | 0 | yes |
+| `dominated` | 2 | 2 | 0 | no |
+| `same-as-a` | 0 | 2 | 0 | yes, tied with `a` |
+
+Every positive weighted-sum minimizer is nondominated: a dominating design
+would have a strictly smaller sum. The converse does not hold. For positive
+weights `w1` and `w2`, design `b` has loss `1.1(w1+w2)`, while the smaller
+of the losses for `a` and `c` is at most `w1+w2`; hence `b` cannot minimize
+any such sum despite being nondominated. The expansion term cancels in this
+example. Equal-loss designs remain tied, and a budget of zero excludes every
+cost-one design. A separate zero-cost control remains feasible under zero
+budget.
+
+The `design_frontier` routine enumerates the cost-feasible input population and
+returns nondominated designs without assigning weights. `weighted_minima`
+requires an explicit positive scaling and preserves all ties. This is an exact
+finite synthetic result. Qualified Swedish candidates, timing and landscape
+losses, covariance and real costs remain prerequisites for an applied comparison.
