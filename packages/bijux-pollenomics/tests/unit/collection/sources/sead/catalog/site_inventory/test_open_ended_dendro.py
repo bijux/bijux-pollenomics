@@ -296,3 +296,41 @@ def test_explicit_legacy_qualifier_epoch_remains_reproducible() -> None:
         ]
         == "comparable"
     )
+
+
+@pytest.mark.parametrize("label", ["From", "To", "uncatalogued qualifier"])
+def test_bounded_projection_and_refresh_leave_qualified_point_unresolved(
+    label: str,
+) -> None:
+    tables = source_tables(label, dated=True)
+    sites = deepcopy(tables["tbl_sites"])
+    populate_sead_site_inventory_from_reader(
+        sites, reader=MappingSeadTableReader(tables), bounded=True
+    )
+    site = sites[0]
+    row = site["dendro_date_rows"][0]
+    assert row["age_older"] == 1754 and row["age_younger"] is None
+    assert row["uncertainty_label"] == label
+    for _ in range(2):
+        assert (row["time_start_bp"], row["time_end_bp"]) == (None, None)
+        assert (site["numeric_time_start_bp"], site["numeric_time_end_bp"]) == (
+            None,
+            None,
+        )
+        refresh_sead_repository_rows(sites, bounded=True)
+    assert row["age_older"] == 1754 and row["uncertainty_label"] == label
+
+
+def test_bounded_missing_qualifier_reference_does_not_emit_a_point() -> None:
+    tables = source_tables("From", dated=True)
+    tables["tbl_dating_uncertainty"] = []
+    sites = deepcopy(tables["tbl_sites"])
+    populate_sead_site_inventory_from_reader(
+        sites, reader=MappingSeadTableReader(tables), bounded=True
+    )
+    row = sites[0]["dendro_date_rows"][0]
+    assert row["uncertainty_reference_status"] == "source_reference_not_found"
+    assert row["age_older"] == 1754
+    for _ in range(2):
+        assert (row["time_start_bp"], row["time_end_bp"]) == (None, None)
+        refresh_sead_repository_rows(sites, bounded=True)

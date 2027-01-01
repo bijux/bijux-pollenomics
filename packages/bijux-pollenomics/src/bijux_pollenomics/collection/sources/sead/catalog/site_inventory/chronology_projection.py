@@ -170,6 +170,14 @@ def project_site_chronology(
         )
         if uncertainty_missing:
             projected["uncertainty_reference_status"] = "source_reference_not_found"
+        if bounded and (
+            uncertainty_missing
+            or sead_dendro_is_open_ended(uncertainty.get("label"))
+            or sead_dendro_unknown_single_bound(projected)
+        ):
+            interval = None
+            projected["time_start_bp"] = None
+            projected["time_end_bp"] = None
         dendro_date_rows_by_site.setdefault(site_id, []).append(projected)
         if (
             interval is not None
