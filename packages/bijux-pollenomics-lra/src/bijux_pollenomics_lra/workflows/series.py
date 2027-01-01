@@ -32,16 +32,16 @@ from bijux_pollenomics_lra.models.validation import (
 from bijux_pollenomics_lra.provenance.content_identity import seal_series_result
 from bijux_pollenomics_lra.provenance.identity import sha256_object
 from bijux_pollenomics_lra.provenance.manifest import SEED_CONTRACT, build_manifest
+from bijux_pollenomics_lra.workflows.input_capture import (
+    _copy_value,
+    reject_capture_metadata,
+)
 from bijux_pollenomics_lra.workflows.paired import (
     _lra_compatibility_mode,
     _seed_from_sequence,
     run_lra,
 )
 from bijux_pollenomics_lra.workflows.paired_input_capture import capture_paired_inputs
-from bijux_pollenomics_lra.workflows.reveals_input_capture import (
-    _copy_value,
-    reject_capture_metadata,
-)
 
 
 def _pairing_coordinates(
