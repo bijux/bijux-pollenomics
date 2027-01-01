@@ -4,7 +4,7 @@ from fractions import Fraction as F
 
 import pytest
 
-from bijux_pollenomics.analysis.lra.observation.selection_bounds import (
+from bijux_pollenomics.analysis.lra.observation.detection.selection_bounds import (
     PrevalenceBounds,
     calibration_bounds,
     selection_odds_bounds,
@@ -40,7 +40,7 @@ def test_joint_calibration_keeps_uninformative_and_infeasible_cases_distinct() -
 
 
 def test_unconditional_detection_differs_from_selection_and_zero_efficiency() -> None:
-    from bijux_pollenomics.analysis.lra.observation.selection_bounds import (
+    from bijux_pollenomics.analysis.lra.observation.detection.selection_bounds import (
         detection_bounds,
     )
 
