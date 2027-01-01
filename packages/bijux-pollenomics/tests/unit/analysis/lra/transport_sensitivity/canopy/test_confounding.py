@@ -30,6 +30,9 @@ def test_joint_canopy_fiber_and_independent_anchor() -> None:
         ("no-canopy",),
         ("no-canopy",),
     )
+    # On this two-state fiber, alpha*v+beta is constant exactly when alpha=0.
+    assert Q(0) * states[0].cover + Q(2) == Q(0) * states[1].cover + Q(2)
+    assert states[0].cover != states[1].cover
     assert fiber(states, Q(1)) is None
     assert deposition(Q(1), Q(1)) == 0
     with pytest.raises(ValueError):
