@@ -24,5 +24,7 @@ def test_boundaries_duplicate_ids_and_refusal() -> None:
     a = Candidate("a", Q(0), Q(0), True)
     with pytest.raises(ValueError):
         screen((a, a), "square")
+    with pytest.raises(ValueError, match="retained"):
+        screen(iter((a,)), "square")  # type: ignore[arg-type]
     with pytest.raises(ValueError):
         screen((a,), "other")  # type: ignore[arg-type]

@@ -21,6 +21,8 @@ def screen(
     """Return eligible and unresolved source identities within the stated extent."""
     if geometry not in ("square", "circle"):
         raise ValueError("unknown spatial extent")
+    if not isinstance(candidates, tuple):
+        raise ValueError("a retained candidate tuple is required")
     if any(
         not isinstance(c, Candidate)
         or not isinstance(c.identity, str)
