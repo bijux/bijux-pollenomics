@@ -69,3 +69,10 @@ A separate enumeration of fixed-length paths checks the `7/250` result.
 Unequal costs and an over-budget alternative are checked explicitly. These are not Swedish calibration data or a universal
 claim about counting: laboratory classification error, prior, costs,
 independence and admissible stopping rules require independent qualification.
+
+For the `9/10` channel, a fixed three-count outcome with zero target counts
+has conditional probabilities `729/1000` under the first hypothesis and
+`1/1000` under the second. Under the stated equal prior and unit losses, the
+first decision has lower conditional risk. This is a model-conditioned
+decision; a zero observed count does not prove ecological absence. Outcomes
+with zero probability under the declared prior have no decision attached.

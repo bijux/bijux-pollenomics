@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 import math
+from typing import Literal
 
 from .stopped_counts import stopped_count_probability
 
@@ -113,14 +114,22 @@ def _outcomes(
     return outcomes
 
 
-def evaluate_detection_design(
-    model: DetectionModel, design: CountingDesign
-) -> DetectionWitness:
-    """Minimize prior expected loss at each complete stopped statistic.
+@dataclass(frozen=True)
+class DetectionOutcome:
+    """One terminal statistic with conditional probabilities and Bayes actions."""
 
-    The cap times per-count cost is a conservative maximum expenditure. Channel
-    calibration, IID observations and the prior are declared assumptions.
-    """
+    target_count: int
+    other_count: int
+    first_probability: Fraction
+    second_probability: Fraction
+    actions: tuple[Literal["first", "second"], ...]
+    weighted_loss: Fraction
+
+
+def detection_outcomes(
+    model: DetectionModel, design: CountingDesign
+) -> tuple[DetectionOutcome, ...]:
+    """Retain all terminal statistics, including zero target observations."""
     sensitivity = _probability(design.sensitivity, "sensitivity")
     specificity = _probability(design.specificity, "specificity")
     first = _outcomes(
@@ -136,17 +145,52 @@ def evaluate_detection_design(
         or sum(second.values(), Fraction(0)) != 1
     ):
         raise ValueError("stopping outcome population is incomplete")
-    loss = sum(
-        (
-            min(
-                (1 - model.prior_present) * first[key] * model.false_positive_loss,
-                model.prior_present * second[key] * model.false_negative_loss,
+    rows = []
+    for key in first:
+        second_action_loss = (
+            (1 - model.prior_present) * first[key] * model.false_positive_loss
+        )
+        first_action_loss = (
+            model.prior_present * second[key] * model.false_negative_loss
+        )
+        actions: tuple[Literal["first", "second"], ...]
+        if (1 - model.prior_present) * first[key] + model.prior_present * second[
+            key
+        ] == 0:
+            actions = ()
+        elif first_action_loss < second_action_loss:
+            actions = ("first",)
+        elif second_action_loss < first_action_loss:
+            actions = ("second",)
+        else:
+            actions = ("first", "second")
+        rows.append(
+            DetectionOutcome(
+                key[0],
+                key[1],
+                first[key],
+                second[key],
+                actions,
+                min(first_action_loss, second_action_loss),
             )
-            for key in first
-        ),
-        Fraction(0),
+        )
+    return tuple(rows)
+
+
+def evaluate_detection_design(
+    model: DetectionModel, design: CountingDesign
+) -> DetectionWitness:
+    """Minimize prior expected loss at each complete stopped statistic.
+
+    The cap times per-count cost is a conservative maximum expenditure. Channel
+    calibration, IID observations and the prior are declared assumptions.
+    """
+    rows = detection_outcomes(model, design)
+    return DetectionWitness(
+        design.source_id,
+        design.cap * design.cost_per_count,
+        sum((row.weighted_loss for row in rows), Fraction(0)),
     )
-    return DetectionWitness(design.source_id, design.cap * design.cost_per_count, loss)
 
 
 def optimal_detection_designs(

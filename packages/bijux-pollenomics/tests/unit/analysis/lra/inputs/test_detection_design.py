@@ -71,3 +71,35 @@ def test_imperfect_channel_risk_matches_independent_path_enumeration() -> None:
         w.source_id
         for w in optimal_detection_designs(model, (cheap, expensive), budget=F(3))
     ] == ["cheap-three"]
+
+
+def test_zero_target_count_is_a_conditional_outcome_not_ecological_absence() -> None:
+    from bijux_pollenomics.analysis.lra.inputs.detection_design import (
+        detection_outcomes,
+    )
+
+    model = DetectionModel(F(0), F(1), F(1, 2), F(1), F(1))
+    design = CountingDesign("three", F(9, 10), F(9, 10), F(1), 3)
+    zero = next(
+        row for row in detection_outcomes(model, design) if row.target_count == 0
+    )
+    assert zero.other_count == 3
+    assert (zero.first_probability, zero.second_probability) == (
+        F(729, 1000),
+        F(1, 1000),
+    )
+    assert zero.actions == ("first",)
+    assert zero.weighted_loss == F(1, 2000)
+
+
+def test_zero_prior_mass_outcome_is_not_presented_as_a_decision() -> None:
+    from bijux_pollenomics.analysis.lra.inputs.detection_design import (
+        detection_outcomes,
+    )
+
+    model = DetectionModel(F(0), F(1), F(0), F(1), F(1))
+    perfect = CountingDesign("perfect", F(1), F(1), F(1), 1)
+    positive = next(
+        row for row in detection_outcomes(model, perfect) if row.target_count == 1
+    )
+    assert positive.actions == ()
