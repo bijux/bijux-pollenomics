@@ -97,3 +97,8 @@ def test_ambiguous_model_and_sample_identity_are_not_promoted(identity: str) -> 
         profile_direction(
             profile(identity, Endpoint(("old",), 1, 2), Endpoint(("young",), 1, 2))
         )
+
+
+def test_unhashable_sample_identity_is_refused_before_deduplication() -> None:
+    with pytest.raises(ValueError, match="identities"):
+        Endpoint((["invalid"],), 1, 2).proportion()  # type: ignore[arg-type]

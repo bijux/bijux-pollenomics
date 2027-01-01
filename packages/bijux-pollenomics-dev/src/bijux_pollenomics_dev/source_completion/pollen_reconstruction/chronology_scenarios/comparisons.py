@@ -20,10 +20,10 @@ class Endpoint:
 
     def proportion(self) -> Fraction | None:
         """Calculate the source-panel fraction when its denominator is usable."""
-        if len(self.sample_ids) != len(set(self.sample_ids)) or any(
+        if any(
             not isinstance(value, str) or not value or value.strip() != value
             for value in self.sample_ids
-        ):
+        ) or len(self.sample_ids) != len(set(self.sample_ids)):
             raise ValueError("Endpoint sample identities must be distinct")
         for value in (self.numerator, self.denominator):
             if value is not None and (type(value) is not int or value < 0):
