@@ -2,10 +2,18 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#2792](https://github.com/bijux/bijux-pollenomics/pull/2792) — Preserve sample depth and modeled window identity
+### [#2792](https://github.com/bijux/bijux-pollenomics/pull/2792) — Preserve source chronology and publication evidence
 
 - [#1858](https://github.com/bijux/bijux-pollenomics/issues/1858) Refuse native sample depths changed by numeric decoding; source precision qualification remains open.
-- [#2512](https://github.com/bijux/bijux-pollenomics/issues/2512) Bind Swedish modeled window identifiers to their grid and bounds; an independent window roster remains open.
+- [#2512](https://github.com/bijux/bijux-pollenomics/issues/2512) Bind Swedish modeled window identifiers to their grid and bounds, and refuse omissions from the independently declared LandClim window roster.
+- [#1870](https://github.com/bijux/bijux-pollenomics/issues/1870) Distinguish malformed reference-review evidence from missing evidence; source-specific admission remains open.
+- [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Check shared source-family rows before publishing a summary and correct its documented generation date; interrupted multi-file publication remains open.
+- [#1865](https://github.com/bijux/bijux-pollenomics/issues/1865) Refuse malformed HYDE area numerals in country and grid intake; release identity and rights remain open.
+- [#1642](https://github.com/bijux/bijux-pollenomics/issues/1642) Preserve fractional SEAD years and refuse rounded dating ranges in the bounded epoch; other source-year paths remain open.
+- [#1606](https://github.com/bijux/bijux-pollenomics/issues/1606) Check canonical temporal-density grids and recompute incidence against uniquely owned source nodes.
+- [#1648](https://github.com/bijux/bijux-pollenomics/issues/1648) Preserve bounded chosen-age source values without admitting an unqualified chronology; source ownership remains open.
+- [#1507](https://github.com/bijux/bijux-pollenomics/issues/1507) Retain ambiguous repeated datum occurrences separately in native source-version comparisons; physical correspondence remains unresolved.
+- [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481) Classify changes to declared SEAD period envelopes without treating them as temporal-filter admission; deployed-reader verification remains open.
 
 ### [#2733](https://github.com/bijux/bijux-pollenomics/pull/2733) — Protect Swedish reconstruction input boundaries
 
