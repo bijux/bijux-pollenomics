@@ -133,9 +133,22 @@ def verify_receipt(plan: dict[str, Any], receipt: dict[str, Any]) -> None:
         [row.get("width") for row in observations] == [1440, 390],
         "viewport population differs",
     )
+    planned_downloads = plan.get("downloads")
+    require(
+        isinstance(planned_downloads, list)
+        and all(
+            isinstance(item, dict)
+            and isinstance(item.get("path"), str)
+            and bool(item["path"])
+            for item in planned_downloads
+        ),
+        "planned download roster is invalid",
+    )
+    paths = [item["path"] for item in planned_downloads]
+    require(len(paths) == len(set(paths)), "planned download paths are duplicated")
     expected = {
         row["path"]: {k: row[k] for k in ("bytes", "sha256")}
-        for row in plan["downloads"]
+        for row in planned_downloads
     }
     for row in observations:
         require(
