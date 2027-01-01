@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="135" role="img" aria-label="Synthetic three-cell domain with point observations at the ends and a model-bound middle cell">
+<rect width="620" height="135" fill="white"/><text x="15" y="22">Synthetic anisotropic support; equal area weights</text>
+<line x1="90" y1="65" x2="520" y2="65" stroke="#52666b" stroke-width="3"/>
+<circle cx="90" cy="65" r="9" fill="#246641"/><circle cx="305" cy="65" r="9" fill="#b58b23"/><circle cx="520" cy="65" r="9" fill="#246641"/>
+<text x="25" y="100">observed 1/4</text><text x="215" y="100">model bound [1/4, 3/4]</text><text x="460" y="100">observed 3/4</text>
+<text x="15" y="125">Area-weighted conditional bounds: [5/12, 7/12]</text>
+</svg>
