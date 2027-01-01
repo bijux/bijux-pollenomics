@@ -105,6 +105,48 @@ def test_empty_footprint_rings_are_refused(geometry: dict[str, object]) -> None:
 
 
 @pytest.mark.parametrize(
+    ("kind", "rings"),
+    [
+        (
+            "Polygon",
+            [
+                [[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]],
+                [[10, 10], [11, 10], [11, 11], [10, 11], [10, 10]],
+            ],
+        ),
+        (
+            "Polygon",
+            [
+                [[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]],
+                [[1, 1], [3, 1], [3, 3], [1, 3], [1, 1]],
+            ],
+        ),
+        ("Polygon", [[[0, 0], [2, 2], [0, 2], [2, 0], [0, 0]]]),
+        ("Polygon", [[[0, 0], [2, 0], [2, 2], [0, 2]]]),
+        (
+            "MultiPolygon",
+            [
+                [[[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]]],
+                [[[1, 1], [3, 1], [3, 3], [1, 3], [1, 1]]],
+            ],
+        ),
+    ],
+)
+def test_donor_coordinate_refuses_unsupported_topology(
+    kind: str, rings: list[object]
+) -> None:
+    with pytest.raises(ValueError, match="polygon"):
+        _site_coordinate(json.dumps({"type": kind, "coordinates": rings}))
+
+
+@pytest.mark.parametrize("east", [-179, 181])
+def test_antimeridian_encodings_are_outside_the_donor_chart(east: int) -> None:
+    ring = [[179, 55], [east, 55], [east, 56], [179, 56], [179, 55]]
+    with pytest.raises(ValueError, match="longitude"):
+        _site_coordinate(json.dumps({"type": "Polygon", "coordinates": [ring]}))
+
+
+@pytest.mark.parametrize(
     ("changes", "expected"),
     [
         ({}, True),

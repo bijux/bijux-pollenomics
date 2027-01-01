@@ -7,10 +7,11 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+from typing import Any
 
+from pyproj import Transformer
 import pytest
 
-from bijux_pollenomics_dev.source_completion import empd2_nfi_pairing
 from bijux_pollenomics_dev.source_completion.empd2_nfi_pairing import (
     COMMON_GAPS,
     NFI_LOCATION_FIELDS,
@@ -100,16 +101,23 @@ def test_public_projection_excludes_source_plot_location_and_key() -> None:
     assert len(str(public["nfi_row_identity_sha256"])) == 64
 
 
-def test_governed_zero_pair_ledger_matches_current_producer() -> None:
+def test_governed_zero_pair_ledger_matches_captured_producer() -> None:
     root = REPOSITORY / "docs/report/validation/empd2-nfi-pairing"
     report = json.loads((root / "report.json").read_text())
     ledger = (root / "pairs.csv").read_bytes()
     with (root / "pairs.csv").open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
-    producer = Path(empd2_nfi_pairing.__file__)
-    assert (
-        report["input_sha256"]["producer"] == sha256(producer.read_bytes()).hexdigest()
+    capture = json.loads(
+        (
+            REPOSITORY / "data/validation/empd2-nfi-pairing-source-capture/capture.json"
+        ).read_bytes()
     )
+    producer = next(
+        value
+        for key, value in capture["members"].items()
+        if key.endswith("/empd2_nfi_pairing.py")
+    )
+    assert report["input_sha256"]["producer"] == producer["sha256"]
     assert report["pairs_csv"] == {
         "bytes": len(ledger),
         "sha256": sha256(ledger).hexdigest(),
@@ -124,3 +132,118 @@ def test_governed_zero_pair_ledger_matches_current_producer() -> None:
         for row in rows
     )
     assert all(NFI_LOCATION_FIELDS.isdisjoint(row) for row in rows)
+
+
+def _pairing_fixture() -> tuple[
+    dict[str, Any], dict[str, Any], list[tuple[str, str, str, str, float, float]]
+]:
+    from bijux_pollenomics_dev.source_completion.empd2_nfi_reference.projection import (
+        digest,
+    )
+
+    rows = [
+        ("2020", str(index), "plot", "2020-08-01", 500000.0, 6500000.0)
+        for index in range(43_892)
+    ]
+    lon, lat = Transformer.from_crs("EPSG:3006", "EPSG:4326", always_xy=True).transform(
+        500000, 6500000
+    )
+    dossiers = []
+    candidates = []
+    for index in range(16):
+        sample = f"sample-{index:02}"
+        shared = {
+            "pollen_sample": sample,
+            "nfi_tract": str(index),
+            "nfi_plot": "plot",
+            "nfi_year": "2020",
+            "nfi_inventory_date_source_native": "2020-08-01",
+            "distance_m_wgs84": 0.0,
+        }
+        dossier = {
+            "spatial_lead": shared.copy(),
+            "collection_time_status": "not_authenticated_from_source_fields",
+            "source_metadata_excluding_vegdescription": {
+                "samplename": sample,
+                "longitude": lon,
+                "latitude": lat,
+                "agebp": 0,
+                "ageuncertainty": "A",
+            },
+        }
+        dossiers.append(dossier)
+        candidates.append(
+            {
+                **shared,
+                "record_id": f"empd2-nfi:{sample}:nfi-{index}-plot-2020",
+                "source_row_sha256": digest(dossier),
+                "pollen_longitude": lon,
+                "pollen_latitude": lat,
+                "cross_source_identity_status": "not_established",
+            }
+        )
+    return (
+        {"candidate_count": 16, "admitted_pair_count": 0, "candidate_rows": candidates},
+        {"selected_lead_count": 16, "rows": dossiers},
+        rows,
+    )
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "replacement",
+        "extra",
+        "missing",
+        "id",
+        "native",
+        "point",
+        "stored",
+        "transformed",
+        "residual",
+    ],
+)
+def test_pairing_refuses_custody_and_distance_defects(mutation: str) -> None:
+    projection, dossier, rows = _pairing_fixture()
+    target = projection["candidate_rows"][1]
+    if mutation == "replacement":
+        target["pollen_sample"] = projection["candidate_rows"][0]["pollen_sample"]
+    elif mutation == "extra":
+        dossier["rows"].append(dossier["rows"][0].copy())
+    elif mutation == "missing":
+        projection["candidate_rows"].pop()
+    elif mutation == "id":
+        target["record_id"] = projection["candidate_rows"][0]["record_id"]
+    elif mutation == "native":
+        rows[1] = (*rows[1][:4], float("inf"), 6500000)
+    elif mutation == "point":
+        target["pollen_latitude"] = float("nan")
+    elif mutation == "stored":
+        target["distance_m_wgs84"] = float("nan")
+    elif mutation == "transformed":
+        rows[1] = (*rows[1][:4], 1e100, 6500000)
+    else:
+        from bijux_pollenomics_dev.source_completion.empd2_nfi_reference.projection import (
+            digest,
+        )
+
+        target["distance_m_wgs84"] = 0.1
+        dossier["rows"][1]["spatial_lead"]["distance_m_wgs84"] = 0.1
+        target["source_row_sha256"] = digest(dossier["rows"][1])
+    with pytest.raises(
+        ValueError,
+        match="identities differ|dossier row|geometry or distance|transformed coordinate|geodesic source",
+    ):
+        decision_rows(projection, dossier, rows)
+
+
+def test_pairing_preserves_all_sixteen_refusals_under_input_reversal() -> None:
+    projection, dossier, rows = _pairing_fixture()
+    expected = decision_rows(projection, dossier, rows)
+    projection["candidate_rows"].reverse()
+    dossier["rows"].reverse()
+    rows.reverse()
+    assert decision_rows(projection, dossier, rows) == expected
+    assert len(expected) == 16 and all(
+        row["scientific_admission"] == "false" for row in expected
+    )

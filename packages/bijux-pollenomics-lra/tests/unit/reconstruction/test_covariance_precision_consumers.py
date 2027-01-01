@@ -1,6 +1,7 @@
 """Consumer controls for the conditional covariance precision policy."""
 
 from collections.abc import Callable
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from itertools import permutations
 from typing import Any
@@ -240,3 +241,45 @@ def test_shared_aliquot_with_varying_geometry_remains_supported(
     )
     assert product.total_covariance.shape == (24, 24)
     assert np.isfinite(product.total_covariance).all()
+
+
+@pytest.mark.parametrize("control", ["fraction", "negative", "too-large"])
+def test_covariance_entry_points_check_native_count_dtype(control: str) -> None:
+    one, two, zero = (np.longdouble(n) for n in (1, 2, 0))
+    if (
+        control != "too-large"
+        and np.finfo(np.longdouble).nmant <= np.finfo(np.float64).nmant
+    ):
+        pytest.skip("requires a wider native floating point count dtype")
+    values = {
+        "fraction": np.nextafter(one, two),
+        "negative": np.nextafter(zero, -one),
+        "too-large": np.longdouble(2**53),
+    }
+    counts = np.array([values[control], two], dtype=np.longdouble)
+    for evaluate in _consumers(
+        counts, np.ones(2), np.ones(2), np.zeros((2, 2)), (0, 1)
+    ):
+        with pytest.raises(ValidationError, match="exact nonnegative panel integers"):
+            evaluate()
+
+
+def test_representable_error_with_unrepresentable_variance_is_refused() -> None:
+    with localcontext() as context:
+        context.prec = 80
+        a, b = Decimal("1e100"), Decimal("1e-100")
+        derivative = a * b / (a + b) ** 2
+        variance = 2 * derivative**2
+        assert float(variance) == 0
+        assert float(variance.sqrt()) == pytest.approx(
+            1.414213562373095e-200, rel=1e-12, abs=0
+        )
+    for evaluate in _consumers(
+        np.ones(2), np.array([1e-100, 1e100]), np.ones(2), np.zeros((2, 2)), (0, 1)
+    ):
+        with pytest.raises(ValidationError, match="marginal variance lost resolution"):
+            evaluate()
+    for evaluate in _consumers(
+        np.array([1.0, 0.0]), np.ones(2), np.ones(2), np.zeros((2, 2)), (0, 1)
+    ):
+        np.testing.assert_array_equal(evaluate().counting_covariance, 0.0)

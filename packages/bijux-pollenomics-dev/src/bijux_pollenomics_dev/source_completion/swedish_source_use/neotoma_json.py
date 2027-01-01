@@ -47,6 +47,27 @@ def decode_neotoma_source(content: bytes | str) -> dict[str, Any]:
     return value
 
 
+def equal_native_json(left: Any, right: Any) -> bool:
+    """Compare exact numeric values without conflating other JSON scalar types."""
+    if type(left) is bool or type(right) is bool:
+        return type(left) is bool and type(right) is bool and left == right
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(
+            equal_native_json(value, right[key]) for key, value in left.items()
+        )
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(
+            equal_native_json(a, b) for a, b in zip(left, right, strict=True)
+        )
+    if isinstance(left, (int, float, Decimal)) and isinstance(
+        right, (int, float, Decimal)
+    ):
+        return (
+            Decimal(left).is_finite() and Decimal(right).is_finite() and left == right
+        )
+    return type(left) is type(right) and left == right
+
+
 def native_json_text(value: Any) -> str:
     """Write finite support values as JSON numbers without rounding Decimals.
 

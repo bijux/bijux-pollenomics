@@ -57,6 +57,7 @@ def scoring_sources(tmp_path: Path) -> tuple[Path, Path, Path, dict[str, Any]]:
                 subject_id="sample:two",
                 chronology_claim_id="age:two",
                 source_age_value=750,
+                source_payload={**second["source_payload"], "age": 750},
                 younger_bp=700,
                 source_age_younger=700,
             )
@@ -210,6 +211,7 @@ def test_republished_valid_age_cannot_replace_the_prepared_source_epoch(
     root, work, published, metadata = scoring_sources
     ages = part_rows(root, "age_claims")
     ages[0]["source_age_value"] = 850
+    ages[0]["source_payload"]["age"] = 850
     refresh_part(root, "age_claims", ages)
     # The new source is internally consistent and its point remains bounded.
     current = nordic._nordic_target_outcomes(root, "DK", metadata)

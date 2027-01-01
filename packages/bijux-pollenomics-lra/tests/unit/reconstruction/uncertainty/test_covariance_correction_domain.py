@@ -140,14 +140,14 @@ def test_unmeasured_taxon_refuses_before_extreme_arithmetic(
             [1e308, 1e308],
             [5e-324, 5e-324],
             [[1, 0], [0, 1]],
-            "derivatives",
+            "derivative",
         ),
         (
             [1, 1],
             [1e200, 1e200],
             [1e-200, 1e-200],
             [[1e200, 0], [0, 1e200]],
-            "covariance",
+            "[Cc]ovariance",
         ),
         ([1, 1], [1e308, 1e-308], [1, 1], [[0, 0], [0, 0]], "positive cover"),
     ],
@@ -176,18 +176,16 @@ def test_finite_inputs_with_unrepresentable_covariance_arithmetic_refuse(
 
 
 @pytest.mark.parametrize("consumer", ["fixed", "joint"])
-def test_positive_subnormal_cover_is_retained(
+def test_covariance_refuses_unresolved_variance_even_when_cover_is_representable(
     consumer: Literal["fixed", "joint"],
 ) -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("error", RuntimeWarning)
-        with np.errstate(all="raise"):
-            out = evaluate(consumer, [1, 1], [1e308, 1], [1, 1])
-    assert out.cover[0] == 1e-308
-    assert 0 < out.cover[0] < np.finfo(float).tiny
-    # The positive composition is representable; its squared counting scale
-    # is below binary64. This check claims preservation of cover only.
-    np.testing.assert_array_equal(out.counting_covariance, 0)
+        with (
+            np.errstate(all="raise"),
+            pytest.raises(ValidationError, match="marginal variance lost resolution"),
+        ):
+            evaluate(consumer, [1, 1], [1e308, 1], [1, 1])
 
 
 @pytest.mark.parametrize("consumer", ["fixed", "joint"])

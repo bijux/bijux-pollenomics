@@ -2,6 +2,7 @@
 
 from concurrent.futures import ProcessPoolExecutor
 import copy
+import hashlib
 from multiprocessing import active_children, get_context
 import os
 from pathlib import Path
@@ -99,9 +100,9 @@ def test_trial_identity_tie_and_prediction_receipts() -> None:
 def test_retained_source_with_compiled_checker() -> None:
     """Replay actual predictions and score identities for both fixed designs."""
     from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
-        CURRENT_REPLAY_IMPORT_PINS,
         CURRENT_REPLAY_MODEL_SHA256,
         CURRENT_REPLAY_SCORE_PINS,
+        EXACT_AGE_REPLAY_IMPORT_PINS,
         PINS,
         inspect_source,
     )
@@ -113,7 +114,7 @@ def test_retained_source_with_compiled_checker() -> None:
     result = inspect_source(root, Path(checker), parallel_replay=True)
     assert result["source_pins"] == PINS
     assert "historical reference" in result["source_pins_scope"]
-    assert result["live_replay_import_pins"] == CURRENT_REPLAY_IMPORT_PINS
+    assert result["live_replay_import_pins"] == EXACT_AGE_REPLAY_IMPORT_PINS
     assert result["live_replay_score_pins"] == CURRENT_REPLAY_SCORE_PINS
     assert result["selected_model_file_sha256"] == CURRENT_REPLAY_MODEL_SHA256
     assert "not attestation of already-loaded code" in result["scope"]
@@ -211,6 +212,19 @@ def test_current_direct_pollen_producer_bytes_are_pinned(
     monkeypatch.setattr(Path, "read_bytes", changed)
     with pytest.raises(ValueError, match="producer changed"):
         _snapshots(root)
+
+
+def test_exact_age_replay_pins_match_source_bytes() -> None:
+    """Bind the qualified replay to the producer files actually under test."""
+    from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
+        EXACT_AGE_REPLAY_IMPORT_PINS,
+    )
+
+    root = Path(__file__).resolve().parents[5]
+    assert {
+        name: hashlib.sha256((root / name).read_bytes()).hexdigest()
+        for name in EXACT_AGE_REPLAY_IMPORT_PINS
+    } == EXACT_AGE_REPLAY_IMPORT_PINS
 
 
 def test_replay_refuses_mixed_import_generations() -> None:

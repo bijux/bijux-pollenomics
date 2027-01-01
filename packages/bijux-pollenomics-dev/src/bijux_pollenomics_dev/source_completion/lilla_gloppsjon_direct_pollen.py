@@ -11,6 +11,9 @@ from typing import Any
 from bijux_pollenomics.analysis.lra_validation.baselines import predict_spatial_baseline
 from bijux_pollenomics.analysis.lra_validation.contracts import Fold
 from bijux_pollenomics.analysis.lra_validation.spatial.configuration import distance_km
+from bijux_pollenomics.collection.sources.neotoma.chronology.default_assertions import (
+    native_default_assertion,
+)
 
 from .nordic_author_target_pollen import _compressed_read
 from .nordic_direct_pollen import (
@@ -201,9 +204,14 @@ def prepare(
         len(chronologies) != 2
         or len(selected) != 1
         or len(other) != 1
-        or not selected[0]["source_is_default_assertion"]
-        or selected[0]["selected_by_collection_unit_reference"]
-        or not other[0]["selected_by_collection_unit_reference"]
+        or selected[0].get("source_is_default_assertion") is not True
+        or other[0].get("source_is_default_assertion") is not True
+        or selected[0].get("selected_by_collection_unit_reference") is not False
+        or other[0].get("selected_by_collection_unit_reference") is not True
+        or native_default_assertion(selected[0]["source_payload"].get("chronology"))
+        != "asserted"
+        or native_default_assertion(other[0]["source_payload"].get("chronology"))
+        != "asserted"
         or selected[0]["source_payload"]["chronology"]["modelagetype"]
         != "Calibrated radiocarbon years BP"
         or other[0]["source_payload"]["chronology"]["modelagetype"]

@@ -116,11 +116,11 @@ def test_positive_count_cannot_disappear_during_aliquot_closure() -> None:
         evaluate((sample(counts=(1, 1)),), (result(k=(1e308, 1e-16)),))
 
 
-def test_zero_counts_and_representable_subnormal_cover_are_preserved() -> None:
+def test_aliquot_separates_exact_zero_and_lost_variance() -> None:
     absent = evaluate((sample(counts=(0, 1)),), (result(),))
     assert absent.cover[0] == 0
-    small = evaluate((sample(counts=(1, 1)),), (result(k=(1e300, 1e-10)),))
-    assert 0 < small.cover[0] < np.finfo(float).tiny
+    with pytest.raises(ValidationError, match="marginal variance lost resolution"):
+        evaluate((sample(counts=(1, 1)),), (result(k=(1e300, 1e-10)),))
 
 
 def test_zero_count_still_refuses_unrepresentable_count_derivative() -> None:

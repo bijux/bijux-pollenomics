@@ -14,6 +14,8 @@ from bijux_pollenomics.analysis.lra_validation.contracts import (
     manifest_sha256,
 )
 
+from ..empd2_nfi import located_spatial_leads
+
 _HEX = re.compile(r"[0-9a-f]{64}")
 _DOSSIER_KEYS = {
     "schema_version",
@@ -195,7 +197,12 @@ def _exact_source_schemas(dossier: dict[str, Any], spatial: dict[str, Any]) -> N
     )
     if (
         set(dossier) != _DOSSIER_KEYS
-        or set(spatial) != _SPATIAL_KEYS
+        or set(spatial)
+        not in (
+            _SPATIAL_KEYS,
+            _SPATIAL_KEYS
+            | {"swedish_located_pollen_samples", "pollen_unlocated_sample_ids"},
+        )
         or not isinstance(rows, list)
         or not isinstance(leads, list)
         or not isinstance(source_hashes, dict)
@@ -276,7 +283,7 @@ def _source_rows(
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     source_hashes = spatial.get("source_hashes")
     rows = dossier.get("rows")
-    spatial_rows = spatial.get("nearest_nfi_row_by_pollen_sample")
+    spatial_rows = located_spatial_leads(spatial)
     if (
         dossier.get("schema_version") != "empd2-nfi-source-dossier.v1"
         or dossier.get("spatial_report_sha256") != expected["spatial"]

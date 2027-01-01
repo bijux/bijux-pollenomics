@@ -6,14 +6,21 @@ import argparse
 import csv
 import hashlib
 import json
+from math import isfinite
 from pathlib import Path
 from typing import Any, cast
 
 from pyproj import Geod, Transformer
 
+from bijux_pollenomics.collection.spatial.country_classification.validation import (
+    coordinate_refusal_reason,
+)
 from bijux_pollenomics_dev.source_completion.empd2_nfi import _nfi_rows
 from bijux_pollenomics_dev.source_completion.empd2_nfi_reference import (
     build_empd2_nfi_decision_projection,
+)
+from bijux_pollenomics_dev.source_completion.empd2_nfi_reference.projection import (
+    digest,
 )
 
 SOURCE_INPUTS = {
@@ -166,27 +173,67 @@ def decision_rows(
         raise ValueError("EMPD2–NFI candidate or NFI source denominator changed")
     by_sample = {row["spatial_lead"]["pollen_sample"]: row for row in dossier["rows"]}
     by_plot = {(row[1], row[2], row[0]): row for row in nfi_rows}
-    if len(by_sample) != 16 or len(by_plot) != len(nfi_rows):
-        raise ValueError("EMPD2–NFI source identity is not unique")
+    candidates = projection["candidate_rows"]
+    names = [row["pollen_sample"] for row in candidates]
+    if (
+        len(dossier["rows"]) != 16
+        or len(by_sample) != 16
+        or len(names) != len(set(names))
+        or set(names) != by_sample.keys()
+        or len(by_plot) != len(nfi_rows)
+    ):
+        raise ValueError("EMPD2–NFI candidate and dossier identities differ")
     transform = Transformer.from_crs("EPSG:3006", "EPSG:4326", always_xy=True)
     geod = Geod(ellps="WGS84")
     decisions: list[dict[str, object]] = []
-    for candidate in projection["candidate_rows"]:
+    for candidate in sorted(candidates, key=lambda row: row["record_id"]):
         sample = candidate["pollen_sample"]
         source = by_sample[sample]
         metadata = source["source_metadata_excluding_vegdescription"]
         key = (candidate["nfi_tract"], candidate["nfi_plot"], candidate["nfi_year"])
-        nfi = by_plot[key]
-        if nfi[3] != candidate["nfi_inventory_date_source_native"]:
+        lead = source["spatial_lead"]
+        tract, plot, year = key
+        if (
+            candidate["record_id"] != f"empd2-nfi:{sample}:nfi-{tract}-{plot}-{year}"
+            or key
+            != (lead.get("nfi_tract"), lead.get("nfi_plot"), lead.get("nfi_year"))
+            or metadata.get("samplename") != sample
+            or candidate.get("source_row_sha256") != digest(source)
+            or candidate["nfi_inventory_date_source_native"]
+            != lead.get("nfi_inventory_date_source_native")
+        ):
+            raise ValueError(
+                f"EMPD2–NFI candidate does not identify its dossier row: {sample}"
+            )
+        nfi = by_plot.get(key)
+        if nfi is None or nfi[3] != candidate["nfi_inventory_date_source_native"]:
             raise ValueError(f"NFI native inventory date changed: {key}")
-        nfi_lon, nfi_lat = transform.transform(nfi[4], nfi[5])
-        _, _, distance = geod.inv(
-            float(candidate["pollen_longitude"]),
-            float(candidate["pollen_latitude"]),
-            nfi_lon,
-            nfi_lat,
+        pollen_lon, pollen_lat = (
+            candidate["pollen_longitude"],
+            candidate["pollen_latitude"],
         )
-        if abs(distance - float(candidate["distance_m_wgs84"])) > 0.00001:
+        stored = candidate["distance_m_wgs84"]
+        if (
+            coordinate_refusal_reason(pollen_lon, pollen_lat) is not None
+            or pollen_lon != metadata.get("longitude")
+            or pollen_lat != metadata.get("latitude")
+            or not all(
+                type(value) in (int, float) and isfinite(value) for value in nfi[4:6]
+            )
+            or type(stored) not in (int, float)
+            or not isfinite(stored)
+            or stored < 0
+            or stored != lead.get("distance_m_wgs84")
+        ):
+            raise ValueError(
+                f"EMPD2–NFI source geometry or distance is invalid: {sample}"
+            )
+        nfi_lon, nfi_lat = transform.transform(nfi[4], nfi[5])
+        if coordinate_refusal_reason(nfi_lon, nfi_lat) is not None:
+            raise ValueError(f"EMPD2–NFI transformed coordinate is invalid: {sample}")
+        _, _, distance = geod.inv(pollen_lon, pollen_lat, nfi_lon, nfi_lat)
+        residual = abs(distance - stored)
+        if not isfinite(residual) or distance < 0 or residual > 0.00001:
             raise ValueError(f"EMPD2–NFI geodesic source match changed: {sample}")
         gaps = list(COMMON_GAPS)
         if candidate["cross_source_identity_status"] == "unresolved":

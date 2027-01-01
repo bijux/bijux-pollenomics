@@ -12,6 +12,8 @@ import sqlite3
 import tempfile
 from typing import Any, cast
 
+from .empd2_nfi import located_spatial_leads
+
 _MAX_DISTANCE_M = 1_000
 _METADATA_FIELDS = (
     "samplename",
@@ -61,11 +63,7 @@ def source_dossier(
         or spatial.get("source_hashes", {}).get("empd2_source") != source_sha256
     ):
         raise ValueError("spatial_report_posture_mismatch")
-    nearest = spatial.get("nearest_nfi_row_by_pollen_sample")
-    if not isinstance(nearest, list) or len(nearest) != spatial.get(
-        "swedish_pollen_samples"
-    ):
-        raise ValueError("spatial_report_sample_denominator_mismatch")
+    nearest = located_spatial_leads(spatial)
     selected = [
         row
         for row in nearest

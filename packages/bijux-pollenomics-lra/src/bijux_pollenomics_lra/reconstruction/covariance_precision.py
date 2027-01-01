@@ -102,7 +102,50 @@ def _supported_products(left: FloatArray, right: FloatArray) -> None:
             )
 
 
-def propagate_block(jacobian: FloatArray, covariance: FloatArray) -> PropagatedBlock:
+def narrow_panel_counts(counts: np.ndarray, label: str) -> FloatArray:
+    """Check the represented nonnegative count domain before binary64 conversion."""
+    if counts.dtype.kind not in "iuf":
+        raise ValidationError(f"{label} counts require a numeric array")
+    if (
+        not np.isfinite(counts).all()
+        or np.any(counts < 0)
+        or np.any(counts >= np.float64(2**53))
+        or (counts.dtype.kind == "f" and np.any(counts != np.floor(counts)))
+    ):
+        raise ValidationError(
+            f"{label} counts require exact nonnegative panel integers below 2**53"
+        )
+    return np.asarray(counts, dtype=np.float64)
+
+
+def _require_resolved_variance(
+    jacobian: FloatArray, covariance: FloatArray, value: FloatArray
+) -> None:
+    """Distinguish represented nonzero marginal variance from exact zero."""
+    for row_index in np.flatnonzero(np.diag(value) <= 0):
+        active = np.flatnonzero(jacobian[row_index])
+        coefficients = {
+            index: Fraction.from_float(float(jacobian[row_index, index]))
+            for index in active
+        }
+        exact = sum(
+            coefficients[left]
+            * Fraction.from_float(float(covariance[left, right]))
+            * coefficients[right]
+            for left in active
+            for right in active
+            if covariance[left, right] != 0
+        )
+        if 0 < exact < Fraction.from_float(_ETA):
+            raise ValidationError("Covariance marginal variance lost resolution")
+
+
+def propagate_block(
+    jacobian: FloatArray,
+    covariance: FloatArray,
+    *,
+    require_resolved_variance: bool = False,
+) -> PropagatedBlock:
     """Compute one unchanged ordered block and its conditional error model."""
     j = np.asarray(jacobian, dtype=np.float64)
     c = np.asarray(covariance, dtype=np.float64)
@@ -128,6 +171,8 @@ def propagate_block(jacobian: FloatArray, covariance: FloatArray) -> PropagatedB
         skew = np.where(skew > 0, _up(skew), 0.0)
     if not np.isfinite(value).all() or not np.isfinite(skew).all():
         raise ValidationError("Covariance result is not finite")
+    if require_resolved_variance:
+        _require_resolved_variance(j, c, value)
     absolute_j = np.abs(j)
     gamma = _gamma(2 * n)
     first = _upper_dot(absolute_j, np.abs(c))

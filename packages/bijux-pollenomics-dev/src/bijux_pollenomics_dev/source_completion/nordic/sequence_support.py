@@ -30,6 +30,7 @@ from ..nordic_direct_pollen import (
     SOURCE_SNAPSHOT,
     _is_direct_pollen_count,
 )
+from ..swedish_source_use.neotoma_json import decode_neotoma_source, equal_native_json
 
 NORDIC = Path("docs/report/regions/nordic/author-target-pollen")
 SWEDISH = Path("docs/report/regions/nordic/swedish-author-target-pollen")
@@ -61,17 +62,20 @@ def _read_json(
     inputs: dict[str, str],
     expected: str | None,
     message: str,
+    *,
+    exact: bool = False,
 ) -> Any:
     """Parse precisely the bytes whose identity is recorded and checked."""
     body = (repository / relative).read_bytes()
     digest = hashlib.sha256(body).hexdigest()
     _require(expected is None or digest == expected, message)
     inputs[str(relative)] = digest
-    return json.loads(gzip.decompress(body) if relative.suffix == ".gz" else body)
+    decoded = gzip.decompress(body) if relative.suffix == ".gz" else body
+    return decode_neotoma_source(decoded) if exact else json.loads(decoded)
 
 
 def _decimal(value: Any) -> Decimal | None:
-    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+    if isinstance(value, bool) or not isinstance(value, (int, float, str, Decimal)):
         return None
     if (isinstance(value, int) and value.bit_length() > 3322) or (
         isinstance(value, str) and len(value) > 2048
@@ -202,6 +206,7 @@ def _surfaces(
                 inputs,
                 part["sha256"],
                 f"Native source digest differs: {relative}",
+                exact=name == "age_claims",
             )
             _require(
                 len(document["rows"]) == part["row_count"], "Native part count differs"
@@ -422,7 +427,12 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
     for filename, expected in swedish["swedish_source_sha256"].items():
         relative = RAW / filename
         document = _read_json(
-            repository, relative, inputs, expected, "Swedish raw source differs"
+            repository,
+            relative,
+            inputs,
+            expected,
+            "Swedish raw source differs",
+            exact=True,
         )
         for record in document["rows"]:
             site = record["site"]
@@ -445,7 +455,7 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
             matches = [
                 claim
                 for claim in claims_by_sample[sid]
-                if claim["source_payload"] == raw_age
+                if equal_native_json(claim["source_payload"], raw_age)
             ]
         else:
             matches = [
@@ -456,7 +466,19 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
         _require(
             len(matches) == 1, "Existing selected source-age identity is not unique"
         )
-        selected_claims[sid] = matches[0]
+        claim = matches[0]
+        if cohort["country"] == "SE":
+            for native_field, projected in (
+                ("age", "source_age_value"),
+                ("agetype", "source_age_type"),
+                ("ageyounger", "source_age_younger"),
+                ("ageolder", "source_age_older"),
+            ):
+                _require(
+                    equal_native_json(raw_age.get(native_field), claim.get(projected)),
+                    f"Swedish source-age projection differs: {projected}",
+                )
+        selected_claims[sid] = claim
     owner_chronologies: dict[tuple[str, str], set[str]] = defaultdict(set)
     for sid, claim in selected_claims.items():
         sample = captured[sid]

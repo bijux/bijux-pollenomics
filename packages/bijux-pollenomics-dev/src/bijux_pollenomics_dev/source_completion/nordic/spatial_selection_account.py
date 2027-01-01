@@ -76,6 +76,11 @@ CURRENT_REPLAY_IMPORT_PINS = PREVIOUS_REPLAY_IMPORT_PINS | {
     DEV
     + "nordic_direct_pollen.py": "5fbc9c5fa20eb2cabf8b71aac97c96339a8308574807402c9067938ee63b3096"
 }
+# The replay uses the source-bound declaration roster and fixed historical inputs.
+EXACT_AGE_REPLAY_IMPORT_PINS = CURRENT_REPLAY_IMPORT_PINS | {
+    DEV
+    + "nordic_direct_pollen.py": "9509662e3b464c6c4d6ca4f36d7836ef269950d16d9d2d79fd13884748d2ca1c"
+}
 _REPLAY_DECLARATIONS_SHA256 = (
     "08f156537d45de08357703e3925b9b99a7170b3d4d169eb239efa18965008e62"
 )
@@ -110,6 +115,7 @@ def _verify_source_pins(actual: Mapping[str, str]) -> None:
             historical_imports,
             PREVIOUS_REPLAY_IMPORT_PINS,
             CURRENT_REPLAY_IMPORT_PINS,
+            EXACT_AGE_REPLAY_IMPORT_PINS,
         )
         or actual.get(_REPLAY_MODEL)
         not in (PINS[_REPLAY_MODEL], CURRENT_REPLAY_MODEL_SHA256)

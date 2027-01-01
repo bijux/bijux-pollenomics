@@ -169,12 +169,12 @@ def test_joint_refuses_nonzero_derivative_lost_in_final_division() -> None:
         evaluate(row, parameters=axis, ppe=(1, 1, 1), covariance=np.zeros((3, 3)))
 
 
-def test_joint_true_zero_and_representable_subnormal_cover_remain_supported() -> None:
+def test_joint_separates_exact_zero_and_lost_variance() -> None:
     zero = replace(observation(), counts=np.array([0, 1]))
     assert evaluate(zero, covariance=np.zeros((2, 2))).cover[0] == 0
     small = replace(observation(deposition=(1e300, 1e-10)), counts=np.array([1, 1]))
-    result = evaluate(small, covariance=np.zeros((2, 2)))
-    assert 0 < result.cover[0] < np.finfo(float).tiny
+    with pytest.raises(ValidationError, match="marginal variance lost resolution"):
+        evaluate(small, covariance=np.zeros((2, 2)))
 
 
 def test_joint_zero_count_refuses_unrepresentable_count_sensitivity() -> None:

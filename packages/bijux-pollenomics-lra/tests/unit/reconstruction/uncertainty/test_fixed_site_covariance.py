@@ -50,7 +50,7 @@ def test_fixed_site_refuses_nonzero_count_derivative_lost_in_division() -> None:
         )
 
 
-def test_fixed_site_zero_counts_and_subnormal_cover_controls() -> None:
+def test_fixed_site_separates_exact_zero_and_lost_variance() -> None:
     zero = np.array([[0, 1]])
     absent = fixed_site_cover_covariance(
         zero,
@@ -61,14 +61,14 @@ def test_fixed_site_zero_counts_and_subnormal_cover_controls() -> None:
     )
     assert absent.cover[0] == 0
     counts = np.array([[1, 1]])
-    small = fixed_site_cover_covariance(
-        counts,
-        np.array([[1e300, 1e-10]]),
-        np.ones(2),
-        np.zeros((2, 2)),
-        taxon_measured=np.ones_like(counts, dtype=bool),
-    )
-    assert 0 < small.cover[0] < np.finfo(float).tiny
+    with pytest.raises(ValidationError, match="marginal variance lost resolution"):
+        fixed_site_cover_covariance(
+            counts,
+            np.array([[1e300, 1e-10]]),
+            np.ones(2),
+            np.zeros((2, 2)),
+            taxon_measured=np.ones_like(counts, dtype=bool),
+        )
     with pytest.raises(ValidationError, match="count derivative is not representable"):
         fixed_site_cover_covariance(
             zero,
@@ -156,7 +156,7 @@ def test_invalid_parameter_covariance_and_count_types_are_refused() -> None:
             np.eye(2),
             taxon_measured=np.ones_like(counts, dtype=bool),
         )
-    with pytest.raises(ValidationError, match="numeric"):
+    with pytest.raises(ValidationError, match="exact nonnegative panel integers"):
         fixed_site_cover_covariance(
             counts * 2**53,
             np.ones_like(counts),

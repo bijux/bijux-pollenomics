@@ -98,6 +98,7 @@ def normalized_claim(point: object = 150) -> dict[str, Any]:
         "comparability_status": "comparable",
         "calibration_status": "calibrated",
         "source_age_value": point,
+        "source_payload": {"age": point, "agetype": "Calibrated radiocarbon years BP"},
         "source_age_younger": 100,
         "source_age_older": 200,
         "younger_bp": 100,
@@ -254,4 +255,69 @@ def test_comparable_point_produces_the_declared_source_count_bin(
         cell = result["sites"]["site:one:0"]
     assert (
         cell["counts"]["Alnus"] == cell["closed_nisp"] == cell["all_pollen_nisp"] == 1
+    )
+
+
+@pytest.mark.parametrize(
+    ("token", "expected"),
+    [("-5e-324", "-1"), ("0", "0"), ("499.99999999999999", "0"), ("500", "1")],
+)
+def test_swedish_training_assigns_exact_source_token_before_display(
+    native_sources: tuple[Path, Path], token: str, expected: str
+) -> None:
+    raw, _ = native_sources
+    part = raw / "part-008.json"
+    document = json.loads(part.read_bytes())
+    site = next(
+        row["site"]
+        for row in document["rows"]
+        if row["site"]["dataset"]["datasetid"] == 54001
+    )
+    age = site["collectionunit"]["dataset"]["samples"][0]["ages"][0]
+    age.update(age="source-token-marker", ageyounger=None, ageolder=None)
+    part.write_text(json.dumps(document).replace('"source-token-marker"', token))
+    profiles, _ = nordic._swedish_training(raw)
+    assert expected in profiles["54001"]["bins"]
+
+
+@pytest.mark.parametrize(
+    ("token", "expected"), [("0", "0"), ("499.99999999999999", "0"), ("500", "1")]
+)
+def test_candidate_and_scoring_age_membership_share_exact_source_token(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, token: str, expected: str
+) -> None:
+    claim = normalized_claim("source-token-marker")
+    claim.update(younger_bp=0, older_bp=1000)
+    metadata = normalized_sources(tmp_path, claim)
+    manifest_path = tmp_path / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    part = manifest["surfaces"]["age_claims"]["parts"][0]
+    path = tmp_path / part["path"]
+    body = path.read_bytes().replace(b'"source-token-marker"', token.encode())
+    path.write_bytes(body)
+    part["sha256"] = hashlib.sha256(body).hexdigest()
+    manifest_path.write_text(json.dumps(manifest))
+    screen = {
+        "candidate_sample_ids": ["sample:one"],
+        "sample_decisions": [
+            {"sample_id": "sample:one", "owned_comparable_age_claim_ids": ["age:one"]}
+        ],
+        "country_denominators": {
+            country: {"screen_candidate_samples": int(country == "DK")}
+            for country in nordic.COUNTRIES
+        },
+    }
+    monkeypatch.setattr(
+        api,
+        "inspect_neotoma_lra_pollen_screen",
+        lambda **_: SimpleNamespace(as_dict=lambda: screen),
+    )
+    profiles, targets, *_ = nordic._neotoma_candidates(tmp_path, tmp_path / "raw")
+    assert profiles["DK:site:one"]["bins"][expected]["closed_nisp"] == 1
+    assert targets["DK"]["sites"][0]["candidate_bin_ids"] == [expected]
+    assert (
+        nordic._nordic_target_outcomes(tmp_path, "DK", metadata)["sites"][
+            f"site:one:{expected}"
+        ]["closed_nisp"]
+        == 1
     )
