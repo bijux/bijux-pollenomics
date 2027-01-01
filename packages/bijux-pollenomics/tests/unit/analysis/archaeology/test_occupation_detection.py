@@ -51,3 +51,43 @@ def test_invalid_site_and_phase_identities_are_refused() -> None:
     for site, phase in (("  ", "phase"), (123, "phase"), ("site", "  "), ("site", 123)):
         with pytest.raises(ValueError, match="site"):
             PhaseObservation(site, phase, True)  # type: ignore[arg-type]
+
+
+def test_bound_model_to_exact_site_and_phase_roster() -> None:
+    from bijux_pollenomics.analysis.archaeology.occupation_detection import (
+        PhaseDuration,
+        RosterCandidate,
+        roster_permanent_bounds,
+    )
+
+    roster = (
+        PhaseObservation("site-a", "early", True),
+        PhaseObservation("site-b", "early", False),
+    )
+    calibrated = model(F(1, 2), F(1, 4), F(3, 4))
+    assignments = (
+        PhaseDuration("site-a", "early", 3),
+        PhaseDuration("site-b", "early", 12),
+    )
+    candidate = RosterCandidate(calibrated, assignments)
+    bounds = roster_permanent_bounds(roster, (candidate,), observed_probability=F(1, 2))
+    assert bounds.minimum == bounds.maximum == F(1, 2)
+    with pytest.raises(ValueError, match="duplicate"):
+        roster_permanent_bounds(
+            (roster[0], roster[0]), (candidate,), observed_probability=F(1, 2)
+        )
+    with pytest.raises(ValueError, match="unqualified"):
+        roster_permanent_bounds(
+            (PhaseObservation("site-a", None, True),),
+            (candidate,),
+            observed_probability=F(1, 2),
+        )
+    with pytest.raises(ValueError, match="exactly once"):
+        roster_permanent_bounds(
+            roster,
+            (RosterCandidate(calibrated, (assignments[0], assignments[0])),),
+            observed_probability=F(1, 2),
+        )
+    wrong_fraction = RosterCandidate(model(F(0), F(1, 4), F(3, 4)), assignments)
+    with pytest.raises(ValueError, match="differs"):
+        roster_permanent_bounds(roster, (wrong_fraction,), observed_probability=F(1, 4))

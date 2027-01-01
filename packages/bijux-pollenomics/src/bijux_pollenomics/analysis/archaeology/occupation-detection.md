@@ -5,6 +5,13 @@ occupation. In this synthetic finite model each physical site and occupation
 phase has a distinct identity. An unqualified phase remains ambiguous. Site
 identity, phase identification, duration and survey detection are separate
 claims; the example does not merge phases or infer duration from a record.
+A complete synthetic frame can be bound to a candidate by matching each
+site/phase exactly once, checking its assigned modeled duration and verifying
+that the candidate permanent fraction equals the fraction of those assignments
+at or above the threshold. Duplicate or unknown phases and inconsistent
+assignments are refused. This roster is a declared complete survey frame, not
+a source-authenticated archaeological inventory. Its detection flags do not
+turn an observed sample frequency into a known population probability.
 
 Let seasonal duration be 3 months, permanent duration 12 months, and the
 permanent threshold 12 months. Let `p` be the population fraction of

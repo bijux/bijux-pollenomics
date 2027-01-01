@@ -116,3 +116,83 @@ class PhaseObservation:
     def phase_qualified(self) -> bool:
         """Whether a phase identity was supplied; this does not establish duration."""
         return self.phase_id is not None
+
+
+@dataclass(frozen=True)
+class PhaseDuration:
+    """A modeled duration for one declared physical site and phase."""
+
+    site_id: str
+    phase_id: str
+    duration: int
+
+    def __post_init__(self) -> None:
+        PhaseObservation(self.site_id, self.phase_id, False)
+        if not isinstance(self.phase_id, str) or not self.phase_id.strip():
+            raise ValueError("a qualified phase identity is required")
+        if type(self.duration) is not int or self.duration <= 0:
+            raise ValueError("duration must be a positive integer")
+
+
+@dataclass(frozen=True)
+class RosterCandidate:
+    """One model and a complete, jointly represented phase assignment."""
+
+    model: OccupationModel
+    assignments: tuple[PhaseDuration, ...]
+
+
+def roster_permanent_bounds(
+    roster: tuple[PhaseObservation, ...],
+    candidates: tuple[RosterCandidate, ...],
+    *,
+    observed_probability: Fraction,
+) -> Bounds:
+    """Bound over candidates that each represent the same complete phase roster.
+
+    Roster identity is not source authentication. The observed probability is
+    separately supplied; individual detection flags do not establish it.
+    """
+    if not roster or any(not isinstance(item, PhaseObservation) for item in roster):
+        raise ValueError("a nonempty physical site and phase roster is required")
+    if any(not item.phase_qualified for item in roster):
+        raise ValueError("unqualified phase identity cannot enter a complete roster")
+    keys = tuple((item.site_id, item.phase_id) for item in roster)
+    if len(set(keys)) != len(keys):
+        raise ValueError("duplicate site and phase identity")
+    if not candidates or any(
+        not isinstance(item, RosterCandidate) for item in candidates
+    ):
+        raise ValueError("a nonempty represented candidate family is required")
+    models = []
+    for candidate in candidates:
+        if not isinstance(candidate.model, OccupationModel) or any(
+            not isinstance(item, PhaseDuration) for item in candidate.assignments
+        ):
+            raise ValueError("each candidate needs a model and qualified assignments")
+        assigned = tuple(
+            (item.site_id, item.phase_id) for item in candidate.assignments
+        )
+        if len(set(assigned)) != len(assigned) or set(assigned) != set(keys):
+            raise ValueError("candidate assignments must match the roster exactly once")
+        if any(
+            item.duration
+            not in (
+                candidate.model.seasonal_duration,
+                candidate.model.permanent_duration,
+            )
+            for item in candidate.assignments
+        ):
+            raise ValueError(
+                "candidate durations must use the declared two-state model"
+            )
+        count = sum(
+            item.duration >= candidate.model.permanent_threshold
+            for item in candidate.assignments
+        )
+        if Fraction(count, len(keys)) != candidate.model.permanent_fraction:
+            raise ValueError(
+                "candidate permanent fraction differs from its complete phase roster"
+            )
+        models.append(candidate.model)
+    return permanent_bounds(tuple(models), observed_probability=observed_probability)
