@@ -45,3 +45,9 @@ def test_identity_and_model_refusals_do_not_infer_occupation() -> None:
         OccupationModel(12, 3, 12, F(1), F(0), F(1))
     with pytest.raises(ValueError, match="detection"):
         model(F(1, 2), F(3, 4), F(1, 4))
+
+
+def test_invalid_site_and_phase_identities_are_refused() -> None:
+    for site, phase in (("  ", "phase"), (123, "phase"), ("site", "  "), ("site", 123)):
+        with pytest.raises(ValueError, match="site"):
+            PhaseObservation(site, phase, True)  # type: ignore[arg-type]

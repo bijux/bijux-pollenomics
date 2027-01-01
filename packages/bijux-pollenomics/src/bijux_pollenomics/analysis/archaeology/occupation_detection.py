@@ -99,7 +99,15 @@ class PhaseObservation:
     detected: bool
 
     def __post_init__(self) -> None:
-        if not self.site_id or self.phase_id == "" or type(self.detected) is not bool:
+        if (
+            not isinstance(self.site_id, str)
+            or not self.site_id.strip()
+            or (
+                self.phase_id is not None
+                and (not isinstance(self.phase_id, str) or not self.phase_id.strip())
+            )
+            or type(self.detected) is not bool
+        ):
             raise ValueError(
                 "site, optional phase and detection status must be explicit"
             )
