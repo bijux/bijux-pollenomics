@@ -47,3 +47,22 @@ def test_bounded_enumeration_refuses_large_space_before_allocation() -> None:
     source = SourceCategory("large", 100_000, ("atom",), ("a", "b", "c"))
     with pytest.raises(ValueError, match="enumeration limit"):
         enumerate_allocations((source,), ("a", "b", "c"))
+
+
+def test_independent_certificate_rejects_corrupt_lineage() -> None:
+    from bijux_pollenomics.analysis.lra.inputs.taxon_allocations import (
+        AllocationWitness,
+        verify_allocation,
+    )
+
+    source = SourceCategory("native", 2, ("atom",), ("cereal",))
+    targets = ("cereal", "grass")
+    witnesses = enumerate_allocations((source,), targets)
+    for witness in witnesses:
+        verify_allocation((source,), targets, witness)
+    with pytest.raises(ValueError, match="conserve"):
+        verify_allocation((source,), targets, AllocationWitness((1, 0), ((1, 0),)))
+    with pytest.raises(ValueError, match="disallowed"):
+        verify_allocation((source,), targets, AllocationWitness((1, 1), ((1, 1),)))
+    with pytest.raises(ValueError, match="do not match"):
+        verify_allocation((source,), targets, AllocationWitness((0, 2), ((2, 0),)))

@@ -138,3 +138,46 @@ def target_extrema(
         min(witnesses, key=lambda witness: witness.target_counts[target_index]),
         max(witnesses, key=lambda witness: witness.target_counts[target_index]),
     )
+
+
+def verify_allocation(
+    sources: tuple[SourceCategory, ...],
+    targets: tuple[str, ...],
+    witness: AllocationWitness,
+) -> None:
+    """Independently check one integer lineage without enumerating allocations."""
+    if (
+        not sources
+        or len({source.source_id for source in sources}) != len(sources)
+        or not targets
+        or len(set(targets)) != len(targets)
+        or any(not target.strip() for target in targets)
+    ):
+        raise ValueError("source and target identities must be nonempty and unique")
+    atoms = tuple(atom for source in sources for atom in source.source_atoms)
+    if len(set(atoms)) != len(atoms):
+        raise ValueError("overlapping source categories require prior reconciliation")
+    if len(witness.source_allocations) != len(sources) or len(
+        witness.target_counts
+    ) != len(targets):
+        raise ValueError("allocation axes do not match source and target rosters")
+    if any(type(value) is not int or value < 0 for value in witness.target_counts):
+        raise ValueError("target counts must be nonnegative integers")
+    totals = [0] * len(targets)
+    for source, row in zip(sources, witness.source_allocations, strict=True):
+        if len(row) != len(targets) or any(
+            type(value) is not int or value < 0 for value in row
+        ):
+            raise ValueError(
+                "source allocations must be nonnegative integers on the target axis"
+            )
+        if not set(source.allowed_targets).issubset(targets):
+            raise ValueError("source mapping references an undeclared target")
+        if sum(row) != source.count:
+            raise ValueError("source allocation does not conserve the native count")
+        for index, (target, value) in enumerate(zip(targets, row, strict=True)):
+            if value and target not in source.allowed_targets:
+                raise ValueError("allocation uses a disallowed target")
+            totals[index] += value
+    if tuple(totals) != witness.target_counts:
+        raise ValueError("target counts do not match source allocations")
