@@ -267,6 +267,38 @@ def test_unresolved_overlapping_claims_are_not_promoted_to_numeric_support() -> 
     ]
 
 
+def test_unresolved_claims_require_aadr_owner_in_python_and_browser() -> None:
+    from bijux_pollenomics.reporting.adna.public_outputs.chronology_comparisons import (
+        _sample_intervals,
+    )
+
+    feature = _feature()
+    feature["source_family"] = "other"
+    support = feature["sample_chronologies"][0]
+    support["chronology"].update(
+        {
+            "time_start_bp": 1000,
+            "time_end_bp": 3000,
+            "time_mean_bp": None,
+            "precision_posture": "unresolved",
+        }
+    )
+    support["source_date_claims"] = [
+        {"younger_bp": 1000, "older_bp": 2000, "datasets": ["1240k"]},
+        {"younger_bp": 1500, "older_bp": 3000, "datasets": ["ho"]},
+    ]
+    assert feature_temporal_admission(feature) == ("refused", None)
+    assert feature_occurrence_intervals(feature) == ()
+    assert _sample_intervals(feature) == ([], False)
+    observed = run_node_json(
+        template_block("function finiteTimeValue", "function pointFeatureInTimeWindow")
+        + "\nconsole.log(JSON.stringify(featureTimeAdmission("
+        + json.dumps(feature)
+        + ")));"
+    )
+    assert observed == {"status": "refused", "window": None}
+
+
 @pytest.mark.parametrize(
     "failure",
     [

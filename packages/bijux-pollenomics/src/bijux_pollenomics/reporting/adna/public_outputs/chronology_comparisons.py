@@ -135,6 +135,8 @@ def _sample_intervals(
     for support in supports:
         if not support.source_date_claims:
             continue
+        if str(payload.get("source_family", "")).casefold() != "aadr":
+            return [], False
         if (
             support.chronology.precision_posture != "sample_coverage_envelope"
             and support.chronology.as_temporal_semantics(source_family="AADR")[
@@ -143,8 +145,6 @@ def _sample_intervals(
             not in {"numeric_interval", "numeric_interval_with_caveat"}
         ):
             continue
-        if str(payload.get("source_family", "")).casefold() != "aadr":
-            return [], False
         intervals.extend(
             (claim.younger_bp, claim.older_bp) for claim in support.source_date_claims
         )
