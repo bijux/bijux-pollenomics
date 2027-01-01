@@ -11,9 +11,9 @@ from bijux_pollenomics_dev.ci.atlas_media.process_execution import CompletedComm
 from bijux_pollenomics_dev.lra_validation import live_reference
 
 
-@pytest.mark.parametrize(("exit_code", "timeout"), [(124, True), (3, False)])
-def test_fortran_probe_failure_is_bounded_and_recorded(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, exit_code: int, timeout: bool
+@pytest.mark.parametrize("outcome", ["timeout", "nonzero", "success"])
+def test_fortran_probe_is_bounded_and_recorded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, outcome: str
 ) -> None:
     repository = tmp_path / "repository"
     lock = repository / "configs/ci/lra-r-source-lock.v1.json"
@@ -34,6 +34,8 @@ def test_fortran_probe_failure_is_bounded_and_recorded(
     monkeypatch.setattr(live_reference, "__file__", str(source))
     rscript = repository / "Rscript"
     rscript.write_bytes(b"Rscript")
+    runtime = repository / "libgfortran.dylib"
+    runtime.write_bytes(b"runtime")
     output = tmp_path / "output"
     calls: list[tuple[tuple[str, ...], float]] = []
 
@@ -46,8 +48,14 @@ def test_fortran_probe_failure_is_bounded_and_recorded(
             stdout, timed_out, code = b"", False, 0
         elif len(calls) == 2:
             stdout, timed_out, code = b"4.0", False, 0
+        elif outcome == "success":
+            stdout, timed_out, code = str(runtime).encode(), False, 0
         else:
-            stdout, timed_out, code = b"partial", timeout, exit_code
+            stdout, timed_out, code = (
+                b"partial",
+                outcome == "timeout",
+                (124 if outcome == "timeout" else 3),
+            )
         return CompletedCommand(
             command,
             code,
@@ -59,7 +67,9 @@ def test_fortran_probe_failure_is_bounded_and_recorded(
         )
 
     monkeypatch.setattr(live_reference, "run_bounded_argv", run)
-    with pytest.raises(RuntimeError, match="fortran-runtime"):
+    error_type = KeyError if outcome == "success" else RuntimeError
+    error_match = "packages" if outcome == "success" else "fortran-runtime"
+    with pytest.raises(error_type, match=error_match):
         live_reference.execute(
             repository, output, repository / "R", rscript, repository / "fortran"
         )
@@ -68,7 +78,13 @@ def test_fortran_probe_failure_is_bounded_and_recorded(
     assert calls[-1][0][-1] == "-print-file-name=libgfortran.dylib"
     receipt = json.loads((output / "receipt.json").read_bytes())
     assert receipt["status"] == "failed"
-    assert receipt["commands"][-1]["timed_out"] is timeout
-    assert receipt["commands"][-1]["exit_code"] == exit_code
-    assert (output / "fortran-runtime.stdout.log").read_bytes() == b"partial"
+    assert receipt["commands"][-1]["timed_out"] is (outcome == "timeout")
+    assert receipt["commands"][-1]["exit_code"] == (
+        0 if outcome == "success" else 124 if outcome == "timeout" else 3
+    )
+    assert (output / "fortran-runtime.stdout.log").read_bytes() == (
+        str(runtime).encode() if outcome == "success" else b"partial"
+    )
     assert (output / "fortran-runtime.stderr.log").read_bytes() == b"diagnostic"
+    if outcome == "success":
+        assert str(runtime.parent) in (output / "Makevars").read_text(encoding="utf-8")
