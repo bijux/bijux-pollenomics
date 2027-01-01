@@ -6,9 +6,9 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import re
 from xml.etree import ElementTree
 
+from .consumer_duration import elapsed_seconds
 from .consumer_shards import (
     ConsumerPlan,
     _junit_cases,
@@ -74,18 +74,6 @@ def compare_results(
     return {"test_count": len(serial_cases), "skipped_count": sum(observed.values())}
 
 
-def _elapsed(case: ElementTree.Element) -> str:
-    """Read a finite nonnegative JUnit duration without rounding it."""
-    value = case.get("time")
-    if (
-        value is None
-        or len(value) > 40
-        or re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value, flags=re.ASCII) is None
-    ):
-        raise ValueError("JUnit case duration is missing or invalid")
-    return value
-
-
 def compare_timings(
     plan: ConsumerPlan, serial: bytes, shards: tuple[bytes, ...]
 ) -> tuple[dict[str, int], dict[str, object]]:
@@ -98,7 +86,7 @@ def compare_timings(
     coverage = compare_results(plan, serial, shards)
     serial_cases = list(ElementTree.fromstring(serial).iter("testcase"))
     serial_times = {
-        node: _elapsed(case)
+        node: elapsed_seconds(case)
         for node, case in zip(plan.nodes, serial_cases, strict=True)
     }
     skipped = {
@@ -115,7 +103,7 @@ def compare_timings(
             )
             if node is None:
                 raise ValueError("Shard case has no collected node identity")
-            shard_times[node] = (index, _elapsed(case))
+            shard_times[node] = (index, elapsed_seconds(case))
     identities = {
         node: hashlib.sha256(node.encode("utf-8")).hexdigest() for node in plan.nodes
     }

@@ -18,6 +18,7 @@ from xml.etree import ElementTree
 from bijux_pollenomics_dev.ci.formal.consumer_aggregation import (
     validate_distributed_results,
 )
+from bijux_pollenomics_dev.ci.formal.consumer_duration import elapsed_seconds
 from bijux_pollenomics_dev.ci.formal.consumer_shards import ConsumerPlan, parse_plan
 
 
@@ -58,15 +59,7 @@ def _read_qualified_run(
             prop = case.find("./properties/property[@name='formal_nodeid']")
             if prop is None or "value" not in prop.attrib:
                 raise ValueError("Qualified test identity is absent")
-            try:
-                elapsed = float(case.attrib["time"])
-            except (KeyError, ValueError) as error:
-                raise ValueError(
-                    "Consumer test duration is missing or invalid"
-                ) from error
-            if not 0 <= elapsed < float("inf"):
-                raise ValueError("Consumer test duration is invalid")
-            observed[prop.attrib["value"]] = elapsed
+            observed[prop.attrib["value"]] = float(elapsed_seconds(case))
     return plan, observed
 
 
