@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from fractions import Fraction
 from math import exp, expm1, isfinite
+from sys import float_info
 
 
 def _convex_value(lower: float, upper: float, upper_weight: float) -> float:
@@ -62,7 +63,7 @@ class SeasonalModel:
             )
         except OverflowError as exc:
             raise ValueError("season parameters exceed the numerical domain") from exc
-        if not all(isfinite(value) and value > 0 for value in values):
+        if not all(isfinite(value) and value >= float_info.min for value in values):
             raise ValueError("season parameters exceed the numerical domain")
         return values
 

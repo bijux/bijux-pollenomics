@@ -52,7 +52,7 @@ def _decimal_fixed(model: SeasonalModel) -> float:
         return Decimal(value.numerator) / Decimal(value.denominator)
 
     with localcontext() as context:
-        context.prec = 180
+        context.prec = 700
         a = exact(model.rate * model.duration_a)
         b = exact(model.rate * model.duration_b)
         first, second = exact(model.target_a), exact(model.target_b)
@@ -76,6 +76,7 @@ def test_equal_endpoint_targets_remain_exactly_invariant(target: F) -> None:
         (F(1, 50), F(1, 100), F(1), F(0)),
         (F(1, 10**100), F(1, 10**100), F(0), F(1)),
         (F(1, 10**100), F(1), F(1), F(0)),
+        (F(1, 10**300), F(1, 10**299), F(1), F(0)),
         (F(1000), F(1000), F(0), F(1)),
     ],
 )
@@ -87,3 +88,13 @@ def test_fixed_point_agrees_with_independent_decimal_reference(
     assert 0 <= fixed <= 1
     assert fixed == pytest.approx(_decimal_fixed(model), rel=1e-13, abs=0)
     assert model.period_map(fixed) == pytest.approx(fixed, rel=1e-13, abs=0)
+
+
+def test_subnormal_rational_exponents_are_refused_without_corrupting_mean() -> None:
+    model = SeasonalModel(F(1), F(1, 10**323), F(1, 10**320), F(1), F(0))
+    assert _decimal_fixed(model) == pytest.approx(1 / 1001, rel=1e-14)
+    assert model.mean == F(1, 1001)
+    with pytest.raises(ValueError, match="numerical domain"):
+        model.periodic_initial()
+    with pytest.raises(ValueError, match="numerical domain"):
+        model.period_map(0.0)

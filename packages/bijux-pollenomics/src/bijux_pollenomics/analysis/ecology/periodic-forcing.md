@@ -19,7 +19,9 @@ declared unit interval for admitted numerical inputs. Season weights are
 evaluated with `expm1` to retain small positive exponents. An out-of-domain
 rounding result is refused rather than silently clipped. Extremely small or
 large season exponents outside finite positive floating-point representation
-are also refused; this does not alter the exact rational orbit mean.
+or subnormal exponents are also refused because their ratio may lose material
+precision on conversion from the rational model inputs; this does not alter
+the exact rational orbit mean.
 
 The test with `r=1`, equal seasons and targets 0 and 1 has mean 1/2. Doubling
 the period while halving `r` gives the same phase-sampled values and mean,
