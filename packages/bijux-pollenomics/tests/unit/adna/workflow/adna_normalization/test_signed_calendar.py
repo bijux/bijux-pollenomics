@@ -9,6 +9,10 @@ from typing import cast
 import pytest
 
 from bijux_pollenomics.adna.domain.models import (
+    AdnaChronology,
+    AdnaCoordinate,
+    AdnaLocalityIdentity,
+    AdnaSampleIdentity,
     AdnaSampleRecord,
     AdnaSiteEvidenceRecord,
 )
@@ -236,10 +240,28 @@ def test_signed_source_bounds_do_not_enter_nonnegative_temporal_queries(
     assert admission.refusal_reason_code == "negative_bp"
     with pytest.raises(InvalidBpIntervalError):
         AdnaSampleQuery(time_start_bp=interval[0], time_end_bp=interval[1]).normalized()
-    # Only the temporal branch is exercised; all other query criteria are absent.
-    sample = cast(
-        AdnaSampleRecord,
-        SimpleNamespace(time_start_bp=interval[0], time_end_bp=interval[1]),
+    sample = AdnaSampleRecord(
+        identity=AdnaSampleIdentity("test", "sample", ("sample",)),
+        locality_identity=AdnaLocalityIdentity("test", "site", "site", None, ("site",)),
+        species_latin_name="Equus caballus",
+        species_common_name="horse",
+        source_family="test",
+        source_release="test",
+        record_modality="metadata_only",
+        review_strength="test",
+        provenance_quality="test",
+        master_id="sample",
+        group_id="group",
+        locality="site",
+        political_entity=None,
+        coordinates=AdnaCoordinate(None, None, "", ""),
+        publication="test",
+        year_first_published="",
+        full_date="",
+        chronology=AdnaChronology("signed source", interval[0], interval[1], None),
+        data_type="genome",
+        molecular_sex="U",
+        datasets=("test",),
     )
     query = AdnaSampleQuery(time_start_bp=0, time_end_bp=100).normalized()
     assert not sample_matches_query(sample, query)
