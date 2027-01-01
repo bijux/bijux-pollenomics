@@ -2,10 +2,9 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#2655](https://github.com/bijux/bijux-pollenomics/pull/2655) — Strengthen scientific claim and composition boundaries
+### [#2655](https://github.com/bijux/bijux-pollenomics/pull/2655) — Qualify reference-grade claim contexts
 
 - [#1492](https://github.com/bijux/bijux-pollenomics/issues/1492) Detect equivalent reference-grade spellings while preserving route-bound review of denials.
-- [#1246](https://github.com/bijux/bijux-pollenomics/issues/1246) Make composition mass admission independent of taxon order and report signed residuals; source-specific closure remains open.
 
 ### [#2597](https://github.com/bijux/bijux-pollenomics/pull/2597) — Secure source-register and OpenAPI dependencies
 

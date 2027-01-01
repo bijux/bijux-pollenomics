@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from itertools import chain
-from math import fsum, hypot, isqrt, ldexp, log, sqrt
+from math import fsum, hypot, isclose, isqrt, ldexp, log, sqrt
 from sys import float_info
 from typing import Literal
 
@@ -53,12 +53,10 @@ def closed_composition(values: Mapping[str, float]) -> dict[str, float]:
         raise ValidationRefusal(
             "invalid_composition", "Negative or out-of-range fractions cannot be scored"
         )
-    residual = fsum(chain(result.values(), (-1.0,)))
-    if abs(residual) > 1e-9:
+    if not isclose(sum(result.values()), 1.0, rel_tol=0, abs_tol=1e-9):
         raise ValidationRefusal(
             "unclosed_composition",
-            "Fractions must sum to one without implicit renormalization. "
-            f"Signed mass residual: {residual:.17g}",
+            "Fractions must sum to one without implicit renormalization",
         )
     return result
 
