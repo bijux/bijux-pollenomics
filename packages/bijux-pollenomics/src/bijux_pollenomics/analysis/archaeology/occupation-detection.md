@@ -12,6 +12,11 @@ at or above the threshold. Duplicate or unknown phases and inconsistent
 assignments are refused. This roster is a declared complete survey frame, not
 a source-authenticated archaeological inventory. Its detection flags do not
 turn an observed sample frequency into a known population probability.
+For this finite roster calculation only, conditional detection events are
+assumed independent Bernoulli draws at their assigned phase durations. A
+candidate whose observed flags have zero joint probability is excluded, and
+the endpoint result retains the full attaining phase assignments. This
+independence is a modeling assumption, not evidence about an actual survey.
 
 Let seasonal duration be 3 months, permanent duration 12 months, and the
 permanent threshold 12 months. Let `p` be the population fraction of

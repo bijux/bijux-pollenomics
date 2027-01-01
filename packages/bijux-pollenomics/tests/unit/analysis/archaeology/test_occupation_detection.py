@@ -72,6 +72,18 @@ def test_bound_model_to_exact_site_and_phase_roster() -> None:
     candidate = RosterCandidate(calibrated, assignments)
     bounds = roster_permanent_bounds(roster, (candidate,), observed_probability=F(1, 2))
     assert bounds.minimum == bounds.maximum == F(1, 2)
+    assert bounds.minimum_witness is candidate
+    assert bounds.maximum_witness is candidate
+    alternate = RosterCandidate(
+        calibrated,
+        (PhaseDuration("site-a", "early", 12), PhaseDuration("site-b", "early", 3)),
+    )
+    reversed_bounds = roster_permanent_bounds(
+        roster, (alternate, candidate), observed_probability=F(1, 2)
+    )
+    assert reversed_bounds.minimum_witness is alternate
+    assert reversed_bounds.maximum_witness is alternate
+    assert reversed_bounds.minimum_witness.assignments != candidate.assignments
     with pytest.raises(ValueError, match="duplicate"):
         roster_permanent_bounds(
             (roster[0], roster[0]), (candidate,), observed_probability=F(1, 2)
@@ -91,3 +103,35 @@ def test_bound_model_to_exact_site_and_phase_roster() -> None:
     wrong_fraction = RosterCandidate(model(F(0), F(1, 4), F(3, 4)), assignments)
     with pytest.raises(ValueError, match="differs"):
         roster_permanent_bounds(roster, (wrong_fraction,), observed_probability=F(1, 4))
+
+
+def test_roster_flags_exclude_zero_probability_assignments() -> None:
+    from bijux_pollenomics.analysis.archaeology.occupation_detection import (
+        PhaseDuration,
+        RosterCandidate,
+        roster_permanent_bounds,
+    )
+
+    roster = (
+        PhaseObservation("a", "phase", True),
+        PhaseObservation("b", "phase", False),
+    )
+    deterministic = model(F(1, 2), F(0), F(1))
+    impossible = RosterCandidate(
+        deterministic, (PhaseDuration("a", "phase", 3), PhaseDuration("b", "phase", 12))
+    )
+    supported = RosterCandidate(
+        deterministic, (PhaseDuration("a", "phase", 12), PhaseDuration("b", "phase", 3))
+    )
+    result = roster_permanent_bounds(
+        roster, (impossible, supported), observed_probability=F(1, 2)
+    )
+    assert result.minimum_witness is supported
+    assert result.maximum_witness is supported
+    with pytest.raises(ValueError, match="detection flags"):
+        roster_permanent_bounds(roster, (impossible,), observed_probability=F(1, 2))
+    # Both outcomes have positive probability under nondeterministic detection.
+    nondeterministic = model(F(1, 2), F(1, 4), F(3, 4))
+    uncertain = RosterCandidate(nondeterministic, impossible.assignments)
+    result = roster_permanent_bounds(roster, (uncertain,), observed_probability=F(1, 2))
+    assert result.minimum_witness is uncertain

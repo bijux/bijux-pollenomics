@@ -142,16 +142,28 @@ class RosterCandidate:
     assignments: tuple[PhaseDuration, ...]
 
 
+@dataclass(frozen=True)
+class RosterBounds:
+    """Sharp endpoints with complete, attaining phase assignments."""
+
+    minimum: Fraction
+    maximum: Fraction
+    minimum_witness: RosterCandidate
+    maximum_witness: RosterCandidate
+
+
 def roster_permanent_bounds(
     roster: tuple[PhaseObservation, ...],
     candidates: tuple[RosterCandidate, ...],
     *,
     observed_probability: Fraction,
-) -> Bounds:
+) -> RosterBounds:
     """Bound over candidates that each represent the same complete phase roster.
 
     Roster identity is not source authentication. The observed probability is
     separately supplied; individual detection flags do not establish it.
+    Detection flags are conditionally independent Bernoulli observations given
+    each candidate phase state; impossible flag patterns are excluded.
     """
     if not roster or any(not isinstance(item, PhaseObservation) for item in roster):
         raise ValueError("a nonempty physical site and phase roster is required")
@@ -165,6 +177,8 @@ def roster_permanent_bounds(
     ):
         raise ValueError("a nonempty represented candidate family is required")
     models = []
+    supported_candidates = []
+    flags = {(item.site_id, item.phase_id): item.detected for item in roster}
     for candidate in candidates:
         if not isinstance(candidate.model, OccupationModel) or any(
             not isinstance(item, PhaseDuration) for item in candidate.assignments
@@ -194,5 +208,31 @@ def roster_permanent_bounds(
             raise ValueError(
                 "candidate permanent fraction differs from its complete phase roster"
             )
-        models.append(candidate.model)
-    return permanent_bounds(tuple(models), observed_probability=observed_probability)
+        supported = True
+        for item in candidate.assignments:
+            detection = (
+                candidate.model.permanent_detection
+                if item.duration >= candidate.model.permanent_threshold
+                else candidate.model.seasonal_detection
+            )
+            detected = flags[(item.site_id, item.phase_id)]
+            if (detected and detection == 0) or (not detected and detection == 1):
+                supported = False
+                break
+        if supported:
+            models.append(candidate.model)
+            supported_candidates.append(candidate)
+    if not supported_candidates:
+        raise ValueError("no candidate supports the observed detection flags")
+    bounds = permanent_bounds(tuple(models), observed_probability=observed_probability)
+    lower = next(
+        candidate
+        for candidate in supported_candidates
+        if candidate.model == bounds.minimum_witness
+    )
+    upper = next(
+        candidate
+        for candidate in supported_candidates
+        if candidate.model == bounds.maximum_witness
+    )
+    return RosterBounds(bounds.minimum, bounds.maximum, lower, upper)
