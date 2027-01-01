@@ -1,10 +1,14 @@
+from dataclasses import replace
 from fractions import Fraction as Q
 
 import pytest
 
 from bijux_pollenomics.analysis.lra.observation.footprints.atoms import (
+    ReceiverKernel,
+    ReceiverSupport,
     coverage,
     kernel_overlap,
+    supported_kernel_overlap,
 )
 
 
@@ -40,3 +44,45 @@ def test_kernel_overlap_changes_with_fixed_geography():
 def test_missing_kernel_is_refused():
     with pytest.raises(ValueError, match="kernel densities"):
         kernel_overlap((Q(1),), None, (Q(1),))  # type: ignore[arg-type]
+
+
+def test_kernel_overlap_binds_receiver_support_units_and_period():
+    areas = (Q(1), Q(1), Q(1))
+    west = ReceiverSupport("west", "synthetic-mask", "period-a", (True, True, False))
+    east = ReceiverSupport("east", "synthetic-mask", "period-a", (False, True, True))
+    left = ReceiverKernel(
+        "west",
+        "synthetic-mask",
+        "period-a",
+        "uniform",
+        "km^-2",
+        (Q(1, 2), Q(1, 2), Q(0)),
+    )
+    right = ReceiverKernel(
+        "east",
+        "synthetic-mask",
+        "period-a",
+        "uniform",
+        "km^-2",
+        (Q(0), Q(1, 2), Q(1, 2)),
+    )
+    assert supported_kernel_overlap(areas, west, east, left, right) == Q(1, 2)
+    assert supported_kernel_overlap(areas, west, east, left, None) is None
+    tail = replace(right, version="tail", density=(Q(0), Q(1, 4), Q(3, 4)))
+    short = replace(left, version="short", density=(Q(3, 4), Q(1, 4), Q(0)))
+    assert supported_kernel_overlap(areas, west, east, short, tail) == Q(1, 4)
+    for bad in (
+        replace(left, receiver="east"),
+        replace(left, period="period-b"),
+        replace(left, geometry_revision="other"),
+        replace(left, version=""),
+        replace(left, unit="m^-2"),
+        replace(left, density=(Q(0), Q(1, 2), Q(1, 2))),
+        replace(left, density=(Q(1), Q(1), Q(0))),
+    ):
+        with pytest.raises(ValueError):
+            supported_kernel_overlap(areas, west, east, bad, right)
+    with pytest.raises(ValueError, match="period"):
+        supported_kernel_overlap(
+            areas, west, replace(east, period="period-b"), left, right
+        )
