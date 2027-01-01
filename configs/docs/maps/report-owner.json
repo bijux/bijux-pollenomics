@@ -5,7 +5,7 @@
     "path": "mkdocs.yml",
     "sha256": "77f94adfe44c96160d8b958ff1a5f74248787a196d88ec4d41b891b9da1db406"
   },
-  "resolved_config_sha256": "7cd9395a3813d7b21508c36d1d9523f734ee44e56ffaf96e07ece6593fb65037",
+  "resolved_config_sha256": "e19ee23685b655dbbd18eeea475f78aad704e289d4268fade1bd345541b42033",
   "producer_inputs": [
     {
       "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/payload.py",
