@@ -126,6 +126,8 @@ def reconcile_saved_supplement_inventory(data_root: Path) -> dict[str, object]:
                 "confirmed_no_supplements": confirmed_absence
                 and not by_doi[doi]
                 and not declared_paths,
+                "absence_claim_with_supplement_records": confirmed_absence
+                and bool(by_doi[doi] or declared_paths),
                 "available_artifact_ids": present_ids,
                 "unavailable_artifact_ids": sorted(unavailable[doi]),
                 "unavailable_declared_paths": sorted(
