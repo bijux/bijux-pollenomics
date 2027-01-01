@@ -160,6 +160,7 @@ def _build_analysis_entity_age_row(
     entity_age: dict[str, object],
     *,
     relation_identity: dict[str, int | None],
+    bounded: bool = False,
 ) -> dict[str, object]:
     """Retain source age fields without assigning an unqualified BP basis."""
     return {
@@ -176,6 +177,17 @@ def _build_analysis_entity_age_row(
         "age_older": parse_optional_int(entity_age.get("age_older")),
         "age_younger": parse_optional_int(entity_age.get("age_younger")),
         "age_range": clean_optional_text(entity_age.get("age_range")),
+        **(
+            {
+                "source_age_values": {
+                    field: copy.deepcopy(entity_age[field])
+                    for field in ("age", "age_younger", "age_older", "age_range")
+                    if field in entity_age
+                }
+            }
+            if bounded
+            else {}
+        ),
         "time_start_bp": None,
         "time_end_bp": None,
     }
