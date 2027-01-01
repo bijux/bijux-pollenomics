@@ -2,6 +2,31 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2909](https://github.com/bijux/bijux-pollenomics/pull/2909) — Certify land-use and evidence uncertainty
+
+- [#2625](https://github.com/bijux/bijux-pollenomics/issues/2625) Bound distinct and persistent cultivation footprints under finite joint histories.
+- [#2690](https://github.com/bijux/bijux-pollenomics/issues/2690) Bound continuously cultivated area with turnover and rotation witnesses.
+- [#2822](https://github.com/bijux/bijux-pollenomics/issues/2822) Certify finite labor, production and conversion capacity.
+- [#2731](https://github.com/bijux/bijux-pollenomics/issues/2731) Verify uniform stability for a synthetic shifted-equilibrium family.
+- [#2760](https://github.com/bijux/bijux-pollenomics/issues/2760) Certify a complete synthetic equilibrium branch with nonsingular Jacobians.
+- [#2650](https://github.com/bijux/bijux-pollenomics/issues/2650) Bound binary event probabilities under unknown coupling with primal and dual witnesses.
+- [#2700](https://github.com/bijux/bijux-pollenomics/issues/2700) Characterize cultivation contrasts in finite genetic and pollen observation fibers.
+- [#2765](https://github.com/bijux/bijux-pollenomics/issues/2765) Identify anchored nonnegative source factors and a nonunique control.
+- [#2676](https://github.com/bijux/bijux-pollenomics/issues/2676) Compare episodic deposition laws and optimize finite sampling designs.
+- [#2761](https://github.com/bijux/bijux-pollenomics/issues/2761) Bound synthetic fire histories under pollen and charcoal constraints.
+- [#1273](https://github.com/bijux/bijux-pollenomics/issues/1273) Constrain finite multi-period cell turnover over joint histories; source-qualified flows remain open.
+- [#1318](https://github.com/bijux/bijux-pollenomics/issues/1318) Refuse inexact Bacon rate inputs while preserving exact integer and rational inputs; source validation remains open.
+- [#1562](https://github.com/bijux/bijux-pollenomics/issues/1562) Find minimum-cardinality conflicts among finite ordered age controls; source chronology remains open.
+- [#1647](https://github.com/bijux/bijux-pollenomics/issues/1647) Check finite strict-order conflicts; archaeological identity and calibration remain open.
+- [#1588](https://github.com/bijux/bijux-pollenomics/issues/1588) Retain possible persistence starts under incomplete observations; empirical event qualification remains open.
+- [#1589](https://github.com/bijux/bijux-pollenomics/issues/1589) Separate fixed-universe components from active-edge components; source-qualified graph guarantees remain open.
+- [#1633](https://github.com/bijux/bijux-pollenomics/issues/1633) Distinguish unrelated event constraints from shared chronology dependence; source linkage remains open.
+- [#1775](https://github.com/bijux/bijux-pollenomics/issues/1775) Exhibit genetic-law nonidentification of cultivation; a Swedish place-period assessment remains open.
+- [#1778](https://github.com/bijux/bijux-pollenomics/issues/1778) Test selection-stage dependence under a finite joint law; qualified ascertainment evidence remains open.
+- [#2134](https://github.com/bijux/bijux-pollenomics/issues/2134) Bound the variance of a shared binary contrast under alternative couplings; source-specific joint draws remain open.
+
+Synthetic results are conditional on the stated models; historical source qualification and empirical interpretation remain separate.
+
 ### [#2907](https://github.com/bijux/bijux-pollenomics/pull/2907) — Bound ecological and evidence alternatives
 
 - [#2759](https://github.com/bijux/bijux-pollenomics/issues/2759) Compare short and sustained disturbance histories under a stated ecological response, sediment filter and observation error.
