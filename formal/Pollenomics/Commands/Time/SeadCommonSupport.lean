@@ -16,7 +16,7 @@ def main : IO UInt32 := do
     fromJson? json
   match input with
   | .ok requests =>
-    if requests.all (fun request => intersectionCheck request.left request.right request.reported) then
+    if !requests.isEmpty && requests.all (fun request => intersectionCheck request.left request.right request.reported) then
       IO.println "accepted"
       return 0
     else

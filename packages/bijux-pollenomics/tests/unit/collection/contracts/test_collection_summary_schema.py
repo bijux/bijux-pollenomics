@@ -95,6 +95,38 @@ def test_validator_accepts_producer_counts(tmp_path: Path) -> None:
     assert counts["collection_summary_available"] is True
 
 
+@pytest.mark.parametrize("claim_owner", ["source_provenance", "source_traceability"])
+def test_legacy_mirrored_normalized_digest_needs_hash_authority(
+    tmp_path: Path, claim_owner: str
+) -> None:
+    payload = _summary_with_counts()
+    payload.update(
+        collected_sources=["aadr"],
+        source_output_roots={"aadr": "data/aadr"},
+        source_metadata={"aadr": {"version": "v62.0"}},
+        source_hashes={"aadr": {"snapshot_sha256": "a" * 64}},
+        source_provenance={"aadr": {"version": "v62.0"}},
+        source_replacement_rules={"aadr": {"refresh_mode": "staging_swap"}},
+        source_traceability={"aadr": {"source_version": "v62.0"}},
+    )
+    # The previously supported sparse legacy receipt still has no normalized claim.
+    validate_collection_summary_payload(payload)
+    owner = payload[claim_owner]
+    assert isinstance(owner, dict)
+    owner["aadr"]["normalized_sha256"] = "b" * 64
+    path = tmp_path / "summary.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="missing hash authority.*normalized_sha256"):
+        validate_collection_summary_file(path)
+    hashes = payload["source_hashes"]
+    assert isinstance(hashes, dict)
+    hashes["aadr"]["normalized_sha256"] = "b" * 64
+    validate_collection_summary_payload(payload)
+    hashes["aadr"]["normalized_sha256"] = "c" * 64
+    with pytest.raises(ValueError, match="normalized_sha256 disagrees"):
+        validate_collection_summary_payload(payload)
+
+
 class CollectionSummarySchemaUnitTests(unittest.TestCase):
     def test_validate_collection_summary_payload_accepts_complete_payload(self) -> None:
         payload: dict[str, object] = {

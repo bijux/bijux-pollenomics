@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from copy import deepcopy
 from hashlib import sha256
+import json
 from pathlib import Path
+import sys
 from typing import Any
 
 import pytest
@@ -12,8 +14,10 @@ import pytest
 from bijux_pollenomics_dev.source_completion.capability_evidence import (
     CONTRACT,
     STAGES,
+    build,
     compare_retained_evidence,
     derive,
+    main,
 )
 
 
@@ -140,6 +144,45 @@ def test_separate_support_and_materialization(
         "partial": 1,
     }
     assert all("sha256" in row for row in report["evidence_paths"])
+
+
+@pytest.mark.parametrize(
+    "invalid", ['"source_count": 3, "source_count": 2', '"source_count": NaN']
+)
+def test_capability_build_refuses_ambiguous_or_nonfinite_source_count(
+    documents: tuple[Path, dict[str, Any], dict[str, Any]], invalid: str
+) -> None:
+    root, contract, stage = documents
+    raw = json.dumps(contract).replace('"source_count": 2', invalid, 1)
+    (root / CONTRACT).write_text(raw, encoding="utf-8")
+    (root / STAGES).write_text(json.dumps(stage), encoding="utf-8")
+    output = root / "report.json"
+    with pytest.raises(ValueError, match="(Duplicate|Nonfinite) capability evidence"):
+        build(root, output)
+    assert not output.exists()
+
+
+def test_retained_verification_refuses_ambiguous_json(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    reference = tmp_path / "reference.json"
+    reference.write_text(
+        '{"schema_version":"wrong","schema_version":"source-capability-evidence-review.v1"}',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "capability-evidence",
+            "--repository",
+            str(tmp_path),
+            "--verify-retained",
+            str(reference),
+        ],
+    )
+    with pytest.raises(ValueError, match="Duplicate capability evidence field"):
+        main()
 
 
 def test_missing_evidence_cannot_be_reported_present(

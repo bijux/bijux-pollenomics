@@ -125,6 +125,26 @@ def test_topology_audit_requires_existing_roots(tmp_path: Path) -> None:
         audit_repository_topology(tmp_path / "missing-source", tmp_path)
 
 
+def test_empty_source_cannot_be_reported_as_topology_compliant(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    tests = tmp_path / "unit"
+    source.mkdir()
+    tests.mkdir()
+    # A cached or generated Python file is not an owned source inventory.
+    _write(source / "__pycache__/artifact.py", "")
+    policy = replace(
+        repository_topology_policy(),
+        package_facades=(),
+        unit_test_domains=(),
+        source_root_files=(),
+    )
+    assert [
+        item.code for item in audit_repository_topology(source, tests, policy=policy)
+    ] == ["empty_source_inventory"]
+    with pytest.raises(ValueError, match="empty_source_inventory"):
+        assert_repository_topology(source, tests, policy=policy)
+
+
 @pytest.mark.parametrize(
     ("module_path", "statement"),
     [

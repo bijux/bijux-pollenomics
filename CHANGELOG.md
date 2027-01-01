@@ -2,6 +2,32 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2905](https://github.com/bijux/bijux-pollenomics/pull/2905) — Qualify scientific evidence and verification contracts
+
+- [#2892](https://github.com/bijux/bijux-pollenomics/issues/2892) Separate typed formal registries from execution and bind their source identity to verification receipts.
+- [#2819](https://github.com/bijux/bijux-pollenomics/issues/2819) Evaluate synthetic positive-increment chronology moments with joint covariance and numerical checks.
+- [#2705](https://github.com/bijux/bijux-pollenomics/issues/2705) Expose the information loss and interval boundaries of classified atlas colors.
+- [#2702](https://github.com/bijux/bijux-pollenomics/issues/2702) Distinguish genetic sampling laws from census density in a finite synthetic model.
+- [#2701](https://github.com/bijux/bijux-pollenomics/issues/2701) Compare effective-size sampling laws under a shared uncertain time distribution.
+- [#2708](https://github.com/bijux/bijux-pollenomics/issues/2708) Enclose conditional inventory ages and quantify background and absolute-error sensitivity.
+- [#2780](https://github.com/bijux/bijux-pollenomics/issues/2780) Bound synthetic occupation fractions with explicit phase identities and detection assumptions.
+- [#2707](https://github.com/bijux/bijux-pollenomics/issues/2707) Bound accumulation under a stated activity model and illustrate supply–focusing ambiguity.
+- [#2742](https://github.com/bijux/bijux-pollenomics/issues/2742) Test paired-tracer identification and complete-profile ambiguity in a synthetic exchange model.
+- [#2769](https://github.com/bijux/bijux-pollenomics/issues/2769) Compare marker mixtures only on matching declared core, depth and age support.
+- [#2786](https://github.com/bijux/bijux-pollenomics/issues/2786) Bound missing-source amplitude over an explicit finite pollen-response family.
+- [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485) Align duration evidence parsing; distributed performance and complete parity remain open.
+- [#1584](https://github.com/bijux/bijux-pollenomics/issues/1584) Refuse empty moment and common-support witness batches; other checker bindings remain open.
+- [#2344](https://github.com/bijux/bijux-pollenomics/issues/2344) Bound source-revision probes; broader subprocess cancellation remains open.
+- [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Require hash authority for legacy mirrored claims; authenticated receipt epochs remain open.
+- [#2341](https://github.com/bijux/bijux-pollenomics/issues/2341) Specify UTF-8 in retained reference replay; other replay surfaces remain open.
+- [#1870](https://github.com/bijux/bijux-pollenomics/issues/1870) Refuse ambiguous capability JSON; source-stage metric and rights qualification remain open.
+- [#1954](https://github.com/bijux/bijux-pollenomics/issues/1954) Refuse empty topology inventories; partial-scope coverage and existing findings remain open.
+- [#1423](https://github.com/bijux/bijux-pollenomics/issues/1423) Distinguish empty From-support from a checked witness; source-qualified accounting remains open.
+- [#1881](https://github.com/bijux/bijux-pollenomics/issues/1881) Diagnose a missing installed runtime dependency; broader release-matrix checks remain open.
+- [#2119](https://github.com/bijux/bijux-pollenomics/issues/2119) Bound presence under declared selection and detection assumptions; Swedish source qualification remains open.
+
+The synthetic examples are conditional on their stated models and do not establish historical observations, source rights or independent scientific validation.
+
 ### [#2903](https://github.com/bijux/bijux-pollenomics/pull/2903) — Preserve chronology and replay boundaries
 
 - [#1535](https://github.com/bijux/bijux-pollenomics/issues/1535) Preserve source-owned date claims in sample and locality exports, including overlapping intervals, and compare filtering of source and merged dates. Source conflicts and other chronology consumers remain to be qualified.

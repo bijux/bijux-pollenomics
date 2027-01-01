@@ -74,10 +74,46 @@ def test_certificate_tampering_refuses_before_output(tmp_path: Path) -> None:
     assert not output.exists()
 
 
+def test_utf8_certificate_is_read_under_an_ascii_locale(tmp_path: Path) -> None:
+    bundle = tmp_path / "pollen-å"
+    bundle.mkdir()
+    certificate = bundle / "certificate.json"
+    certificate.write_bytes('{"taxon":"råg"}'.encode())
+    environment = dict(os.environ)
+    environment.update(LC_ALL="C", LANG="C", PYTHONUTF8="0", PYTHONCOERCECLOCALE="0")
+    code = """
+import hashlib
+from pathlib import Path
+import sys
+from bijux_pollenomics_dev.lra_validation import reference_replay
+bundle = Path(sys.argv[1])
+reference_replay.CERTIFICATE_SHA256 = hashlib.sha256((bundle / 'certificate.json').read_bytes()).hexdigest()
+def reached(_repository):
+    raise RuntimeError('certificate decoded')
+reference_replay._replay_source_hashes = reached
+try:
+    reference_replay.replay(bundle, bundle, bundle / 'result')
+except RuntimeError as exc:
+    assert str(exc) == 'certificate decoded'
+else:
+    raise AssertionError('source identity was not reached')
+"""
+    completed = subprocess.run(
+        [sys.executable, "-c", code, str(bundle)],
+        env=environment,
+        capture_output=True,
+        check=False,
+        timeout=30,
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert not (bundle / "result").exists()
+
+
 def test_replay_report_qualifies_runtime_source_identity(tmp_path: Path) -> None:
     repository = Path(__file__).resolve().parents[4]
     environment = dict(os.environ)
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    environment.update(LC_ALL="C", LANG="C", PYTHONUTF8="0", PYTHONCOERCECLOCALE="0")
     environment["PYTHONPATH"] = os.pathsep.join(
         str(repository / path)
         for path in (
@@ -225,10 +261,12 @@ def test_noneditable_engine_matches_repository_or_refuses_foreign_bytes(
         [
             sys.executable,
             "-c",
-            "from pathlib import Path; import sys; "
-            "from bijux_pollenomics_dev.lra_validation.reference_replay "
-            "import _require_installed_engine_sources; "
-            "_require_installed_engine_sources(Path(sys.argv[1]))",
+            (
+                "from pathlib import Path; import sys; "
+                "from bijux_pollenomics_dev.lra_validation.reference_replay "
+                "import _require_installed_engine_sources; "
+                "_require_installed_engine_sources(Path(sys.argv[1]))"
+            ),
             str(repository),
         ],
         env=environment,

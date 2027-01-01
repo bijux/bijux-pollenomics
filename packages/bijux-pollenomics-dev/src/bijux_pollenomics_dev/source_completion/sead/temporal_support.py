@@ -147,7 +147,7 @@ def checked_from_screen(
 def checked_from_screens(
     inputs: list[tuple[list[tuple[int, int]], str, int]], checker: Path
 ) -> list[dict[str, object] | None]:
-    """Check every represented phase in a batch of conditional From screens."""
+    """Check represented phases; empty support supplies no executable witness."""
     results = []
     request: list[dict[str, int | bool]] = []
     checked_rows: list[tuple[dict[str, object], int, list[dict[str, int | bool]]]] = []
@@ -174,15 +174,16 @@ def checked_from_screens(
         ]
         request.extend(rows)
         checked_rows.append((result, bound, rows))
-    process = subprocess.run(
-        [str(checker)],
-        input=json.dumps(request).encode(),
-        capture_output=True,
-        timeout=30,
-        check=False,
-    )
-    if (process.returncode, process.stdout) != (0, b"accepted\n"):
-        raise ValueError("SEAD one-sided phase checker refused")
+    if request:
+        process = subprocess.run(
+            [str(checker)],
+            input=json.dumps(request).encode(),
+            capture_output=True,
+            timeout=30,
+            check=False,
+        )
+        if (process.returncode, process.stdout) != (0, b"accepted\n"):
+            raise ValueError("SEAD one-sided phase checker refused")
     for result, bound, rows in checked_rows:
         compatible = result.get("compatible")
         expected = {

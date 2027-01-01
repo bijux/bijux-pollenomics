@@ -12,7 +12,15 @@ _RUNTIME_PACKAGE = "bijux_pollenomics"
 _LOCAL_SUBMODULES = frozenset(
     {"__main__", "cli", "command_line", "reporting", "runtime_alias"}
 )
-_runtime_module = import_module(_RUNTIME_PACKAGE)
+try:
+    _runtime_module = import_module(_RUNTIME_PACKAGE)
+except ModuleNotFoundError as error:
+    if error.name != _RUNTIME_PACKAGE:
+        raise
+    raise ModuleNotFoundError(
+        "pollenomics requires the bijux-pollenomics runtime distribution",
+        name=_RUNTIME_PACKAGE,
+    ) from error
 
 install_runtime_aliases(
     alias_package=_ALIAS_PACKAGE,

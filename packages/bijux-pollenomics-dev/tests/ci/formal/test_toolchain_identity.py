@@ -196,3 +196,72 @@ def test_receipt_does_not_record_toolchain_changed_after_build_check(
     with pytest.raises(ValueError, match="changed before the build receipt"):
         gate.record_build_receipt(ROOT / "formal", build, expected_toolchain=checked)
     assert receipt.read_text() == '{"status":"running"}'
+
+
+@pytest.mark.parametrize("name", tuple(gate._REGISTRY_MODULES))
+def test_receipt_refuses_changed_registry_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    _toolchains(tmp_path, monkeypatch)
+    build = tmp_path / "build"
+    shutil.copytree(ROOT / "formal", build, ignore=shutil.ignore_patterns(".lake"))
+    output = build / ".lake/build/bin/checker"
+    output.parent.mkdir(parents=True)
+    output.write_bytes(b"compiled")
+    gate.record_build_receipt(ROOT / "formal", build)
+    original = gate._digest_file
+
+    def changed(path: Path) -> str:
+        if path == gate._REGISTRY_DIRECTORY / name:
+            return "0" * 64
+        return original(path)
+
+    monkeypatch.setattr(gate, "_digest_file", changed)
+    with pytest.raises(ValueError, match="registry changed"):
+        gate.validate_build_receipt(ROOT / "formal", build)
+
+
+def test_receipt_refuses_registry_loaded_from_another_checkout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.ci.formal import registry
+
+    _toolchains(tmp_path, monkeypatch)
+    build = tmp_path / "build"
+    shutil.copytree(ROOT / "formal", build, ignore=shutil.ignore_patterns(".lake"))
+    monkeypatch.setattr(registry, "__file__", str(tmp_path / "foreign/registry.py"))
+    with pytest.raises(ValueError, match="registry.*another checkout"):
+        gate.record_build_receipt(ROOT / "formal", build)
+
+
+def test_receipt_refuses_changed_registry_before_first_record(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _toolchains(tmp_path, monkeypatch)
+    build = tmp_path / "build"
+    shutil.copytree(ROOT / "formal", build, ignore=shutil.ignore_patterns(".lake"))
+    original = gate._digest_file
+
+    def changed(path: Path) -> str:
+        if path == gate._REGISTRY_DIRECTORY / "audits.py":
+            return "0" * 64
+        return original(path)
+
+    monkeypatch.setattr(gate, "_digest_file", changed)
+    with pytest.raises(ValueError, match="registry changed"):
+        gate.record_build_receipt(ROOT / "formal", build)
+    assert not (build / ".formal-gate-build.json").exists()
+
+
+def test_receipt_refuses_unlisted_registry_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _toolchains(tmp_path, monkeypatch)
+    build = tmp_path / "build"
+    shutil.copytree(ROOT / "formal", build, ignore=shutil.ignore_patterns(".lake"))
+    registry_dir = tmp_path / "registry"
+    shutil.copytree(gate._REGISTRY_DIRECTORY, registry_dir)
+    (registry_dir / "unexpected.py").write_text("# unexpected source\n")
+    monkeypatch.setattr(gate, "_REGISTRY_DIRECTORY", registry_dir)
+    with pytest.raises(ValueError, match="registry source inventory"):
+        gate.record_build_receipt(ROOT / "formal", build)

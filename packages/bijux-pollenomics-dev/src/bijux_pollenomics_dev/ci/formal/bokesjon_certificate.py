@@ -102,6 +102,18 @@ def _snapshot(repository: Path, build: Path) -> dict[str, Any]:
         != (repository / PREFIX / "ci/formal/gate.py").resolve()
     ):
         raise ValueError("Formal gate is loaded from another checkout")
+    registry_dir = repository / PREFIX / "ci/formal/registry"
+    if registry_dir.is_symlink() or {
+        path.relative_to(registry_dir).as_posix() for path in registry_dir.rglob("*.py")
+    } != set(gate._REGISTRY_MODULES):
+        raise ValueError("Formal registry source inventory differs")
+    for name, module in gate._REGISTRY_MODULES.items():
+        path = registry_dir / name
+        if (
+            path.is_symlink()
+            or Path(inspect.getfile(module)).resolve() != path.resolve()
+        ):
+            raise ValueError("Formal registry is loaded from another checkout")
     pilot = repository / PILOT
     if (
         not pilot.is_dir()
@@ -123,6 +135,7 @@ def _snapshot(repository: Path, build: Path) -> dict[str, Any]:
         Path("formal/Tests/Time/AgeWindowAudit.lean"),
         PREFIX / "ci/formal/bokesjon_certificate.py",
         PREFIX / "ci/formal/gate.py",
+        *(PREFIX / "ci/formal/registry" / name for name in gate._REGISTRY_MODULES),
         PREFIX / "ci/formal/axioms.py",
         PREFIX / "ci/__init__.py",
         PREFIX / "ci/formal/__init__.py",

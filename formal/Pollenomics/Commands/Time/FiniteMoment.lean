@@ -17,7 +17,7 @@ def main : IO UInt32 := do
     fromJson? value
   match input with
   | .ok rows =>
-    if rows.all (fun row => decide (0 ≤ row.gap ∧ 0 ≤ row.stddev) && screenCheck (row.gap * row.gap) (row.stddev * row.stddev) row.numerator row.denominator row.flag) then
+    if !rows.isEmpty && rows.all (fun row => decide (0 ≤ row.gap ∧ 0 ≤ row.stddev) && screenCheck (row.gap * row.gap) (row.stddev * row.stddev) row.numerator row.denominator row.flag) then
       IO.println "accepted"
       return 0
     else

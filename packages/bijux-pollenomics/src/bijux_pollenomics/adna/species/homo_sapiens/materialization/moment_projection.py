@@ -26,6 +26,7 @@ def project_conditional_date_moments(
     It never admits, replaces, or chooses a date. When supplied, the checker
     validates the exact screen arithmetic under a finite-atom conditional model;
     source identity and the probability premises are not thereby authenticated.
+    No checker is invoked when the selection supplies no moment witness.
     """
     if isinstance(selected_ids, (str, bytes)):
         raise TypeError("Selected IDs must be a roster of distinct source IDs")
@@ -89,7 +90,7 @@ def project_conditional_date_moments(
                 ),
             }
         )
-    if checker is not None:
+    if checker is not None and requests:
         result = subprocess.run(
             [str(checker)],
             input=json.dumps(requests).encode(),

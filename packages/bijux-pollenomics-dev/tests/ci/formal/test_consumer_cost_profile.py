@@ -87,6 +87,19 @@ def test_complete_evidence_produces_seconds_and_decisecond_hints(
         cost_hints([observed])
 
 
+@pytest.mark.parametrize("duration", ["1e1", "+1", " 1", "1 ", ".5", "9" * 41])
+def test_advisory_profile_rejects_durations_outside_comparison_grammar(
+    tmp_path: Path, duration: str
+) -> None:
+    make_run(tmp_path)
+    path = tmp_path / "formal-consumer-0/junit.xml"
+    suite = ElementTree.fromstring(path.read_bytes())
+    suite[0].set("time", duration)
+    path.write_bytes(ElementTree.tostring(suite))
+    with pytest.raises(ValueError, match="duration"):
+        read_run(tmp_path, head=HEAD)
+
+
 @pytest.mark.parametrize(
     "change",
     [

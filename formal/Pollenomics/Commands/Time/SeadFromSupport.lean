@@ -11,7 +11,7 @@ def main : IO UInt32 := do
     fromJson? json
   match input with
   | .ok phases =>
-    if phases.all valid then
+    if !phases.isEmpty && phases.all valid then
       IO.println "accepted"
       return 0
     else
