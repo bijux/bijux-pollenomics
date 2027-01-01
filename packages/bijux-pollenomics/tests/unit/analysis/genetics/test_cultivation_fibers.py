@@ -58,6 +58,13 @@ def test_genetic_information_need_not_identify_cultivation() -> None:
     joint = observation_fiber(law, chronology="shared clock", pollen=True, genetic=True)
     assert len(pollen.histories) == 2 and len(joint.histories) == 1
     assert pollen.cultivation_values == joint.cultivation_values == (F(0), F(1))
+    # The complete genetic law is identical under the two cultivation states.
+    for cultivation in (F(0), F(1)):
+        mass = sum((a.mass for a in law if a.cultivation == cultivation), F(0))
+        genetic_positive = sum(
+            (a.mass for a in law if a.cultivation == cultivation and a.genetic), F(0)
+        )
+        assert genetic_positive / mass == F(1, 2)
     assert joint.continuity_possible and not joint.ecological_change_forced
 
 

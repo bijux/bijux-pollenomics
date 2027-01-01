@@ -29,3 +29,10 @@ physical sample identity, selection and sequencing models, pollen data,
 shared calibrated chronology and independently justified demographic–land-use
 coupling. Genetic continuity or change does not by itself establish cultivation,
 cultural continuity, migration or causal direction.
+
+For the genetic-information-only control, each cultivation state 0 or 1 has
+the same complete genetic law `P(G=1|cultivation)=1/2`, despite different
+cultivation values. An independently justified land-use linking observation
+would be needed to distinguish them. This directly tests one conditional
+nonidentification mechanism relevant to #1775, but is not a source-qualified
+Swedish place-period account and does not establish historical causation.
