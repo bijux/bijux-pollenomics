@@ -580,3 +580,31 @@ def test_wider_longdouble_near_constant_mean_preserves_hull() -> None:
     assert np.all(mean >= closed.min(axis=0))
     assert np.all(mean <= closed.max(axis=0))
     assert abs(mean.sum() - 1) <= 1e-12
+
+
+def test_shared_ppe_changes_mean_and_contrast_variation() -> None:
+    """A shared calibration changes both sites within the same realization."""
+    counts = np.array([[9, 1], [1, 9]])
+    deposition = np.ones((2, 2))
+    indices = np.array([[0, 0], [1, 1], [0, 0], [1, 1]])
+    count_draws = np.broadcast_to(counts, (4, 2, 2)).copy()
+    productivity = np.array([[1.0, 1.0], [1.0, 1.0], [3.0, 1.0], [3.0, 1.0]])
+    result = joint_site_cover_draws(
+        counts,
+        deposition,
+        indices,
+        count_draws,
+        productivity,
+        taxon_measured=np.ones_like(counts, dtype=bool),
+    )
+    # Each repeated-site output isolates that site's response to a shared PPE.
+    first = result.cover_draws[[0, 2], 0]
+    second = result.cover_draws[[1, 3], 0]
+    np.testing.assert_allclose(first, [9 / 10, 3 / 4], rtol=0, atol=1e-15)
+    np.testing.assert_allclose(second, [1 / 10, 1 / 28], rtol=0, atol=1e-15)
+    shared_means = (first + second) / 2
+    opposed_means = (first + second[::-1]) / 2
+    shared_contrasts = first - second
+    opposed_contrasts = first - second[::-1]
+    assert np.var(shared_means) > np.var(opposed_means)
+    assert np.var(shared_contrasts) < np.var(opposed_contrasts)

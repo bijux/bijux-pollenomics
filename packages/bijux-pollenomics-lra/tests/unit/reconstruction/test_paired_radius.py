@@ -109,6 +109,27 @@ def test_pairing_changes_contrast_without_changing_marginals() -> None:
     assert same.joint_covariance[0][2] == -opposite.joint_covariance[0][2]
 
 
+def test_exact_paired_variance_depends_on_joint_draw_identity() -> None:
+    ids = (0, 1, 2, 3)
+    low = [0.25, 0.75]
+    high = [0.75, 0.25]
+    left = _ring("near", ids, [low, low, high, high])
+    joint_designs = (
+        ([low, low, high, high], Fraction(1, 12), Fraction(0)),
+        ([low, high, low, high], Fraction(0), Fraction(1, 6)),
+        ([high, high, low, low], Fraction(-1, 12), Fraction(1, 3)),
+    )
+    for right_values, cross_covariance, contrast_variance in joint_designs:
+        result = compare_paired_rings(left, _ring("far", ids, right_values))
+        assert result.joint_covariance is not None
+        assert result.contrast_covariance is not None
+        joint = result.joint_covariance
+        assert joint[0][0] == joint[2][2] == Fraction(1, 12)
+        assert joint[0][2] == cross_covariance
+        assert result.contrast_covariance[0][0] == contrast_variance
+        assert contrast_variance == joint[0][0] + joint[2][2] - 2 * joint[0][2]
+
+
 def test_selection_effect_is_not_paired_change() -> None:
     near = _ring("near", (10, 20), [[1.0, 0.0], [0.0, 1.0]])
     far = _ring(
@@ -128,6 +149,53 @@ def test_selection_effect_is_not_paired_change() -> None:
     assert a.total_shift == a.common_shift + a.right_selection - a.left_selection
     full = compare_paired_rings(near, _ring("far", (10, 20), [[1.0, 0.0], [0.0, 1.0]]))
     assert all(s.left_selection == s.right_selection == 0 for s in full.shifts)
+
+
+def test_equal_seed_does_not_align_different_random_consumption() -> None:
+    first = np.random.default_rng(42)
+    second = np.random.default_rng(42)
+    second.normal()
+    original = first.integers(0, 2**31, size=4)
+    shifted = second.integers(0, 2**31, size=4)
+    assert not np.array_equal(original, shifted)
+    repeated = np.random.default_rng(42)
+    np.testing.assert_array_equal(original, repeated.integers(0, 2**31, size=4))
+
+
+def test_success_selection_can_reverse_a_paired_contrast() -> None:
+    ids = (0, 1, 2, 3)
+    left = _ring("near", ids, [[0.75, 0.25], [0.75, 0.25], [0.25, 0.75], [0.25, 0.75]])
+    unresolved = _ring(
+        "far",
+        ids,
+        [
+            [0.5, 0.5],
+            [0.5, 0.5],
+            [float("nan"), float("nan")],
+            [float("nan"), float("nan")],
+        ],
+        ("valid", "valid", "nonfinite", "nonfinite"),
+    )
+    selected = compare_paired_rings(left, unresolved)
+    assert selected.common_draw_ids == (0, 1)
+    assert selected.shifts[0].common_shift == Fraction(-1, 4)
+    # The known left values and unit-bounded right values yield sharp bounds
+    # for hypothetical completions; failed draws are not assigned values.
+    observed_sum = Fraction(-1, 2)
+    left_unresolved_sum = Fraction(1, 2)
+    completion_bounds = (
+        (observed_sum - left_unresolved_sum) / 4,
+        (observed_sum + 2 - left_unresolved_sum) / 4,
+    )
+    assert completion_bounds == (Fraction(-1, 4), Fraction(1, 4))
+    completed = _ring("far", ids, [[0.5, 0.5], [0.5, 0.5], [0.75, 0.25], [0.75, 0.25]])
+    hypothetical = compare_paired_rings(left, completed)
+    assert hypothetical.shifts[0].common_shift == Fraction(1, 8)
+    assert (
+        completion_bounds[0]
+        <= hypothetical.shifts[0].common_shift
+        <= completion_bounds[1]
+    )
 
 
 def test_missing_ids_and_empty_common_population_are_explicit() -> None:
@@ -210,6 +278,23 @@ def _witness(values: np.ndarray, taxon: int) -> dict[str, Any]:
         "denominator": den,
         "weighted": {"weights": weights, "numerator": numerator, "denominator": den},
     }
+
+
+def test_shared_love_repeat_identity_survives_runtime_comparison() -> None:
+    result = _example()
+    account = compare_love_radii(result, "ring_1", "ring_3")
+    assert account.source_identity == result._content_identity
+    assert len(account.source_inputs) == 6
+    assert account.common_draw_ids == tuple(range(32))
+    assert account.joint_covariance is not None
+    assert account.contrast_covariance is not None
+    for shift in account.shifts:
+        assert shift.common_shift is not None
+        assert shift.right_selection is not None
+        assert shift.left_selection is not None
+        assert shift.total_shift == (
+            shift.common_shift + shift.right_selection - shift.left_selection
+        )
 
 
 def test_actual_shared_love_result_and_real_gram_checker() -> None:

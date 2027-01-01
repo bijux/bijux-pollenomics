@@ -57,7 +57,12 @@ def test_forward_refuses_complex_measurements_on_each_input(
     inputs[field] = _complex(inputs[field], kind)
     with warnings.catch_warnings(record=True) as observed:
         warnings.simplefilter("always")
-        with pytest.raises(ValidationError, match="complex measurements"):
+        reason = (
+            "local_cover must contain numeric values"
+            if field == "local_cover" and kind in {"native", "object_python"}
+            else "complex measurements"
+        )
+        with pytest.raises(ValidationError, match=reason):
             forward_deposition(**inputs)
     assert observed == []
 

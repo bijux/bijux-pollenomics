@@ -56,7 +56,10 @@ def rnorm_reveals(
             "Positive PPE sampling is impossible for a negative mean and zero SD"
         )
     for _ in range(integer(max_attempts, "max_attempts")):
-        draw = generator.normal(means, errors)
+        with np.errstate(over="ignore", invalid="ignore"):
+            draw = generator.normal(means, errors)
+        if not np.isfinite(draw).all():
+            raise ValidationError("PPE normal proposal is nonfinite")
         if np.all(draw >= 0):
             return draw
     raise ValidationError("Positive-PPE rejection sampler exceeded max_attempts")

@@ -1106,6 +1106,16 @@ identity and the selection-shift identity. The paired LOVE source test sends
 the represented common-draw joint matrix and contrast to the existing finite
 Gram checker. The host owns repeat identity, selection and encoding; these
 algebraic theorems are not themselves a runtime proof of that host.
+For a fixed finite paired population, expansion of the centered squared
+contrast gives `Var(X - Y) = Var(X) + Var(Y) - 2 Cov(X, Y)` using one
+consistent population or sample denominator. With fixed marginal populations,
+positive, zero and negative covariance respectively reduce, preserve or
+increase contrast variance relative to the independent coupling. The paired
+radius tests exercise these three exact four-draw designs, and an actual LOVE
+fixture checks retained repeat identities. Equal seeds do not establish equal
+scientific draws when the consumers advance their random streams differently;
+the tests include such a mismatch. These finite examples do not establish the
+sampling law or the ecological accuracy of the reconstruction.
 
 The following mathematical extension uses the integer-weight result proved by
 `Pollenomics.FiniteCovariance.finiteCovariance_psd`; it is not itself
