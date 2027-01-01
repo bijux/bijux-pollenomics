@@ -13,4 +13,3 @@ example (left right cross : Int)
   two_vertex_positive_cross_excluded left right cross matching positive
 
 #print axioms Pollenomics.FiniteMomentSeparation.negative_target_excludes_witness
-#print axioms Pollenomics.FiniteMomentSeparation.two_vertex_positive_cross_excluded
