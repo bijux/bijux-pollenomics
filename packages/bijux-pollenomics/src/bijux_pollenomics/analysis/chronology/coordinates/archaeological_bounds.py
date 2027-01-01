@@ -2,8 +2,8 @@
 
 from fractions import Fraction
 
-from .common_horizon import MaterialSupport, common_horizon
-from .mixture_moments import Interval
+from ..common_horizon import MaterialSupport, common_horizon
+from ..mixture_moments import Interval
 
 
 def event_support_with_termini(

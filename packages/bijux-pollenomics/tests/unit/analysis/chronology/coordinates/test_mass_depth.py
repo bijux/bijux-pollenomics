@@ -4,7 +4,7 @@ from fractions import Fraction as F
 
 import pytest
 
-from bijux_pollenomics.analysis.chronology.mass_depth import DensityFamily
+from bijux_pollenomics.analysis.chronology.coordinates.mass_depth import DensityFamily
 from bijux_pollenomics.analysis.chronology.mixture_moments import Interval
 
 

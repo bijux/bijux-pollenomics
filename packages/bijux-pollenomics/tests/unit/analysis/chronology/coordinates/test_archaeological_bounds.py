@@ -4,10 +4,10 @@ from fractions import Fraction as F
 
 import pytest
 
-from bijux_pollenomics.analysis.chronology.archaeological_bounds import (
+from bijux_pollenomics.analysis.chronology.common_horizon import MaterialSupport
+from bijux_pollenomics.analysis.chronology.coordinates.archaeological_bounds import (
     event_support_with_termini,
 )
-from bijux_pollenomics.analysis.chronology.common_horizon import MaterialSupport
 from bijux_pollenomics.analysis.chronology.mixture_moments import Interval
 
 
@@ -32,9 +32,12 @@ def test_material_offsets_and_calendar_termini_are_jointly_applied() -> None:
         interval(102, 102),
     )
     assert event_support_with_termini(samples, terminus_ante_quem=F(98)) == ()
-    assert event_support_with_termini(
-        samples, terminus_post_quem=F(101), terminus_ante_quem=F(100)
-    ) == ()
+    assert (
+        event_support_with_termini(
+            samples, terminus_post_quem=F(101), terminus_ante_quem=F(100)
+        )
+        == ()
+    )
 
 
 def test_disjoint_support_and_invalid_inputs_are_not_filled_or_inferred() -> None:

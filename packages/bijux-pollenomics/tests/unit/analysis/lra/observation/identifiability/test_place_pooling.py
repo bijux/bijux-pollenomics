@@ -2,7 +2,7 @@ from fractions import Fraction as Q
 
 import pytest
 
-from bijux_pollenomics.analysis.lra.observation.place_pooling import (
+from bijux_pollenomics.analysis.lra.observation.identifiability.place_pooling import (
     close,
     forward,
     inverse,

@@ -4,7 +4,7 @@ from fractions import Fraction as F
 
 import pytest
 
-from bijux_pollenomics.analysis.lra.observation.transport_corrections import (
+from bijux_pollenomics.analysis.lra.observation.identifiability.transport_corrections import (
     CoupledResponse,
     identify_from_calibration,
 )

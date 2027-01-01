@@ -2,7 +2,7 @@ from fractions import Fraction
 
 import pytest
 
-from bijux_pollenomics.analysis.lra.observation.logistic_normal_replicates import (
+from bijux_pollenomics.analysis.lra.observation.identifiability.logistic_normal_replicates import (
     count_law,
     numerical_pair_moment,
     shared_pair_law,
