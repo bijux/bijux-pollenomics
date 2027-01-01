@@ -163,12 +163,40 @@ def _assess_arrays(
         or len(accounting) != rings
     ):
         raise ValueError("LOVE draw accounting axes differ from retained draws")
+    try:
+        diameter = float(payload["local"]["basin"]["diameter_m"])
+        inner_radii = [float(item["inner_m"]) for item in payload["rings"][:rings]]
+        profile = payload["configuration"]["love"].get("analytical_deposition_profile")
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return "unverified_source_support_unavailable", ()
+    if (
+        profile
+        not in (
+            None,
+            "source-compatible-v1",
+            "finite-positive-v1",
+            "ordered-radial-partition-v1",
+        )
+        or not math.isfinite(diameter)
+        or diameter <= 0
+        or len(inner_radii) != rings
+        or any(not math.isfinite(value) or value < 0 for value in inner_radii)
+    ):
+        return "unverified_source_support_unavailable", ()
+    partitioned = profile == "ordered-radial-partition-v1"
     populations: list[LoveRingPopulation] = []
     incomplete = False
     for ring in range(rings):
         ring_status = [row[ring + 1] for row in statuses]
         account = accounting[ring]
         supported = set(ring_status) != {"unsupported"}
+        source_supported = (
+            inner_radii[ring] >= diameter / 2
+            if partitioned
+            else inner_radii[ring] > diameter / 2
+        )
+        if supported != source_supported:
+            raise ValueError("LOVE draw status contradicts source ring support")
         expected = LoveRingPopulation(
             f"ring_{ring + 1}",
             draws if supported else 0,
