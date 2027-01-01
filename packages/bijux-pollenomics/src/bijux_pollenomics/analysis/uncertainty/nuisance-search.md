@@ -22,6 +22,16 @@ searched outcomes with at least one success is 3/4, with ties retained, and
 the zero outcome has p-value 1. The test is conservative at α=1/2 and has
 size at most α for the complete declared null family, including α=0 or 1.
 
+For a regular identifiable-nuisance control, suppose instead that X and Y
+are independent Bernoulli(q) with common unknown q strictly between zero and
+one. The marginal distribution of Y identifies q in this stated model. Given
+X+Y=1, the two outcomes 01 and 10 have equal probability q(1−q), so a
+directional rejection on 10 has exact conditional size 1/2 for every q; its
+unconditional size q(1−q) is at most 1/4. The checker verifies this for
+several rational q values. At q=0 or q=1 the conditioning event has zero
+probability and is refused. Identifiability from the distribution does not
+mean one realized Y exactly estimates q.
+
 This is a synthetic probability table. A source-component application needs
 qualified likelihoods, sampling support, nuisance domains and the actual
 model-selection procedure. Calibrated rejection does not prove that an omitted

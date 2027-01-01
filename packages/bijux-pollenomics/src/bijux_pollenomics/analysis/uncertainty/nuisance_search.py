@@ -70,3 +70,17 @@ def rejection_probability(
         raise ValueError("Exact unit-interval p-values are required")
     _distribution(law, outcomes)
     return sum((law[x] for x in outcomes if p_values[x] <= alpha), Fraction())
+
+
+def conditional_probability(
+    law: Mapping[str, Fraction], condition: set[str], event: set[str]
+) -> Fraction:
+    """Compute an exact conditional event probability on the declared space."""
+    outcomes = set(law)
+    if not outcomes or not condition <= outcomes or not event <= outcomes:
+        raise ValueError("Condition and event must belong to a nonempty sample space")
+    _distribution(law, outcomes)
+    denominator = sum((law[x] for x in condition), Fraction())
+    if not denominator:
+        raise ValueError("The conditioning event has zero probability")
+    return sum((law[x] for x in condition & event), Fraction()) / denominator

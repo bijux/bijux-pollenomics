@@ -5,6 +5,7 @@ from fractions import Fraction as F
 import pytest
 
 from bijux_pollenomics.analysis.uncertainty.nuisance_search import (
+    conditional_probability,
     rejection_probability,
     searched_statistic,
     supremum_tail_probabilities,
@@ -38,3 +39,15 @@ def test_ties_zero_mass_and_invalid_distributions() -> None:
         supremum_tail_probabilities(stats, ({"a": F(1), "b": F(0)},))
     with pytest.raises(ValueError):
         searched_statistic(("a", "a"), ({"a": F(1)},))
+
+
+def test_regular_identifiable_nuisance_control_conditions_exactly() -> None:
+    for q in (F(1, 4), F(1, 2), F(3, 4)):
+        law = {"00": (1 - q) ** 2, "01": (1 - q) * q, "10": q * (1 - q), "11": q**2}
+        assert law["01"] + law["11"] == q  # The law of Y identifies q.
+        assert conditional_probability(law, {"01", "10"}, {"10"}) == F(1, 2)
+        assert law["10"] <= F(1, 2)  # Complete unconditional size at alpha=1/2.
+    with pytest.raises(ValueError, match="zero probability"):
+        conditional_probability(
+            {"00": F(1), "01": F(0), "10": F(0), "11": F(0)}, {"01", "10"}, {"10"}
+        )
