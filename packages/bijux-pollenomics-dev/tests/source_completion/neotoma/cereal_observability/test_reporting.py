@@ -256,3 +256,18 @@ def test_absent_cell_cannot_discard_a_supplied_value(value: object) -> None:
     result = reporting_state(present=False, value=value, convention=convention)
     assert result["status"] == "ambiguous"
     assert result["reason"] == "value_conflicts_with_absent_cell"
+
+
+def test_single_pass_endpoint_states_preserve_positive_and_unknown() -> None:
+    from bijux_pollenomics_dev.source_completion.neotoma.cereal_observability.reporting import (
+        endpoint_state,
+    )
+
+    assert (
+        endpoint_state(iter(("recorded_zero", "recorded_positive")))
+        == "reported_detection"
+    )
+    assert (
+        endpoint_state(iter(("recorded_zero", "unreported"))) == "unresolved_reporting"
+    )
+    assert endpoint_state(iter(())) == "unavailable_no_dated_samples"
