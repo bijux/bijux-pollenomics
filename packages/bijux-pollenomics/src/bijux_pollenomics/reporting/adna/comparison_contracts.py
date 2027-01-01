@@ -248,6 +248,20 @@ def _validate_denominators(
         )
         if total != partition_total:
             raise ValueError("comparison denominator does not reconcile")
+        if contract.contract_id == "animal-human-chronology-overlap":
+            support_keys = (
+                "sample_supported_human_localities",
+                "envelope_only_human_localities",
+                "sample_support_unresolved_human_localities",
+            )
+            if (
+                any(key in value for key in support_keys)
+                and sum(
+                    _non_negative_int(value.get(key), field=key) for key in support_keys
+                )
+                != value["overlapping_human_localities"]
+            ):
+                raise ValueError("sample-support overlap partition does not reconcile")
 
 
 def _comparable_right_record_denominator(

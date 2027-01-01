@@ -11,6 +11,9 @@ from bijux_pollenomics.adna.domain.models.chronology import AdnaChronology
 from bijux_pollenomics.adna.domain.models.occurrence_support import (
     AdnaSampleChronologySupport,
 )
+from bijux_pollenomics.reporting.adna.comparison_contracts import (
+    govern_animal_comparison_payload,
+)
 
 from bijux_pollenomics.reporting.adna.public_outputs.chronology_comparisons import (
     _build_animal_human_chronology_overlap,
@@ -19,6 +22,9 @@ from bijux_pollenomics.reporting.adna.public_outputs.chronology_comparisons impo
 from bijux_pollenomics.reporting.adna.public_outputs.first_appearance import (
     _build_first_appearance_by_country,
     _first_signal_bp,
+)
+from bijux_pollenomics.reporting.adna.public_outputs.rendering import (
+    _render_human_overlap_markdown,
 )
 from bijux_pollenomics.reporting.models import CountryReport
 
@@ -65,7 +71,12 @@ def test_animal_human_report_separates_envelope_and_owned_sample_support() -> No
         CountryReport,
         SimpleNamespace(
             country="Sweden",
-            localities=(human(1000), human(3000), human(2000), human(2000, owned=False)),
+            localities=(
+                human(1000),
+                human(3000),
+                human(2000),
+                human(2000, owned=False),
+            ),
         ),
     )
     result = _build_animal_human_chronology_overlap(
@@ -76,6 +87,17 @@ def test_animal_human_report_separates_envelope_and_owned_sample_support() -> No
     assert row["sample_supported_human_localities"] == 2
     assert row["envelope_only_human_localities"] == 1
     assert row["sample_support_unresolved_human_localities"] == 1
+    governed = govern_animal_comparison_payload(
+        result, contract_id="animal-human-chronology-overlap"
+    )
+    rendered = _render_human_overlap_markdown(governed)
+    assert "| 4 | 4 | 2 | 1 | 1 | 0 | 0 |" in rendered
+    assert "not biological co-occurrence" in rendered
+    row["sample_supported_human_localities"] = 3
+    with pytest.raises(ValueError, match="sample-support overlap partition"):
+        govern_animal_comparison_payload(
+            result, contract_id="animal-human-chronology-overlap"
+        )
 
 
 @pytest.mark.parametrize(
