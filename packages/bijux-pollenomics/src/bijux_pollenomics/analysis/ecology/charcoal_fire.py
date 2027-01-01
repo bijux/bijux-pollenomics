@@ -198,10 +198,14 @@ def synthetic_sensitivity_svg() -> str:
     qualified = bound(((Fraction(0), Fraction(0)),))
     if unqualified is None or qualified is None:
         raise ValueError("Synthetic sensitivity states must be compatible")
+    scale = Fraction(100) / max(unqualified[0], qualified[0], Fraction(1, 4))
+    first_height = float(unqualified[0] * scale)
+    second_height = float(qualified[0] * scale)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="480" height="190" viewBox="0 0 480 190" role="img" aria-label="Synthetic minimum fire sensitivity">
 <rect width="480" height="190" fill="white"/>
 <path d="M60 25 V140 H440" fill="none" stroke="black"/>
-<rect x="285" y="40" width="80" height="100" fill="#a83d28"/>
+<rect x="105" y="{140 - first_height:g}" width="80" height="{first_height:g}" fill="#a83d28"/>
+<rect x="285" y="{140 - second_height:g}" width="80" height="{second_height:g}" fill="#a83d28"/>
 <text x="72" y="160" font-size="13">unknown background: {unqualified[0]}</text>
 <text x="260" y="160" font-size="13">background 0: {qualified[0]}</text>
 <text x="65" y="20" font-size="13">minimum cumulative fire (synthetic units)</text>

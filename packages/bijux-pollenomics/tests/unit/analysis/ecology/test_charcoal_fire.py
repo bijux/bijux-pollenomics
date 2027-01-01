@@ -85,7 +85,10 @@ def test_background_ambiguity_and_independent_control() -> None:
         background=((F(0), F(0)),),
     )
     assert minimum_fire(after) == (F(1, 4), options[1])
-    assert "background 0: 1/4" in synthetic_sensitivity_svg()
+    figure = synthetic_sensitivity_svg()
+    assert "background 0: 1/4" in figure
+    assert 'x="105" y="140" width="80" height="0"' in figure
+    assert 'x="285" y="40" width="80" height="100"' in figure
 
 
 def test_incompatible_and_invalid_evidence_are_distinct() -> None:
