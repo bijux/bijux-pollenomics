@@ -258,7 +258,9 @@ def verify(repository: Path, result: Path) -> dict[str, Any]:
         total = 0
         for part in native_manifest["surfaces"][name]["parts"]:
             document = load(
-                _RELATIVE / part["path"], part["sha256"], exact=name == "age_claims"
+                _RELATIVE / part["path"],
+                part["sha256"],
+                exact=name in {"age_claims", "samples"},
             )
             _require(
                 len(document["rows"]) == part["row_count"],
@@ -343,6 +345,10 @@ def verify(repository: Path, result: Path) -> dict[str, Any]:
                     and native["dataset_id"]
                     == f"neotoma:dataset:{dataset['datasetid']}",
                     "Raw sample physical owner differs",
+                )
+                _require(
+                    _same_source(sample.get("depth"), native["source_depth"]),
+                    "Raw sample depth projection differs",
                 )
                 raw_ages[sid] = sample.get("ages", [])
         del document

@@ -63,7 +63,13 @@ def _raw_archive(
     root = tmp_path / owner.RAW
     root.mkdir(parents=True)
     if samples is None:
-        samples = [{"sampleid": 1, "ages": [{"age": "100.000000000000002"}]}]
+        samples = [
+            {
+                "sampleid": 1,
+                "depth": "1.000000000000002",
+                "ages": [{"age": "100.000000000000002"}],
+            }
+        ]
     part = {
         "rows": [
             {
@@ -102,6 +108,7 @@ def _raw_archive(
             "site_id": "neotoma:site:2",
             "collection_unit_id": "neotoma:collection-unit:3",
             "dataset_id": "neotoma:dataset:4",
+            "source_depth": "1.000000000000002",
         }
     }
     return owner, root, captured
@@ -137,10 +144,20 @@ def test_raw_age_index_refuses_missing_duplicate_or_foreign_sample(
     samples = (
         []
         if failure == "missing"
-        else [{"sampleid": 1, "ages": []}] * (2 if failure == "duplicate" else 1)
+        else [{"sampleid": 1, "depth": "1.000000000000002", "ages": []}]
+        * (2 if failure == "duplicate" else 1)
     )
     owner, _, captured = _raw_archive(tmp_path, monkeypatch, samples=samples)
     if failure == "foreign_owner":
         captured["neotoma:sample:1"]["site_id"] = "neotoma:site:999"
     with pytest.raises(ValueError, match="raw sample|Raw source sample|Raw sample"):
+        owner._source_age_index(tmp_path, captured, {})
+
+
+def test_raw_age_index_refuses_changed_depth_before_ordering(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owner, _, captured = _raw_archive(tmp_path, monkeypatch)
+    captured["neotoma:sample:1"]["source_depth"] = "1.0"
+    with pytest.raises(ValueError, match="Raw sample depth projection differs"):
         owner._source_age_index(tmp_path, captured, {})

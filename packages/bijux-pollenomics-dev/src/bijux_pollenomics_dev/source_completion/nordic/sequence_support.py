@@ -203,6 +203,10 @@ def _source_age_index(
                     == f"neotoma:dataset:{dataset['datasetid']}",
                     "Raw sample physical ownership differs",
                 )
+                _require(
+                    equal_native_json(sample.get("depth"), native["source_depth"]),
+                    "Raw sample depth projection differs",
+                )
                 ages = sample.get("ages", [])
                 _require(
                     isinstance(ages, list)
@@ -305,7 +309,7 @@ def _surfaces(
                 inputs,
                 part["sha256"],
                 f"Native source digest differs: {relative}",
-                exact=name == "age_claims",
+                exact=name in {"age_claims", "samples"},
             )
             _require(
                 len(document["rows"]) == part["row_count"], "Native part count differs"
