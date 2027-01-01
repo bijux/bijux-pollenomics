@@ -390,9 +390,24 @@ def _validate_collection_summary_counts(payload: Mapping[str, object]) -> None:
         require_nonnegative_count(payload[key], field=f"collection summary {key}")
 
 
+def _unique_json_members(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Reject ambiguous members before interpreting nested source evidence."""
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"collection summary contains duplicate JSON member: {key}"
+            )
+        result[key] = value
+    return result
+
+
 def validate_collection_summary_file(summary_path: Path) -> dict[str, object]:
     """Load and validate one collection-summary file."""
-    payload = json.loads(Path(summary_path).read_text(encoding="utf-8"))
+    payload = json.loads(
+        Path(summary_path).read_text(encoding="utf-8"),
+        object_pairs_hook=_unique_json_members,
+    )
     if not isinstance(payload, dict):
         raise ValueError("collection summary payload must be a JSON object")
     validate_collection_summary_payload(payload)
