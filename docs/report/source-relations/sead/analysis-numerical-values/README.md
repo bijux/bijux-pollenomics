@@ -18,7 +18,9 @@ alongside each complete raw row, source key, normalized observation ID,
 relation keys, null states, qualifier, variant flag and refusal reasons.
 All 60 typed and parent values are reported; no source null or parent parse
 failure occurs in this capture. The producer retains distinct states for
-future source-null or parse-failed rows.
+future source-null or parse-failed rows. Parent text is compared numerically
+only when it is an ASCII decimal token, optionally with a sign and exponent.
+Unsupported text is retained verbatim and reported as not comparable.
 
 The nine source value classes describe ancient DNA laboratory measurements,
 including read length, sequence coverage, endogenous content and read damage.
