@@ -6,8 +6,10 @@ probability vectors, not physical GPM or LSM kernels. For parameter t in
 family exactly when its weighted second moment equals the square of its
 weighted first moment. The final component fixes the candidate parameter.
 
-The maintained LOVE configuration selects one distance-weighting method;
-these controls make no claim that it samples a mixture of physical kernels.
+The maintained analytical LOVE preparation passes its selected
+``distance_weighting`` as ``dwm`` to ``LOVEr``, which uses that method for
+``DispersalFactorK``. These controls make no claim that it samples a mixture
+of physical kernels or that other workflows cannot perform model averaging.
 Physical realizability requires an independently qualified kernel family,
 receiver geometry, source domain and model-averaging policy.
 """
