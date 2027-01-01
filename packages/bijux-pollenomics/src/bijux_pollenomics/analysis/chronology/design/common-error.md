@@ -51,3 +51,13 @@ The maintained chronology consumer, physical age unit, date covariance,
 calibration and source-qualified control design have not been established
 for this example. These controls do not establish the uncertainty of an
 actual sediment record; coordinate #1318, #1562 and #2134.
+
+For a control `Y` added after existing data `D`, the more general scalar
+Gaussian reduction is `Cov(U,Y | D)² / Var(Y | D)` for contrast `U`, provided
+`Var(Y | D)>0` and the conditional covariance is valid. It accommodates
+shared errors only when those conditional quantities come from the actual
+joint model. As an exact counterexample to reusing the independent-noise
+formula, let `T,η` be independent standard normal variables and write
+`Y=T+ε` with `ε=T+η`. Then `Var(ε)=2`, but `Cov(T,ε)=1`;
+`Var(Y)=5` and `Cov(T,Y)=2`, so the correct reduction is `4/5`. Treating
+`ε` as independent while retaining its marginal variance gives `1/3`.

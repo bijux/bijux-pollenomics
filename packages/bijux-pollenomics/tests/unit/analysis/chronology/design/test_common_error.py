@@ -58,3 +58,24 @@ def test_direct_gaussian_conditioning_and_order_risk() -> None:
     # normal with positive variance. Each strict ordering has probability 1/2.
     probability_reversal = (1 + erf(0 / sqrt(2))) / 2
     assert probability_reversal == F(1, 2)
+
+
+def test_correlated_noise_requires_conditional_covariance() -> None:
+    from bijux_pollenomics.analysis.chronology.design.common_error import (
+        conditional_reduction,
+    )
+
+    # T and eta are independent N(0,1); Y = T + epsilon, epsilon = T + eta.
+    # Var(T)=1, Var(epsilon)=2, Cov(T,epsilon)=1, hence Var(Y)=5 and Cov(T,Y)=2.
+    assert conditional_reduction(F(1), F(5), F(2)) == F(4, 5)
+    independent_formula = reduction(
+        ((F(1), F(0)), (F(0), F(0))), (F(1), F(0)), (F(1), F(0)), F(2)
+    )
+    assert independent_formula == F(1, 3)
+    assert independent_formula != F(4, 5)
+    # Var(U|D)=1/2, Var(Y|D)=2 and Cov(U,Y|D)=1/2 gives 1/8.
+    assert conditional_reduction(F(1, 2), F(2), F(1, 2)) == F(1, 8)
+    with pytest.raises(ValueError):
+        conditional_reduction(F(1), F(1), F(2))
+    with pytest.raises(ValueError):
+        conditional_reduction(F(1), F(0), F(0))

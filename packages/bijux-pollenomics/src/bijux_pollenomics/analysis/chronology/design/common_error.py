@@ -83,3 +83,28 @@ def optimal_controls(
     values = tuple(reduction(prior, target, a, error) for a in candidates)
     best = max(values)
     return best, tuple(i for i, value in enumerate(values) if value == best)
+
+
+def conditional_reduction(
+    target_variance: Fraction, control_variance: Fraction, covariance: Fraction
+) -> Fraction:
+    """Reduce contrast variance using covariance conditional on existing data.
+
+    The supplied quantities are Var(U|D), Var(Y|D), and Cov(U,Y|D) from one
+    jointly Gaussian model. Control noise may share errors with existing data
+    or the state; callers must first calculate the corresponding conditional
+    covariance. A non-positive control variance or impossible covariance is refused.
+    """
+    if (
+        any(
+            type(x) is not Fraction
+            for x in (target_variance, control_variance, covariance)
+        )
+        or target_variance < 0
+        or control_variance <= 0
+        or covariance * covariance > target_variance * control_variance
+    ):
+        raise ValueError(
+            "a valid conditional covariance with positive control variance is required"
+        )
+    return covariance * covariance / control_variance
