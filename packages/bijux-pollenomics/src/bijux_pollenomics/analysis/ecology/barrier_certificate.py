@@ -14,7 +14,7 @@ def barrier_certificate(
     """
     if (
         any(type(v) is not Fraction for v in (left, right, growth, loss))
-        or not 0 <= left < right <= 1
+        or not 0 <= left <= right <= 1
         or growth <= 0
         or loss <= 0
     ):
