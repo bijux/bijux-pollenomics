@@ -39,3 +39,9 @@ def test_boundary_probabilities() -> None:
     for p in (Fraction(0), Fraction(1)):
         assert reported_pair_likelihood(probability=p, independent=True) == p
         assert reported_pair_likelihood(probability=p, independent=False) == p
+
+
+@pytest.mark.parametrize("model", [0, 1, "false", None])
+def test_non_boolean_dependence_model_is_refused(model: object) -> None:
+    with pytest.raises(TypeError, match="independent must be a bool"):
+        reported_pair_likelihood(probability=Fraction(1, 2), independent=model)  # type: ignore[arg-type]

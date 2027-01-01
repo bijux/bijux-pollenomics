@@ -11,6 +11,8 @@ from fractions import Fraction
 
 def reported_pair_likelihood(*, probability: Fraction, independent: bool) -> Fraction:
     """Return P(report 1 = 1, report 2 = 1) in the declared finite model."""
+    if not isinstance(independent, bool):
+        raise TypeError("independent must be a bool")
     if not isinstance(probability, Fraction) or not 0 <= probability <= 1:
         raise ValueError("probability must be a Fraction in [0, 1]")
     return probability**2 if independent else probability
