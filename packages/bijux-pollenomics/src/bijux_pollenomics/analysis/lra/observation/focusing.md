@@ -36,3 +36,12 @@ PYTHONPATH=packages/bijux-pollenomics/src python -m bijux_pollenomics.analysis.l
 Actual representativeness requires source-qualified atmospheric inputs,
 core geometry, sediment transport, chronology and export assumptions. This
 synthetic lake does not establish any observed Swedish focusing factor.
+
+For the conditional control requested by #2207, hold vegetation and its
+atmospheric deposition fixed by assumption at `D=1`. Changing only focusing
+from `f=1` to `f=2` changes modeled core accumulation from 1 to 2. This is a
+witness that a deposition-setting change can mimic a change in the sediment
+record without a change in the specified atmospheric input. It does not show
+that a real basin changed, nor that vegetation alone determines input. A
+source-qualified Swedish basin, dated hydrology, independent chronology,
+receptor history and permitted matched observations remain necessary.

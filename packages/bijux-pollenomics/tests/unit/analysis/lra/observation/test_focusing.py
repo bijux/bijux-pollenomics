@@ -35,3 +35,10 @@ def test_local_redistribution_can_differ_despite_mass_conservation() -> None:
     assert "mean 2" in synthetic_focusing_svg()
     with pytest.raises(ValueError, match="conserve"):
         lake_mass_balance((F(3), F(1)), (F(-1), F(0)), (F(1, 2), F(1, 2)))
+
+
+def test_fixed_atmospheric_input_can_change_core_accumulation() -> None:
+    states = ((F(1), F(1)), (F(1), F(2)))
+    assert minimum_focusing_deviation(F(1), states) == (F(0), states[0])
+    assert minimum_focusing_deviation(F(2), states) == (F(1), states[1])
+    assert states[0][0] == states[1][0]
