@@ -1,0 +1,49 @@
+"""Exact synthetic source-to-target taxon conservation controls."""
+
+import pytest
+
+from bijux_pollenomics.analysis.lra.inputs.taxon_allocations import (
+    SourceCategory,
+    enumerate_allocations,
+    target_extrema,
+)
+
+
+def test_split_source_and_unique_mapping_keep_integer_lineage_and_witnesses() -> None:
+    sources = (
+        SourceCategory("native-group", 2, ("atom-a",), ("cereal", "grass")),
+        SourceCategory("native-unique", 1, ("atom-b",), ("grass",)),
+    )
+    witnesses = enumerate_allocations(sources, ("cereal", "grass"))
+    assert {w.target_counts for w in witnesses} == {(0, 3), (1, 2), (2, 1)}
+    for witness in witnesses:
+        assert tuple(map(sum, witness.source_allocations)) == (2, 1)
+        assert sum(witness.target_counts) == 3
+        assert all(
+            type(value) is int for row in witness.source_allocations for value in row
+        )
+    low, high = target_extrema(witnesses, 0)
+    assert (low.target_counts[0], high.target_counts[0]) == (0, 2)
+    assert high.source_allocations == ((2, 0), (0, 1))
+
+
+def test_overlap_and_infeasible_target_constraints_are_not_silenced() -> None:
+    parent = SourceCategory("parent", 2, ("grain-a", "grain-b"), ("cereal", "grass"))
+    child = SourceCategory("child", 1, ("grain-a",), ("cereal",))
+    with pytest.raises(ValueError, match="overlapping"):
+        enumerate_allocations((parent, child), ("cereal", "grass"))
+    assert not enumerate_allocations(
+        (parent,), ("cereal", "grass"), target_bounds=((3, 3), (0, 2))
+    )
+    with pytest.raises(ValueError, match="nonempty compatible"):
+        target_extrema((), 0)
+    with pytest.raises(ValueError, match="undeclared target"):
+        enumerate_allocations((child,), ("grass",))
+    with pytest.raises(ValueError, match="nonnegative integer"):
+        SourceCategory("invalid", True, ("atom",), ("grass",))
+
+
+def test_bounded_enumeration_refuses_large_space_before_allocation() -> None:
+    source = SourceCategory("large", 100_000, ("atom",), ("a", "b", "c"))
+    with pytest.raises(ValueError, match="enumeration limit"):
+        enumerate_allocations((source,), ("a", "b", "c"))

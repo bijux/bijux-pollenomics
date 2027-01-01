@@ -44,3 +44,25 @@ with a separate exact formula. It checks boundary ties, rounded zeros, known
 and unknown totals, incompatible reports and multiple feasible counts. No
 Swedish record is claimed here: source methodology, taxon completeness and
 access must be qualified before applying this convention to a source.
+
+## Ambiguous native taxon categories
+
+A separate finite check, `taxon_allocations`, starts from declared integer
+native counts and a source-to-target relation. It enumerates integer allocations,
+retains each source-to-target row and conserves each source count. Target bounds,
+when supplied, filter this joint population; an empty result is an incompatible
+set of declared constraints, not evidence of biological absence. Source atoms
+must be disjoint: an overlapping parent and child must be reconciled before
+counting, rather than summed twice.
+
+In a synthetic example, native group `a` contains two observations that can map
+to cereal or grass, and native group `b` contains one observation mapped only
+to grass. The feasible target totals are `(0, 3)`, `(1, 2)` and `(2, 1)`.
+The cereal bounds are zero and two, each attained by a reported integer
+lineage. A fractional expectation such as one cereal from an assumed mixture
+is a derived expectation, not a recovered observation. The implementation
+refuses large enumeration spaces rather than returning partial bounds.
+
+This example does not establish a Swedish taxonomic crosswalk. Native source
+identities, overlapping category semantics and any allocation probabilities
+require separate source qualification.
