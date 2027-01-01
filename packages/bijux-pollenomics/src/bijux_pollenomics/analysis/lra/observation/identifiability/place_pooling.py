@@ -41,5 +41,9 @@ def pooled_forward(counts: tuple[Vector, ...], response: Vector) -> Vector:
     covers = tuple(inverse(source, response) for source in counts)
     n = len(covers)
     return forward(
-        (sum(x[0] for x in covers) / n, sum(x[1] for x in covers) / n), response
+        (
+            sum((x[0] for x in covers), Fraction()) / n,
+            sum((x[1] for x in covers), Fraction()) / n,
+        ),
+        response,
     )
