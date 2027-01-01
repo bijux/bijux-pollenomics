@@ -106,3 +106,17 @@ def test_missing_stop_metadata_and_impossible_paths_refuse() -> None:
         stopped_count_probability(
             probability=F(1, 2), target=2, cap=3, target_count=1, other_count=0
         )
+
+
+def test_target_above_cap_reduces_to_the_fixed_binomial_distribution() -> None:
+    fixed_distribution = {
+        count: stopped_count_probability(
+            probability=F(1, 2),
+            target=3,
+            cap=2,
+            target_count=count,
+            other_count=2 - count,
+        ).probability
+        for count in range(3)
+    }
+    assert fixed_distribution == {0: F(1, 4), 1: F(1, 2), 2: F(1, 4)}

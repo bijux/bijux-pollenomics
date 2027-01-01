@@ -36,7 +36,7 @@ def test_sequential_design_uses_its_actual_stopped_outcomes() -> None:
     fixed = CountingDesign("fixed", F(9, 10), F(9, 10), F(1), 3)
     result = evaluate_detection_design(model, sequential)
     assert result.maximum_cost == 3
-    assert 0 < result.expected_loss < F(1, 2)
+    assert result.expected_loss == F(7, 250)
     assert evaluate_detection_design(model, fixed).expected_loss <= result.expected_loss
 
 

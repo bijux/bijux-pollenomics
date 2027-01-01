@@ -54,12 +54,18 @@ Budget feasibility uses the cap times per-count cost, a worst-case expenditure;
 all equal-risk optimal designs are retained. Missing calibration is refused.
 
 In a synthetic test with equal priors, prevalence hypotheses zero and one, and
-unit error losses, no observations have risk `1/2`. A perfect one-count
-channel has risk zero if its cost fits the budget. A channel with sensitivity
-and specificity both `1/2` has risk `1/2` even after four counts because its
-observation distribution is identical under both hypotheses. With sensitivity
-and specificity `9/10`, three fixed counts have exact risk `7/250`; a separate
-path enumeration verifies it. Unequal costs and an over-budget alternative are
-checked explicitly. These are not Swedish calibration data or a universal
+unit error losses, the allocation table is:
+
+| Design | Sensitivity and specificity | Maximum cost | Expected loss |
+| --- | --- | ---: | ---: |
+| no counts | 1, 1 | 0 | 1/2 |
+| one fixed count | 1, 1 | 2 | 0 |
+| four fixed counts | 1/2, 1/2 | 4 | 1/2 |
+| three fixed counts | 9/10, 9/10 | 3 | 7/250 |
+| target two, cap three | 9/10, 9/10 | 3 | 7/250 |
+
+The `1/2` channel cannot distinguish the hypotheses even with four counts.
+A separate enumeration of fixed-length paths checks the `7/250` result.
+Unequal costs and an over-budget alternative are checked explicitly. These are not Swedish calibration data or a universal
 claim about counting: laboratory classification error, prior, costs,
 independence and admissible stopping rules require independent qualification.
