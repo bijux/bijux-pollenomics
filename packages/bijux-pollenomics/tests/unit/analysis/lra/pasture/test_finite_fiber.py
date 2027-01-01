@@ -77,6 +77,10 @@ def test_published_synthetic_table_and_figure_follow_witnesses():
         assert F(row["old_natural_open"]) == history.old[1]
         assert F(row["new_natural_open"]) == history.new[1]
         assert F(row["pasture_change"]) == history.new[0] - history.old[0]
+        assert F(row["grass_response"]) == history.grass_response
+        assert F(row["cereal_response"]) == history.cereal_response
+        assert F(row["pasture_grass"]) == history.pasture_grass
+        assert F(row["natural_grass"]) == history.natural_grass
     svg = ElementTree.parse(directory / "pasture-fiber.svg").getroot()
     assert "plus one eighth" in svg.attrib["aria-label"]
     assert "minus one eighth" in svg.attrib["aria-label"]
