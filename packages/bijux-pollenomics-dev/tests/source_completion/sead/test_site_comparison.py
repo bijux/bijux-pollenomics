@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import subprocess
 from typing import Any
 
 import pytest
@@ -104,6 +105,42 @@ def test_missing_and_unsupported_do_not_become_empty_intersections(
     assert result["sites"][0]["site_uuid"] == "a"
     assert result["sites"][0]["phases_bp"] == [(1, 3), (7, 8)]
     assert result["pairwise"][0]["common_phases_bp"] == [(3, 3), (7, 7)]
+    no_comparison = comparison.compare_site_support(
+        Path("."), ("3", "missing"), checker=Path("/usr/bin/false")
+    )
+    assert no_comparison["intersection_check"] == "no comparisons"
+    assert no_comparison["pairwise"] == []
+
+
+def test_checked_synthetic_support_requires_a_nonempty_witness(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    checker_name = os.environ.get("BIJUX_LRA_SEAD_COMMON_SUPPORT_CHECKER")
+    if not checker_name:
+        pytest.skip("Compiled SEAD common-support checker was not selected")
+    checker = Path(checker_name)
+    for raw in (b"[]", b"{", b"{}"):
+        result = subprocess.run(
+            [checker], input=raw, capture_output=True, check=False, timeout=30
+        )
+        assert (result.returncode, result.stdout) == (1, b"rejected\n")
+    monkeypatch.setattr(
+        comparison,
+        "retained",
+        lambda _: {
+            "site_source_ids": {"a": "1", "b": "2"},
+            "sites": {
+                "a": {"phases": [(1, 3), (7, 8)]},
+                "b": {"phases": [(3, 7)]},
+            },
+        },
+    )
+    checked = comparison.compare_site_support(Path("."), ("1", "2"), checker=checker)
+    assert checked["intersection_check"] == "checked"
+    assert checked["common_phases_bp"] == [(3, 3), (7, 7)]
+    monkeypatch.setattr(comparison, "_intersection", lambda _left, _right: [])
+    with pytest.raises(ValueError, match="checker refused"):
+        comparison.compare_site_support(Path("."), ("1", "2"), checker=checker)
 
 
 def test_changed_source_support_changes_the_comparison(
