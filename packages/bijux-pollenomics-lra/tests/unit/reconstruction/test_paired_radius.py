@@ -109,6 +109,27 @@ def test_pairing_changes_contrast_without_changing_marginals() -> None:
     assert same.joint_covariance[0][2] == -opposite.joint_covariance[0][2]
 
 
+def test_exact_paired_variance_depends_on_joint_draw_identity() -> None:
+    ids = (0, 1, 2, 3)
+    low = [0.25, 0.75]
+    high = [0.75, 0.25]
+    left = _ring("near", ids, [low, low, high, high])
+    joint_designs = (
+        ([low, low, high, high], Fraction(1, 12), Fraction(0)),
+        ([low, high, low, high], Fraction(0), Fraction(1, 6)),
+        ([high, high, low, low], Fraction(-1, 12), Fraction(1, 3)),
+    )
+    for right_values, cross_covariance, contrast_variance in joint_designs:
+        result = compare_paired_rings(left, _ring("far", ids, right_values))
+        assert result.joint_covariance is not None
+        assert result.contrast_covariance is not None
+        joint = result.joint_covariance
+        assert joint[0][0] == joint[2][2] == Fraction(1, 12)
+        assert joint[0][2] == cross_covariance
+        assert result.contrast_covariance[0][0] == contrast_variance
+        assert contrast_variance == joint[0][0] + joint[2][2] - 2 * joint[0][2]
+
+
 def test_selection_effect_is_not_paired_change() -> None:
     near = _ring("near", (10, 20), [[1.0, 0.0], [0.0, 1.0]])
     far = _ring(
