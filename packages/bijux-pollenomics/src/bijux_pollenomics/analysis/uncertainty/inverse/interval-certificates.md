@@ -1,6 +1,6 @@
 # Feasible-set width and inverse sensitivity
 
-Let compact metric `Θ` contain the ecological states, let `F` and the real target `q` be continuous, and let nonempty exact feasible `S⊆Θ` and nonempty compact outer `O⊆Θ` satisfy `S⊆O` and Hausdorff distance `d_H(S,O)≤ε`. Uniform continuity of `q` on compact `Θ` supplies a modulus `ω`: whenever `d(x,y)≤ε`, `|q(x)−q(y)|≤ω(ε)`. For each `x∈O`, a closest point in `S` exists, so `sup_O q≤sup_S q+ω(ε)` and `inf_O q≥inf_S q−ω(ε)`. Thus
+Let compact metric `Θ` contain the ecological states, let `F` and the real target `q` be continuous, and let nonempty compact exact feasible `S⊆Θ` and nonempty compact outer `O⊆Θ` satisfy `S⊆O` and Hausdorff distance `d_H(S,O)≤ε`. Uniform continuity of `q` on compact `Θ` supplies a modulus `ω`: whenever `d(x,y)≤ε`, `|q(x)−q(y)|≤ω(ε)`. For each `x∈O`, a closest point in `S` exists, so `sup_O q≤sup_S q+ω(ε)` and `inf_O q≥inf_S q−ω(ε)`. Thus
 
 `0 ≤ width(q(O))−width(q(S)) ≤ 2ω(ε)`.
 
