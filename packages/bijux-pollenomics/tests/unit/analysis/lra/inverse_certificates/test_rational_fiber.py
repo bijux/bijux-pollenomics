@@ -28,6 +28,8 @@ def test_real_fiber_and_physical_boundaries() -> None:
     require_rational_model("synthetic_squared_fraction")
     with pytest.raises(ValueError, match="not certified"):
         require_rational_model("transcendental_dispersal_kernel")
+    with pytest.raises(ValueError, match="not certified"):
+        response(Q(1, 2), model="transcendental_dispersal_kernel")
     assert response(Q(1)) == Q(1, 2)
     assert response(Q(1, 2)) == Q(1, 5)
     assert same_fiber(Q(1, 2), Q(1, 2))

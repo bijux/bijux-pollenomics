@@ -9,8 +9,9 @@ def require_rational_model(model: str) -> None:
         raise ValueError("response model is not certified")
 
 
-def response(x: Fraction) -> Fraction:
+def response(x: Fraction, *, model: str = "synthetic_squared_fraction") -> Fraction:
     """Evaluate x²/(1+x²) on the declared nonnegative cover interval."""
+    require_rational_model(model)
     if type(x) is not Fraction or not 0 <= x <= 1:
         raise ValueError("cover must be a rational number in [0, 1]")
     return x * x / (1 + x * x)
