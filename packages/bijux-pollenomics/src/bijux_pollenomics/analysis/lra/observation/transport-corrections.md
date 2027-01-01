@@ -29,3 +29,7 @@ Actual producer correction parameters, common physical support and independent
 PPE/transport calibrations must be established before applying this model.
 Uniqueness of a fitted parameterization is not proof that corrections are
 physically identified or that vegetation changed.
+
+The response ambiguity relates to #2542, #2566 and #2664; their ecological
+support and source-qualified calibration questions remain separate from this
+synthetic structural result.

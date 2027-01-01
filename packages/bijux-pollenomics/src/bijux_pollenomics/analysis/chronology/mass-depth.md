@@ -23,3 +23,8 @@ The envelope is sharp for this declared piecewise-constant family, not for
 unknown geological histories. A real core needs qualified dry-mass and depth
 units, density measurements, dated controls, sampling and chronology support.
 No empirical density or age for a Swedish core is asserted here.
+
+The joint age and density alternatives connect to #2554, and mass accumulation
+measurement requirements connect to #2179. Neither problem is resolved by
+this two-layer synthetic family; source qualification and uncertainty support
+remain necessary.
