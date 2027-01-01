@@ -2,6 +2,32 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2912](https://github.com/bijux/bijux-pollenomics/pull/2912) — Qualify observational identifiability and spatial evidence
+
+- [#2651](https://github.com/bijux/bijux-pollenomics/issues/2651) Verify posterior symmetry and prior-dependent symmetry breaking.
+- [#2647](https://github.com/bijux/bijux-pollenomics/issues/2647) Certify polynomial response rank and bounded-fiber identification.
+- [#2652](https://github.com/bijux/bijux-pollenomics/issues/2652) Project nuisance scores and check efficient-information controls.
+- [#2725](https://github.com/bijux/bijux-pollenomics/issues/2725) Bound forest change under jointly varying productivity.
+- [#2801](https://github.com/bijux/bijux-pollenomics/issues/2801) Bound synthetic vegetation diversity under joint pollen and productivity states.
+- [#2659](https://github.com/bijux/bijux-pollenomics/issues/2659) Prove periodic receiver averaging and a conditional convergence rate.
+- [#2804](https://github.com/bijux/bijux-pollenomics/issues/2804) Certify receiver-span recovery and bounded-cover limits.
+- [#2805](https://github.com/bijux/bijux-pollenomics/issues/2805) Bound finite corridor detection under stated receiver and noise families.
+- [#2734](https://github.com/bijux/bijux-pollenomics/issues/2734) Preserve physical area through a synthetic coordinate and raster bridge.
+- [#2729](https://github.com/bijux/bijux-pollenomics/issues/2729) Model taxon reporting and missing counts under finite source laws.
+- [#2593](https://github.com/bijux/bijux-pollenomics/issues/2593) Certify a synthetic minimax response; source-qualified kernel bounds remain open.
+- [#1425](https://github.com/bijux/bijux-pollenomics/issues/1425) Bound possible oldest owners over independent intervals; retained source proof remains open.
+- [#1633](https://github.com/bijux/bijux-pollenomics/issues/1633) Check finite stratigraphic assignments; qualified SEAD event links remain open.
+- [#1562](https://github.com/bijux/bijux-pollenomics/issues/1562) Enumerate minimal chronology-control removals; continuous source alternatives remain open.
+- [#2116](https://github.com/bijux/bijux-pollenomics/issues/2116) Distinguish missing deposition from observed absence; qualified chronology remains open.
+- [#1317](https://github.com/bijux/bijux-pollenomics/issues/1317) Bound finite common-support likelihood odds; retained dated-control replay remains open.
+- [#2160](https://github.com/bijux/bijux-pollenomics/issues/2160) Classify joint regional and local directions; Swedish paired uncertainty remains open.
+- [#2137](https://github.com/bijux/bijux-pollenomics/issues/2137) Compare grouping and response correction; Swedish panel eligibility remains open.
+- [#2180](https://github.com/bijux/bijux-pollenomics/issues/2180) Exhibit an excluded-taxon simplex fiber; source-qualified bounds remain open.
+- [#2139](https://github.com/bijux/bijux-pollenomics/issues/2139) Bound sample reassignment between windows; actual chronology assignments remain open.
+- [#2168](https://github.com/bijux/bijux-pollenomics/issues/2168) Preserve conflicting geometry witnesses across sample support; Swedish geometry remains open.
+
+Synthetic results are conditional on their declared models and do not establish historical evidence.
+
 ### [#2911](https://github.com/bijux/bijux-pollenomics/pull/2911) — Bound observational and inverse evidence
 
 - [#2825](https://github.com/bijux/bijux-pollenomics/issues/2825) Enumerate lake and calibration allocations under a joint law with shared errors.
