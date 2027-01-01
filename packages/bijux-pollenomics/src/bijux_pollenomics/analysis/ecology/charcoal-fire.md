@@ -15,11 +15,14 @@ compatible set is an incompatibility under the declared model, not a fire bound.
 For the synthetic lake, one sample and observed pollen 3/4 and charcoal 1/4,
 the complete finite candidate ledger is:
 
-| History | Chronology | Fire | Climate loss | Charcoal background | Jointly compatible |
-| --- | --- | ---: | ---: | ---: | --- |
-| no-fire | joint-a | 0 | 1/4 | 1/4 | yes |
-| fire | joint-b | 1/4 | 0 | 0 | yes |
+| History | Chronology | Fire | Climate loss | Background | Pollen only | With charcoal |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| no-fire | joint-a | 0 | 1/4 | 1/4 | yes | yes |
+| fire | joint-b | 1/4 | 0 | 0 | yes | yes |
+| quiet-no-fire | joint-c | 0 | 1/4 | 0 | yes | no |
 
+Without charcoal all three histories are admitted. The stated charcoal value
+excludes the quiet-no-fire history but not the no-fire background alternative.
 Thus without independently qualified background, the sharp lower bound is
 zero, attained by the no-fire state. Conditioning on an independently known
 zero background excludes that state and makes the lower bound 1/4 in this
