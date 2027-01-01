@@ -29,7 +29,11 @@ def difference_bounds(
         raise ValueError("named complete exact joint states are required")
     if len({s.identity for s in states}) != len(states):
         raise ValueError("scenario identities must be distinct")
-    pairs = tuple((s.first - s.second, s.identity) for s in states)
+    pairs: list[tuple[Fraction, str]] = []
+    for state in states:
+        if state.first is None or state.second is None:
+            raise ValueError("complete joint states are required")
+        pairs.append((state.first - state.second, state.identity))
     low = min(pairs)
     high = max(pairs)
     return low[0], high[0], low[1], high[1]
