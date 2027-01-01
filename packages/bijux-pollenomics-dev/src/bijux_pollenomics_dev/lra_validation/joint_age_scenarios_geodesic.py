@@ -70,8 +70,17 @@ CURRENT_EVENT_INPUT_PINS = {
     historical.PROP
     + "event_estimation.py": "44756f7e8b6f290c752c9652b81ab474e5f0faf1bed49cc82d1d0514184d053a"
 }
+# The current account uses resolvable source links; the historical pin above
+# remains the identity of the original scientific account.
+CURRENT_DOCUMENTATION_PINS = {
+    historical.REPORT
+    + "README.md": "ef412618215856e27aa643316300c63171fce942ec316d797386e00f998da82b"
+}
 GEODESIC_PINS = (
-    GEODESIC_REFERENCE_PINS | CURRENT_PAIR_SEARCH_PINS | CURRENT_EVENT_INPUT_PINS
+    GEODESIC_REFERENCE_PINS
+    | CURRENT_PAIR_SEARCH_PINS
+    | CURRENT_EVENT_INPUT_PINS
+    | CURRENT_DOCUMENTATION_PINS
 )
 
 CURRENT_REPORT_SHA256 = (

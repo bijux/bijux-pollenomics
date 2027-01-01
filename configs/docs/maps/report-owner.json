@@ -3,28 +3,28 @@
   "site_url": "https://bijux.io/bijux-pollenomics/",
   "config": {
     "path": "mkdocs.yml",
-    "sha256": "dce5032448913949fd34d6708d5b51033e35655d98959c6b71e3392e29501c53"
+    "sha256": "77f94adfe44c96160d8b958ff1a5f74248787a196d88ec4d41b891b9da1db406"
   },
-  "resolved_config_sha256": "6ca3f4404ffbd970b1b4ab6ef6bc2eb98aae4225b3f7a16ae118777fb64c6def",
+  "resolved_config_sha256": "e19ee23685b655dbbd18eeea475f78aad704e289d4268fade1bd345541b42033",
   "producer_inputs": [
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/payload.py",
+      "path": "configs/docs/maps/retained-atlas-recipe/producer/payload.py",
       "sha256": "7148efe83f86235d58e91b87a8d9c9448adfcaa16f3c48858d909446a040af9b"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/template.py",
+      "path": "configs/docs/maps/retained-atlas-recipe/producer/template.py",
       "sha256": "73f483a1f7ed4abe46e466c062433c3621e9016774a6f9bb71ea70470babda52"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/render.py",
+      "path": "configs/docs/maps/retained-atlas-recipe/producer/render.py",
       "sha256": "ac6ec6b5ef27140db5c35ab0cbeeb9813e9e654e685c9f0921e543e9d265aa12"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/document.html",
+      "path": "configs/docs/maps/retained-atlas-recipe/templates/document.html",
       "sha256": "f29b9d0f285c3525193cd0e2d327ffc3cb165e7ff9b0b19e5e1a80cc7b53d2c3"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/edge-display.js",
+      "path": "configs/docs/maps/retained-atlas-recipe/controllers/edge-display.js",
       "sha256": "eca72ad92c1d861a031ee8b512862f530b22581fb159ca544c7198a6e1c227d0"
     },
     {
@@ -36,15 +36,15 @@
       "sha256": "150989e6360a6e547243d88e149614ae928a46ef774e886eaeec1ede9ff08421"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/selection-empty-state.js",
+      "path": "configs/docs/maps/retained-atlas-recipe/controllers/selection-empty-state.js",
       "sha256": "9173cae4e6294836b45cdc7ec0db993abe4a3f905836b383e8e6578973d55dd1"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/relation-summary.js",
+      "path": "configs/docs/maps/retained-atlas-recipe/controllers/relation-summary.js",
       "sha256": "50b9badbb6887037b1e0329f1b9f17ad1708464bd8561a2f8528b9e604470688"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/relation-time-summary.js",
+      "path": "configs/docs/maps/retained-atlas-recipe/controllers/relation-time-summary.js",
       "sha256": "29a54a5447947fa55719a833c5629b1cd025e4a661b0e3441da81da127bd0989"
     },
     {
@@ -60,27 +60,27 @@
       "sha256": "84d415f3dbe6bd42c82dd9e9359a0600d5d3f2d1b1dde90e9d8b62b613b1ba0a"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/search-index.js",
+      "path": "configs/docs/maps/retained-atlas-recipe/controllers/search-index.js",
       "sha256": "de0b9cc9b7d5c2978d7ee8c1dd6b9008600c9cc559bfad0feacf9840cafd72b5"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/chronology-diagram.js",
+      "path": "configs/docs/maps/retained-atlas-recipe/controllers/chronology-diagram.js",
       "sha256": "d461f4a09645fdfa39afaf96daa0b1c7dc0a7fda50a47c98309af11454f59082"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/pollen-diagram.js",
+      "path": "configs/docs/maps/retained-atlas-recipe/controllers/pollen-diagram.js",
       "sha256": "0a86301556ef562643cdb6c077cebd89fbef8670ee70daf4d8e37fa428bd4086"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/pollen-age-axis.js",
+      "path": "configs/docs/maps/retained-atlas-recipe/controllers/pollen-age-axis.js",
       "sha256": "f36c625acf011ce2537bb91bee02993cc055b1cc3bbf0d9d0a17c7be27e6c35a"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/pollen-small-multiples.js",
+      "path": "configs/docs/maps/retained-atlas-recipe/controllers/pollen-small-multiples.js",
       "sha256": "2a43c863329eaa648310981a758b5f7b36eaf354d1f50e36065570cb1269ca48"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/focused-source-signal.js",
+      "path": "configs/docs/maps/retained-atlas-recipe/controllers/focused-source-signal.js",
       "sha256": "2541ffb4fccfb096bb2cf7f04ec24aa08b0a977052f77273369d4c54b33ef101"
     },
     {
@@ -88,23 +88,23 @@
       "sha256": "b61e44eab94460798f575c6dd36ffb2c5727e14a58f0d738ea8a44ceb62a5a0a"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/source-record-details-factory.js",
+      "path": "configs/docs/maps/retained-atlas-recipe/controllers/source-record-details-factory.js",
       "sha256": "36a76bd26adabd204bda74061c1357560f31e9dc9d472a5f38a4012f0e11c187"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/source-record-details.js",
+      "path": "configs/docs/maps/retained-atlas-recipe/controllers/source-record-details.js",
       "sha256": "713669dd6cddaf9ccfd982bc3cc2f2c4580e0f4746540120b08b5a29337a43d9"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/source-record-export.js",
+      "path": "configs/docs/maps/retained-atlas-recipe/controllers/source-record-export.js",
       "sha256": "733d6c172381f2d9555cb7bf4290f48e97d8bc8dceb57b3697676d97e78ce43b"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/url-state.js",
+      "path": "configs/docs/maps/retained-atlas-recipe/controllers/url-state.js",
       "sha256": "7f112ee6e727d3e51058724f2c80af9b610890ce793110f6404562800d2be682"
     },
     {
-      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/index-transport.js",
+      "path": "configs/docs/maps/retained-atlas-recipe/controllers/index-transport.js",
       "sha256": "debbabe66a2595fcded8870394aacd74b90547a768869f2943080dcc40b49b27"
     },
     {
@@ -116,7 +116,7 @@
       "sha256": "9f9a29740c56ec64dc089e50d57514071146fc3945a90d3e3b270dedfb5e722b"
     },
     {
-      "path": "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_pollen_sequences.py",
+      "path": "configs/docs/maps/retained-atlas-recipe/scientific-source/swedish_pollen_sequences.py",
       "sha256": "c9eb2626e972f4b545c2c9521cc67da48614db7d27d1a40265209cbfd6681481"
     }
   ],
@@ -3802,11 +3802,11 @@
       "bootstrap_id": "atlas-static-bootstrap",
       "bootstrap_sha256": "e020626cabbbcef3c3f9cc2fa45d86dac43cf36c4f8378679ae29db22d5c14f5",
       "recipe": {
-        "template": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/document.html",
+        "template": "configs/docs/maps/retained-atlas-recipe/templates/document.html",
         "expansions": [
           {
             "token": "__EDGE_DISPLAY_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/edge-display.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/edge-display.js"
           },
           {
             "token": "__RELATION_EVENT_DEFINITION_CONTROLLER__",
@@ -3818,15 +3818,15 @@
           },
           {
             "token": "__SELECTION_EMPTY_STATE_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/selection-empty-state.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/selection-empty-state.js"
           },
           {
             "token": "__RELATION_SUMMARY_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/relation-summary.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/relation-summary.js"
           },
           {
             "token": "__RELATION_TIME_SUMMARY_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/relation-time-summary.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/relation-time-summary.js"
           },
           {
             "token": "__SCIENTIFIC_PICKER_CONTROLLER__",
@@ -3842,27 +3842,27 @@
           },
           {
             "token": "__SEARCH_INDEX_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/search-index.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/search-index.js"
           },
           {
             "token": "__CHRONOLOGY_DIAGRAM_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/chronology-diagram.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/chronology-diagram.js"
           },
           {
             "token": "__POLLEN_DIAGRAM_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/pollen-diagram.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/pollen-diagram.js"
           },
           {
             "token": "__POLLEN_AGE_AXIS_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/pollen-age-axis.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/pollen-age-axis.js"
           },
           {
             "token": "__POLLEN_SMALL_MULTIPLES_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/pollen-small-multiples.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/pollen-small-multiples.js"
           },
           {
             "token": "__POLLEN_FOCUSED_SIGNAL_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/focused-source-signal.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/focused-source-signal.js"
           },
           {
             "token": "__SELECTION_EXPORT_CONTROLLER__",
@@ -3870,19 +3870,19 @@
           },
           {
             "token": "__SOURCE_RECORD_DETAILS_FACTORY__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/source-record-details-factory.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/source-record-details-factory.js"
           },
           {
             "token": "__SOURCE_RECORD_DETAILS_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/source-record-details.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/source-record-details.js"
           },
           {
             "token": "__SOURCE_RECORD_EXPORT_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/source-record-export.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/source-record-export.js"
           },
           {
             "token": "__URL_STATE_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/url-state.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/url-state.js"
           },
           {
             "token": "__NATIVE_LRA_CONTROLLER__",
@@ -3963,14 +3963,14 @@
           }
         },
         "external_runtime": {
-          "producer": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/render.py",
+          "producer": "configs/docs/maps/retained-atlas-recipe/producer/render.py",
           "loader_symbol": "_RUNTIME_LOADER",
           "helper_factory_symbol": "_EVIDENCE_FACTORY",
           "helper_markers": [
             "_EVIDENCE_BEGIN",
             "_EVIDENCE_END"
           ],
-          "controller_source": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/index-transport.js"
+          "controller_source": "configs/docs/maps/retained-atlas-recipe/controllers/index-transport.js"
         }
       },
       "providers": {
@@ -4389,11 +4389,11 @@
       "bootstrap_id": "atlas-static-bootstrap",
       "bootstrap_sha256": "10f959c978097e47145c8b53792cf24443e03d216c49f208356624d4b5ec1924",
       "recipe": {
-        "template": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/document.html",
+        "template": "configs/docs/maps/retained-atlas-recipe/templates/document.html",
         "expansions": [
           {
             "token": "__EDGE_DISPLAY_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/edge-display.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/edge-display.js"
           },
           {
             "token": "__RELATION_EVENT_DEFINITION_CONTROLLER__",
@@ -4405,15 +4405,15 @@
           },
           {
             "token": "__SELECTION_EMPTY_STATE_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/selection-empty-state.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/selection-empty-state.js"
           },
           {
             "token": "__RELATION_SUMMARY_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/relation-summary.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/relation-summary.js"
           },
           {
             "token": "__RELATION_TIME_SUMMARY_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/relation-time-summary.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/relation-time-summary.js"
           },
           {
             "token": "__SCIENTIFIC_PICKER_CONTROLLER__",
@@ -4429,27 +4429,27 @@
           },
           {
             "token": "__SEARCH_INDEX_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/search-index.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/search-index.js"
           },
           {
             "token": "__CHRONOLOGY_DIAGRAM_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/chronology-diagram.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/chronology-diagram.js"
           },
           {
             "token": "__POLLEN_DIAGRAM_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/pollen-diagram.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/pollen-diagram.js"
           },
           {
             "token": "__POLLEN_AGE_AXIS_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/pollen-age-axis.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/pollen-age-axis.js"
           },
           {
             "token": "__POLLEN_SMALL_MULTIPLES_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/pollen-small-multiples.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/pollen-small-multiples.js"
           },
           {
             "token": "__POLLEN_FOCUSED_SIGNAL_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/focused-source-signal.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/focused-source-signal.js"
           },
           {
             "token": "__SELECTION_EXPORT_CONTROLLER__",
@@ -4457,19 +4457,19 @@
           },
           {
             "token": "__SOURCE_RECORD_DETAILS_FACTORY__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/source-record-details-factory.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/source-record-details-factory.js"
           },
           {
             "token": "__SOURCE_RECORD_DETAILS_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/source-record-details.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/source-record-details.js"
           },
           {
             "token": "__SOURCE_RECORD_EXPORT_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/source-record-export.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/source-record-export.js"
           },
           {
             "token": "__URL_STATE_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/url-state.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/url-state.js"
           },
           {
             "token": "__NATIVE_LRA_CONTROLLER__",
@@ -4550,14 +4550,14 @@
           }
         },
         "external_runtime": {
-          "producer": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/render.py",
+          "producer": "configs/docs/maps/retained-atlas-recipe/producer/render.py",
           "loader_symbol": "_RUNTIME_LOADER",
           "helper_factory_symbol": "_EVIDENCE_FACTORY",
           "helper_markers": [
             "_EVIDENCE_BEGIN",
             "_EVIDENCE_END"
           ],
-          "controller_source": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/index-transport.js"
+          "controller_source": "configs/docs/maps/retained-atlas-recipe/controllers/index-transport.js"
         }
       },
       "providers": {
@@ -6276,11 +6276,11 @@
       "bootstrap_id": "atlas-static-bootstrap",
       "bootstrap_sha256": "b12a3dc431daf4fd0de9d80e0a53c6691c322ebb13e16c3eaa1a3d4f01cb7a6b",
       "recipe": {
-        "template": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/document.html",
+        "template": "configs/docs/maps/retained-atlas-recipe/templates/document.html",
         "expansions": [
           {
             "token": "__EDGE_DISPLAY_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/edge-display.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/edge-display.js"
           },
           {
             "token": "__RELATION_EVENT_DEFINITION_CONTROLLER__",
@@ -6292,15 +6292,15 @@
           },
           {
             "token": "__SELECTION_EMPTY_STATE_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/selection-empty-state.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/selection-empty-state.js"
           },
           {
             "token": "__RELATION_SUMMARY_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/relation-summary.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/relation-summary.js"
           },
           {
             "token": "__RELATION_TIME_SUMMARY_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/relation-time-summary.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/relation-time-summary.js"
           },
           {
             "token": "__SCIENTIFIC_PICKER_CONTROLLER__",
@@ -6316,27 +6316,27 @@
           },
           {
             "token": "__SEARCH_INDEX_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/search-index.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/search-index.js"
           },
           {
             "token": "__CHRONOLOGY_DIAGRAM_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/chronology-diagram.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/chronology-diagram.js"
           },
           {
             "token": "__POLLEN_DIAGRAM_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/pollen-diagram.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/pollen-diagram.js"
           },
           {
             "token": "__POLLEN_AGE_AXIS_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/pollen-age-axis.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/pollen-age-axis.js"
           },
           {
             "token": "__POLLEN_SMALL_MULTIPLES_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/pollen-small-multiples.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/pollen-small-multiples.js"
           },
           {
             "token": "__POLLEN_FOCUSED_SIGNAL_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/focused-source-signal.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/focused-source-signal.js"
           },
           {
             "token": "__SELECTION_EXPORT_CONTROLLER__",
@@ -6344,19 +6344,19 @@
           },
           {
             "token": "__SOURCE_RECORD_DETAILS_FACTORY__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/source-record-details-factory.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/source-record-details-factory.js"
           },
           {
             "token": "__SOURCE_RECORD_DETAILS_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/source-record-details.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/source-record-details.js"
           },
           {
             "token": "__SOURCE_RECORD_EXPORT_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/source-record-export.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/source-record-export.js"
           },
           {
             "token": "__URL_STATE_CONTROLLER__",
-            "path": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/url-state.js"
+            "path": "configs/docs/maps/retained-atlas-recipe/controllers/url-state.js"
           },
           {
             "token": "__NATIVE_LRA_CONTROLLER__",
@@ -6437,14 +6437,14 @@
           }
         },
         "external_runtime": {
-          "producer": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/render.py",
+          "producer": "configs/docs/maps/retained-atlas-recipe/producer/render.py",
           "loader_symbol": "_RUNTIME_LOADER",
           "helper_factory_symbol": "_EVIDENCE_FACTORY",
           "helper_markers": [
             "_EVIDENCE_BEGIN",
             "_EVIDENCE_END"
           ],
-          "controller_source": "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/assets/index-transport.js"
+          "controller_source": "configs/docs/maps/retained-atlas-recipe/controllers/index-transport.js"
         }
       },
       "providers": {
@@ -6549,12 +6549,12 @@
       "output": "public/nordic-atlas/index.html",
       "source": {
         "path": "docs/public/nordic-atlas/index.md",
-        "sha256": "a6bfaf65956ce7679a4abc147a9716faa69cfe89f90aee81d3c3fa0fd3850575"
+        "sha256": "e54c5a90029157388d288cbefe022d229ae291ab3948f10e30089cafa8f33a67"
       },
       "reports": [
         "report/regions/nordic/nordic_map.html"
       ],
-      "built_html_sha256": "bf38e6643928483ca67b4cf6e2ec67a74bc0ca896b126cfed758523616db1a8b"
+      "built_html_sha256": "6dd62f5c2c9a49e9063e404c3f6a4b009d41ec6fee5dd3dc7b7146e47f2c55cc"
     }
   ],
   "reader_purpose": {

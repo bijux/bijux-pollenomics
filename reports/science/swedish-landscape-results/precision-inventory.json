@@ -195,7 +195,7 @@
       "precision_sources": [
         {
           "path": "docs/report/pollen-reconstruction/swedish-observed-lake-panels/README.md",
-          "sha256": "1fcb344abfc8dc3f704c0e64590785975582334eee8475bad3817cdf63451ff9"
+          "sha256": "de5f1c189417bcb014aafcf5ae3e9c101c18968366f83b3d621918ee1865e41e"
         },
         {
           "path": "docs/report/pollen-reconstruction/swedish-observed-lake-panels/report.json",
@@ -1372,7 +1372,7 @@
     "docs/report/pollen-reconstruction/swedish-observed-common-panel/physical-factor-qualification.json": "963119da1911603ecf4ae5df5cc65be619813905205be2110d673143c4156526",
     "docs/report/pollen-reconstruction/swedish-observed-common-panel/published-model-comparison.json": "7cfede17b61e33067c156927bb425c75eb733c5f203f63aa6bf9cf38db06f9fd",
     "docs/report/pollen-reconstruction/swedish-observed-common-panel/report.json": "009e9d5613fa4adec6b887e5c20c7a78d406bbe2ac93deef2e73b48618ee2330",
-    "docs/report/pollen-reconstruction/swedish-observed-lake-panels/README.md": "1fcb344abfc8dc3f704c0e64590785975582334eee8475bad3817cdf63451ff9",
+    "docs/report/pollen-reconstruction/swedish-observed-lake-panels/README.md": "de5f1c189417bcb014aafcf5ae3e9c101c18968366f83b3d621918ee1865e41e",
     "docs/report/pollen-reconstruction/swedish-observed-lake-panels/physical-factor-qualification.json": "dfc8c695279e1887cb532aec677198dd479934853c8a7dce6f6a5b92a30a51c1",
     "docs/report/pollen-reconstruction/swedish-observed-lake-panels/published-model-comparison.json": "9fd22af053f8bca83ca4a39e435a8603f303a6b0372301c42d6348e921137aed",
     "docs/report/pollen-reconstruction/swedish-observed-lake-panels/report.json": "a68d112c80202cb2b97245434a2cfe01af8f8f71733141f54768c711388ff7c2",

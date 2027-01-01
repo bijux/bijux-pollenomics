@@ -42,7 +42,7 @@ def main() -> None:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     manifest = json.loads(Path(__file__).with_name("downloads.json").read_text())
-    base = json.loads((ROOT / ".bijux/shared/bijux-docs/security/policy.json").read_text())
+    base = json.loads((module.shared_root() / "security/policy.json").read_text())
     head = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
     committed = module.committed_hashes(ROOT, head, [r["source"] for r in manifest["files"]])
     destination = ROOT / "artifacts/docs-publication/download-controls"

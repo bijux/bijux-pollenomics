@@ -31,7 +31,7 @@ match at site 28857 among 68 evaluated points and 84 workbook sequences; nine
 of the 77 selected sites have no point and remain unevaluated. The checker
 verifies the represented equality and candidate roster under the supplied host
 encoding. It does not verify haversine arithmetic, geographic uncertainty,
-source rights or physical core identity. See the [formal account](../../../../../formal/README.md#source-point-coincidence)
+source rights or physical core identity. See the [formal account](https://github.com/bijux/bijux-pollenomics/blob/c1ca7b83112d25ab987b7433db4442d334d66afa/formal/README.md#source-point-coincidence)
 for the assumptions and how to build the checker.
 
 With a gate-owned Lean build at `LEAN_BUILD_ROOT`, the source-bound consumer

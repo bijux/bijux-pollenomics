@@ -67,21 +67,16 @@ jobs:
           PYTHONPATH: packages/bijux-pollenomics-dev/src
         run: python3 -m bijux_pollenomics_dev.ci.scientific_reading.workflow
 
-      - name: Admit exact documentation standards
+      - name: Admit exact documentation UI source
         shell: bash
         run: |
           set -euo pipefail
-          accepted_ref="$(cat .github/standards/bijux-docs.sha)"
-          [[ "$accepted_ref" =~ ^[0-9a-f]{40}$ ]]
-          source_root="$PWD/artifacts/accepted-standard"
-          mkdir -p "$source_root"
-          git -C "$source_root" init --quiet
-          git -C "$source_root" remote add origin https://github.com/bijux/bijux-std.git
-          git -C "$source_root" fetch --quiet --depth 1 origin "$accepted_ref"
-          git -C "$source_root" checkout --quiet --detach FETCH_HEAD
-          test "$(git -C "$source_root" rev-parse HEAD)" = "$accepted_ref"
-          echo "BIJUX_STD_ROOT=$source_root" >> "$GITHUB_ENV"
-          echo "BIJUX_STD_REF=$accepted_ref" >> "$GITHUB_ENV"
+          ui_ref="$(cat .github/standards/bijux-ui.sha)"
+          [[ "$ui_ref" =~ ^[0-9a-f]{40}$ ]]
+          export BIJUX_UI_REF="$ui_ref" BIJUX_UI_ROOT="$PWD/artifacts/accepted-ui/$ui_ref"
+          bash .bijux/shared/bijux-checks/scripts/materialize-ui-source.sh
+          echo "BIJUX_UI_ROOT=$BIJUX_UI_ROOT" >> "$GITHUB_ENV"
+          echo "BIJUX_UI_REF=$BIJUX_UI_REF" >> "$GITHUB_ENV"
 
       - name: Locate hosted Chromium
         id: browser
@@ -117,7 +112,7 @@ jobs:
       - name: Check native report configuration
         env:
           PYTHONPATH: packages/bijux-pollenomics/src:packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics-lra/src:packages/pollenomics/src
-        run: artifacts/docs/publication/python/bin/python .bijux/shared/bijux-docs/security/render_publication.py --config mkdocs.yml --site-dir artifacts/docs/site --site-url https://bijux.io/bijux-pollenomics/ --interactive-report-owner configs/docs/maps/report-owner.json --preflight
+        run: artifacts/docs/publication/python/bin/python ${{ env.BIJUX_UI_ROOT }}/v1/shared/bijux-docs/security/render_publication.py --config mkdocs.yml --site-dir artifacts/docs/site --site-url https://bijux.io/bijux-pollenomics/ --interactive-report-owner configs/docs/maps/report-owner.json --preflight
 
       - name: Build and verify the production-site artifact
         id: publication

@@ -80,7 +80,7 @@ includes both cross-window terms. Each component is symmetric and positive
 semidefinite in exact arithmetic; sums of each closed taxon block vanish
 because the corresponding Jacobian columns sum to zero.
 
-The [source-bound comparison](../../../../packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/source_observed_panels/test_joint_covariance_gram.py)
+The [source-bound comparison](https://github.com/bijux/bijux-pollenomics/blob/c1ca7b83112d25ab987b7433db4442d334d66afa/packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/source_observed_panels/test_joint_covariance_gram.py)
 uses two retained KRAG Betula/Ulmus window count vectors, an explicitly
 hypothetical unit deposition and an explicitly declared correlated PPE
 covariance. It calls the actual marginal and joint APIs, including a reused

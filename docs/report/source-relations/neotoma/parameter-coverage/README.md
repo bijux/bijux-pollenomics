@@ -55,7 +55,7 @@ literal parameter panel accounts for 139 grains, leaving 1,699 outside the
 panel. Eight panel labels are reported in the window. The ninth remains
 unreported. The coverage denominator is all reported pollen NISP for those
 owners; a terrestrial sum or ecological reconstruction requires separate
-evidence. [Bussjösjön panel eligibility](../../../../../reports/science/pollen-reconstruction/bussjosjon-panel-eligibility/README.md)
+evidence. [Bussjösjön panel eligibility](https://github.com/bijux/bijux-pollenomics/blob/c1ca7b83112d25ab987b7433db4442d334d66afa/reports/science/pollen-reconstruction/bussjosjon-panel-eligibility/README.md)
 
 Use the private panel bundle and the same authorized source arguments as its
 producer. The maintained reader reruns the source-use checks and reopens the
