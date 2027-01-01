@@ -53,8 +53,11 @@ def test_invalid_inputs_and_missing_support() -> None:
         validate_moments(HALF, None)
     with pytest.raises(ValueError, match="simplex grid"):
         is_separating_certificate(
-            iter(VERTICES), HALF, QUARTERS, (F(0), F(0), F(0), F(0), F(-1), F(0), F(0))
-        )  # type: ignore[arg-type]
+            iter(VERTICES),  # type: ignore[arg-type]
+            HALF,
+            QUARTERS,
+            (F(0), F(0), F(0), F(0), F(-1), F(0), F(0)),
+        )
 
 
 def test_certificate_is_bound_to_declared_source_and_ordered_axes() -> None:
