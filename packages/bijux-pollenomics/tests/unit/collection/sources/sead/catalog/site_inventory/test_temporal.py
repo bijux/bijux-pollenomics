@@ -252,3 +252,61 @@ def test_bp_zero_and_valid_encoded_dates_are_unchanged() -> None:
     assert _interval_from_relative_age_label("CAL_2000_AD") == (-50, -50)
     assert _interval_from_relative_age_label("CAL_1_BC") == (1950, 1950)
     assert _interval_from_relative_age_label("CAL_1242_AD-") is None
+
+
+@pytest.mark.parametrize("field", ["age", "error_younger", "error_older"])
+@pytest.mark.parametrize("fraction", [100.4, 100.5, 100.6, "100.5"])
+def test_bounded_geochronology_preserves_fraction_and_refuses_integer_interval(
+    field: str, fraction: object
+) -> None:
+    from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.chronology_records import (
+        _build_geochronology_row,
+        _geochronology_interval,
+    )
+    from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.refresh import (
+        refresh_sead_repository_rows,
+    )
+
+    source: dict[str, object] = {
+        "geochron_id": 1,
+        "analysis_entity_id": 2,
+        "age": 1000,
+        "error_younger": 20,
+        "error_older": 30,
+    }
+    source[field] = fraction
+    assert _geochronology_interval(source, bounded=True) is None
+    row = _build_geochronology_row(
+        source, interval=None, uncertainty={}, relation_identity={}, bounded=True
+    )
+    assert row[field] == fraction
+    site = {"site_id": 1, "geochronology_rows": [row]}
+    refresh_sead_repository_rows([site], bounded=True)
+    assert row[field] == fraction
+    assert (row["time_start_bp"], row["time_end_bp"]) == (None, None)
+
+
+def test_bounded_geochronology_retains_exact_integral_interval() -> None:
+    from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.chronology_records import (
+        _geochronology_interval,
+    )
+
+    assert _geochronology_interval(
+        {"age": 1000, "error_younger": 20.0, "error_older": 30}, bounded=True
+    ) == (980, 1030)
+
+
+@pytest.mark.parametrize("missing_field", ["error_older", "error_younger"])
+@pytest.mark.parametrize("value", [None, True, "not-an-error"])
+def test_bounded_geochronology_does_not_infer_zero_uncertainty(
+    missing_field: str, value: object
+) -> None:
+    from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.chronology_records import (
+        _geochronology_interval,
+    )
+
+    source: dict[str, object] = {"age": 1000, "error_younger": 20, "error_older": 30}
+    source[missing_field] = value
+    assert _geochronology_interval(source, bounded=True) is None
+    source[missing_field] = 0
+    assert _geochronology_interval(source, bounded=True) is not None

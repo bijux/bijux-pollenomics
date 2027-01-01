@@ -108,7 +108,9 @@ def project_site_chronology(
             {},
         )
         interval = _geochronology_interval(
-            geochronology_row, uncertainty_label=uncertainty.get("label")
+            geochronology_row,
+            uncertainty_label=uncertainty.get("label"),
+            bounded=bounded,
         )
         if not site_id:
             continue
@@ -117,6 +119,7 @@ def project_site_chronology(
                 geochronology_row,
                 interval=interval,
                 uncertainty=uncertainty,
+                bounded=bounded,
                 relation_identity=_analysis_entity_relation_identity(
                     analysis_entity_id,
                     physical_sample_id_by_analysis_entity_id=relations.physical_sample_by_analysis_entity,
