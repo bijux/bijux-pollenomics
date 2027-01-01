@@ -16,6 +16,15 @@ from bijux_pollenomics_dev.ci.atlas_media.process_execution import run_bounded_a
 from bijux_pollenomics_dev.ci.lra_reference.sources import verify_archive
 
 
+def _write_makevars(path: Path, fortran: Path, library_dir: Path) -> None:
+    """Record native tool paths with a stable text encoding and newline."""
+    path.write_text(
+        f"FC = {fortran}\nF77 = {fortran}\nFLIBS = -L{library_dir} -lgfortran -lquadmath\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
 def execute(
     repository: Path,
     output: Path,
@@ -34,7 +43,7 @@ def execute(
     cache = output / "sources"
     cache.mkdir()
     lock_path = repository / "configs/ci/lra-r-source-lock.v1.json"
-    lock = json.loads(lock_path.read_text())
+    lock = json.loads(lock_path.read_text(encoding="utf-8"))
     current_inputs = sorted(
         set((repository / "packages/bijux-pollenomics-lra/src").rglob("*.py"))
         | set(
@@ -77,7 +86,9 @@ def execute(
 
     def save() -> None:
         (output / "receipt.json").write_text(
-            json.dumps(report, indent=2, allow_nan=False) + "\n"
+            json.dumps(report, indent=2, allow_nan=False) + "\n",
+            encoding="utf-8",
+            newline="\n",
         )
 
     def command(name: str, argv: tuple[str, ...], timeout: int = 300) -> bytes:
@@ -140,9 +151,7 @@ def execute(
         if not libfortran.is_file():
             raise ValueError("Fortran runtime library absent")
         makevars = output / "Makevars"
-        makevars.write_text(
-            f"FC = {fortran}\nF77 = {fortran}\nFLIBS = -L{libfortran.parent} -lgfortran -lquadmath\n"
-        )
+        _write_makevars(makevars, fortran, libfortran.parent)
         environment["R_MAKEVARS_USER"] = str(makevars)
         report["makevars_sha256"] = hashlib.sha256(makevars.read_bytes()).hexdigest()
         report["fortran_runtime_sha256"] = hashlib.sha256(
@@ -196,7 +205,9 @@ def execute(
             "install-disqover",
             (str(r), "CMD", "INSTALL", "--library=" + str(library), str(archive)),
         )
-        (library / "disqover/SOURCE_SHA256").write_text(reference["sha256"] + "\n")
+        (library / "disqover/SOURCE_SHA256").write_text(
+            reference["sha256"] + "\n", encoding="utf-8", newline="\n"
+        )
         loaded = dict(
             line.split("\t")
             for line in command(
