@@ -229,6 +229,10 @@ def _geochronology_interval(
         return None
     error_older = parse_optional_int(geochronology_row.get("error_older")) or 0
     error_younger = parse_optional_int(geochronology_row.get("error_younger")) or 0
+    if bounded and (error_older < 0 or error_younger < 0):
+        # A signed error is not an established uncertainty magnitude. Retain
+        # its source value without manufacturing a closed interval.
+        return None
     return normalize_bp_interval(max(0, age - error_younger), age + error_older)
 
 

@@ -17,6 +17,7 @@ from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.service im
     populate_sead_site_inventory_from_reader,
 )
 from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.source_data.table_readers import (
+    ApiSeadTableReader,
     MappingSeadTableReader,
 )
 from bijux_pollenomics.collection.sources.sead.evidence.normalization.chronology_claims import (
@@ -141,3 +142,67 @@ def test_open_qualifier_remains_open_even_with_recorded_errors() -> None:
     row = site["geochronology_rows"][0]
     assert (row["error_younger"], row["error_older"]) == (50, 50)
     assert (row["time_start_bp"], row["time_end_bp"]) == (None, None)
+
+
+@pytest.mark.parametrize("route", ["api", "mapping"])
+@pytest.mark.parametrize(
+    ("error_younger", "error_older", "expected"),
+    [
+        (-10, 20, (None, None)),
+        (10, -20, (None, None)),
+        (0, 0, (1200, 1200)),
+        (10, 20, (1190, 1220)),
+    ],
+)
+def test_bounded_geochronology_refuses_signed_error_magnitudes(
+    route: str,
+    error_younger: int,
+    error_older: int,
+    expected: tuple[int | None, int | None],
+) -> None:
+    tables = _tables()
+    for table in (
+        "tbl_relative_dates",
+        "tbl_analysis_entity_ages",
+        "tbl_analysis_dating_ranges",
+        "tbl_dendro_dates",
+    ):
+        tables[table] = []
+    tables["tbl_geochronology"][0].update(
+        age=1200,
+        error_younger=error_younger,
+        error_older=error_older,
+        dating_uncertainty_id=None,
+    )
+    sites = deepcopy(tables["tbl_sites"])
+    if route == "mapping":
+        populate_sead_site_inventory_from_reader(
+            sites, reader=MappingSeadTableReader(tables), bounded=True
+        )
+    else:
+
+        def fetch(
+            url: str, *, params: object, headers: dict[str, str], timeout: float
+        ) -> object:
+            del params, timeout
+            return (
+                deepcopy(tables.get(url.rsplit("/", 1)[-1], []))
+                if int(headers["Range"].split("-", 1)[0]) == 0
+                else []
+            )
+
+        populate_sead_site_inventory_from_reader(
+            sites, reader=ApiSeadTableReader(fetch), bounded=True
+        )
+    site = sites[0]
+    row = site["geochronology_rows"][0]
+    assert (row["error_younger"], row["error_older"]) == (error_younger, error_older)
+    assert (row["time_start_bp"], row["time_end_bp"]) == expected
+    claim = normalize_sead_chronology_claims(
+        [site], provenance_record_id="fixture", build_id="fixture"
+    )[0]
+    assert claim["chronology_eligibility"] == "refused"
+    assert (site["numeric_time_start_bp"], site["numeric_time_end_bp"]) == (None, None)
+    refresh_sead_repository_rows(sites, bounded=True)
+    assert (row["time_start_bp"], row["time_end_bp"]) == expected
+    assert (row["error_younger"], row["error_older"]) == (error_younger, error_older)
