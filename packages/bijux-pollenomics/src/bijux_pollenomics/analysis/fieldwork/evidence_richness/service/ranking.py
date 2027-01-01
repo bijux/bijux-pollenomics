@@ -130,7 +130,7 @@ def _rank_candidate_score_rows(
         ) -> tuple[object, ...]:
             band = _band_score_for_radius(row["band_scores"], radius_km=selected_radius)
             priority = band_tiebreaker(row["candidate"], band, row["aggregate_score"])
-            return ordering(band.total_score, priority)
+            return (*ordering(band.total_score, priority), row["candidate"].lake_token)
 
         ordered = sorted(rows, key=band_order)
         for rank, row in enumerate(ordered, start=1):
@@ -140,9 +140,12 @@ def _rank_candidate_score_rows(
             )
     ordered_rows = sorted(
         rows,
-        key=lambda row: ordering(
-            row["aggregate_score"],
-            aggregate_tiebreaker(row["candidate"], row["band_scores"]),
+        key=lambda row: (
+            *ordering(
+                row["aggregate_score"],
+                aggregate_tiebreaker(row["candidate"], row["band_scores"]),
+            ),
+            row["candidate"].lake_token,
         ),
     )
     return tuple(

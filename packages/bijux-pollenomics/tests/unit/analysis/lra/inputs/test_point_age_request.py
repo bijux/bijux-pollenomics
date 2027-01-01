@@ -516,6 +516,70 @@ def test_native_request_accepts_closed_bounds_at_both_endpoints(
         validate_request(request, input_root=tmp_path)
 
 
+@pytest.mark.parametrize(
+    ("field", "literal", "admitted"),
+    [
+        ("ageyounger", "5409.9999999999999", True),
+        ("ageyounger", "5410.0", True),
+        ("ageyounger", "5410.0000000000001", False),
+        ("ageolder", "5409.9999999999999", False),
+        ("ageolder", "5410.0", True),
+        ("ageolder", "5410.0000000000001", True),
+    ],
+)
+def test_native_exact_bounds_contain_source_point_before_narrowing(
+    tmp_path: Path, field: str, literal: str, admitted: bool
+) -> None:
+    request = source_request(tmp_path)
+    path = tmp_path / "raw_snapshot.txt"
+    source = json.loads(path.read_text())
+    owners = source["rows"][0]["site"]["collectionunit"]["dataset"]["samples"]
+    bounds = [[5410, 5410], [5500, 5590]]
+    for owner, (younger, older) in zip(owners, bounds, strict=True):
+        owner["ages"][0].update(ageyounger=younger, ageolder=older)
+    raw = (
+        json.dumps(source)
+        .replace(f'"{field}": 5410', f'"{field}": {literal}', 1)
+        .encode()
+    )
+    path.write_bytes(raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    sample = request["regional"]["samples"][0]
+    sample["age_bounds_status"] = "reported"
+    sample["reported_age_bounds_bp"] = bounds
+    destination = tmp_path / "point-product"
+    if admitted:
+        validate_request(request, input_root=tmp_path)
+        product = run_lra_request(request, input_root=tmp_path, destination=destination)
+        manifest = read_lra_product(
+            product.directory, expected_manifest_sha256=product.manifest_sha256
+        ).manifest()
+        assert manifest["chronology_posture"] == (
+            "conditional_point_membership_reported_bounds_not_propagated"
+        )
+        from tests.unit.reporting.lra_products.support import geometry_fixture
+
+        geometry_path = tmp_path / "point-geometry.json"
+        geometry_path.write_text(
+            json.dumps(geometry_fixture(product.directory, request))
+        )
+        report = render_lra_report(
+            product.directory,
+            expected_manifest_sha256=product.manifest_sha256,
+            geometry_path=geometry_path,
+            expected_geometry_sha256=hashlib.sha256(
+                geometry_path.read_bytes()
+            ).hexdigest(),
+            destination=tmp_path / "point-report",
+        )
+        rows = json.loads((report.directory / "model-estimates.json").read_bytes())
+        assert rows and all(row["reported_age_bounds_bp"] == bounds for row in rows)
+    else:
+        with pytest.raises(LRARefusal, match="native point.*bounds"):
+            run_lra_request(request, input_root=tmp_path, destination=destination)
+        assert not destination.exists()
+
+
 @pytest.mark.parametrize("reverse", [False, True])
 @pytest.mark.parametrize("claim", ["native", "bounds", "both"])
 def test_synthetic_point_series_refuses_source_claims_on_every_row(

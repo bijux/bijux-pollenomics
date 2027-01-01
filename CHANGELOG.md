@@ -2,6 +2,13 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2733](https://github.com/bijux/bijux-pollenomics/pull/2733) — Protect Swedish reconstruction input boundaries
+
+- [#2533](https://github.com/bijux/bijux-pollenomics/issues/2533) Refuse unusable productivity draws before sampling pollen.
+- [#2387](https://github.com/bijux/bijux-pollenomics/issues/2387) Compare native point ages and reported bounds before narrowing.
+- [#2532](https://github.com/bijux/bijux-pollenomics/issues/2532) Stabilize tied lake ranks by owner; the retained nonempty-rank comparison remains open.
+- [#2534](https://github.com/bijux/bijux-pollenomics/issues/2534) Record and withhold contradictory animal ownership; a source-qualified count-only case remains open.
+
 ### [#2655](https://github.com/bijux/bijux-pollenomics/pull/2655) — Qualify reference-grade claim contexts
 
 - [#1492](https://github.com/bijux/bijux-pollenomics/issues/1492) Detect equivalent reference-grade spellings while preserving route-bound review of denials.

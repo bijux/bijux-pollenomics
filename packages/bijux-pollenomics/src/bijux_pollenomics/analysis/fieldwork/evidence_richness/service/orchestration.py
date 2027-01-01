@@ -42,6 +42,10 @@ def build_sweden_lake_evidence_richness_report(
         report.methodology["pollen_coordinate_review"] = (
             context.pollen_coordinate_review
         )
+        if context.animal_sample_ownership_refusals:
+            report.methodology["animal_sample_ownership_refusals"] = (
+                context.animal_sample_ownership_refusals
+            )
         return report
 
     svar_candidate_path = (
