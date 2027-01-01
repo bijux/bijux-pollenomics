@@ -151,15 +151,29 @@ def test_selection_effect_is_not_paired_change() -> None:
     assert all(s.left_selection == s.right_selection == 0 for s in full.shifts)
 
 
+def test_equal_seed_does_not_align_different_random_consumption() -> None:
+    first = np.random.default_rng(42)
+    second = np.random.default_rng(42)
+    second.normal()
+    original = first.integers(0, 2**31, size=4)
+    shifted = second.integers(0, 2**31, size=4)
+    assert not np.array_equal(original, shifted)
+    repeated = np.random.default_rng(42)
+    np.testing.assert_array_equal(original, repeated.integers(0, 2**31, size=4))
+
+
 def test_success_selection_can_reverse_a_paired_contrast() -> None:
     ids = (0, 1, 2, 3)
-    left = _ring(
-        "near", ids, [[0.75, 0.25], [0.75, 0.25], [0.25, 0.75], [0.25, 0.75]]
-    )
+    left = _ring("near", ids, [[0.75, 0.25], [0.75, 0.25], [0.25, 0.75], [0.25, 0.75]])
     unresolved = _ring(
         "far",
         ids,
-        [[0.5, 0.5], [0.5, 0.5], [float("nan"), float("nan")], [float("nan"), float("nan")]],
+        [
+            [0.5, 0.5],
+            [0.5, 0.5],
+            [float("nan"), float("nan")],
+            [float("nan"), float("nan")],
+        ],
         ("valid", "valid", "nonfinite", "nonfinite"),
     )
     selected = compare_paired_rings(left, unresolved)
@@ -174,12 +188,14 @@ def test_success_selection_can_reverse_a_paired_contrast() -> None:
         (observed_sum + 2 - left_unresolved_sum) / 4,
     )
     assert completion_bounds == (Fraction(-1, 4), Fraction(1, 4))
-    completed = _ring(
-        "far", ids, [[0.5, 0.5], [0.5, 0.5], [0.75, 0.25], [0.75, 0.25]]
-    )
+    completed = _ring("far", ids, [[0.5, 0.5], [0.5, 0.5], [0.75, 0.25], [0.75, 0.25]])
     hypothetical = compare_paired_rings(left, completed)
     assert hypothetical.shifts[0].common_shift == Fraction(1, 8)
-    assert completion_bounds[0] <= hypothetical.shifts[0].common_shift <= completion_bounds[1]
+    assert (
+        completion_bounds[0]
+        <= hypothetical.shifts[0].common_shift
+        <= completion_bounds[1]
+    )
 
 
 def test_missing_ids_and_empty_common_population_are_explicit() -> None:
@@ -262,6 +278,23 @@ def _witness(values: np.ndarray, taxon: int) -> dict[str, Any]:
         "denominator": den,
         "weighted": {"weights": weights, "numerator": numerator, "denominator": den},
     }
+
+
+def test_shared_love_repeat_identity_survives_runtime_comparison() -> None:
+    result = _example()
+    account = compare_love_radii(result, "ring_1", "ring_3")
+    assert account.source_identity == result._content_identity
+    assert len(account.source_inputs) == 6
+    assert account.common_draw_ids == tuple(range(32))
+    assert account.joint_covariance is not None
+    assert account.contrast_covariance is not None
+    for shift in account.shifts:
+        assert shift.common_shift is not None
+        assert shift.right_selection is not None
+        assert shift.left_selection is not None
+        assert shift.total_shift == (
+            shift.common_shift + shift.right_selection - shift.left_selection
+        )
 
 
 def test_actual_shared_love_result_and_real_gram_checker() -> None:
