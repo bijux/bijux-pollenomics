@@ -88,8 +88,8 @@ def bounds(
 
 def synthetic_uncertainty_svg() -> str:
     """Show exact shared and independently relaxed finite turnover ranges."""
-    a = Observation(("a", "b"), (Fraction(1), Fraction()), ((0,), (1,)), "synthetic")
-    b = Observation(("a", "b"), (Fraction(), Fraction(1)), ((0,), (1,)), "synthetic")
+    a = Observation(("a", "b"), (Fraction(1), Fraction()), ((0, 1),), "synthetic")
+    b = Observation(("a", "b"), (Fraction(), Fraction(1)), ((0, 1),), "synthetic")
     crosswalk = {("synthetic", "a"): "a", ("synthetic", "b"): "b"}
     shared = bounds(((a, b), (b, a)), crosswalk)[:2]
     relaxed = bounds(((a, b), (b, a), (a, a), (b, b)), crosswalk)[:2]

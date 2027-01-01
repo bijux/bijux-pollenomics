@@ -67,6 +67,11 @@ stability.
 
 A shared-calibration synthetic control admits joint pairs `(a,b)` and `(b,a)`
 for `a=(1,0)` and `b=(0,1)`; its minimum and maximum distance are both 1.
+Both periods have the same positive productivity `(1,1)`, the same complete
+coarse taxonomy operator, and observed pollen group share `(1)`. Thus each
+state is compatible with its period evidence under that shared response. The
+paired family is an explicit joint scenario constraint; it is not inferred
+from the pollen observation or from shared productivity alone.
 Independently pairing the same marginal alternatives additionally admits
 `(a,a)` and `(b,b)`, reducing the relaxed minimum to 0. This comparison is
 about the declared joint family; it does not qualify a calibration source.

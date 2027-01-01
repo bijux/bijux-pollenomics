@@ -57,14 +57,21 @@ def test_unequal_universes_and_unqualified_crosswalk() -> None:
 
 
 def test_shared_calibration_is_not_independent_relaxation() -> None:
-    a = Observation(("a", "b"), (F(1), F(0)), ((0,), (1,)), "first")
-    b = Observation(("a", "b"), (F(0), F(1)), ((0,), (1,)), "second")
+    from bijux_pollenomics.analysis.lra.vegetation.diversity import normalized_response
+
+    a = Observation(("a", "b"), (F(1), F(0)), ((0, 1),), "first")
+    b = Observation(("a", "b"), (F(0), F(1)), ((0, 1),), "second")
     mapping = {
         (source, name): name
         for source in ("first", "second", "fine", "coarse", "other")
         for name in ("a", "b")
     }
-    # The joint family represents two matched calibrations; the relaxation
+    # Equal positive productivity and the common coarse pollen operator give
+    # the same admitted observation in both periods and both states.
+    assert normalized_response(a.shares, (F(1), F(1))) == a.shares
+    assert normalized_response(b.shares, (F(1), F(1))) == b.shares
+    assert a.reported() == b.reported() == (F(1),)
+    # The joint family represents two matched scenarios; the relaxation
     # also pairs alternatives that cannot coexist under shared calibration.
     joint = ((a, b), (b, a))
     relaxed = joint + ((a, a), (b, b))
