@@ -251,7 +251,11 @@ def _validate_source_identity(
     traceability = _source_row(source, "traceability", traceability_value)
     encoding = hashes.get("inventory_encoding", LEGACY_SOURCE_INVENTORY_ENCODING)
     if encoding == LEGACY_SOURCE_INVENTORY_ENCODING:
-        # Retained summaries predate the versioned identity contract.
+        # The legacy hash receipt had no independently declared source owner.
+        if "source" in hashes:
+            raise ValueError(
+                f"collection summary legacy hash receipt contains versioned owner: {source}"
+            )
         if not _is_sha256(hashes.get("snapshot_sha256")):
             raise ValueError(
                 f"collection summary missing or invalid snapshot_sha256: {source}"
