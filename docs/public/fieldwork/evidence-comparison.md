@@ -71,3 +71,20 @@ values. Unknown coordinates are listed separately in the figure. The independent
 finite test enumerates small vectors and positive rational weights to check the
 comparison and numerical utility difference; the general monotonicity argument
 above is broader than that finite test.
+
+## A declared finite preference region
+
+The locality scorer supports another, separate comparison: a finite list of
+explicitly named nonnegative weight vectors whose entries sum to one, with the
+same status and missingness-penalty policy for every vector. The
+`evaluate_profile_region` function runs the maintained scorer for every
+candidate and every listed vector, so its rank extrema have actual profile
+witnesses from a single shared candidate population. Pairwise results report
+which listed profiles place either candidate ahead or leave them tied. The
+comparison uses the maintained status, clipped score and four-decimal rounding;
+equal status and score receive the same competition rank. The display may use
+names to order tied rows, which is not evidence of a scientific preference.
+
+This is an exhaustive result only for the supplied finite list. It does not
+establish an order over an unsampled continuous weight region, and a
+profile-dependent comparison is not a finding about field suitability.
