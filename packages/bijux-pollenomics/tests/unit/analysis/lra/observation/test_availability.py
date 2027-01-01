@@ -27,5 +27,5 @@ def test_zero_support_refuses_prevalence() -> None:
     ):
         with pytest.raises(ValueError, match="unidentified"):
             inclusion_adjusted_prevalence(0, examined, inclusion, detection)
-    with pytest.raises(ValueError, match="incompatible"):
-        inclusion_adjusted_prevalence(2, 2, F(1), F(1, 2))
+    # Both detections can occur with probability 1/4 at π=1, d=1/2.
+    assert inclusion_adjusted_prevalence(2, 2, F(1), F(1, 2)) == 1

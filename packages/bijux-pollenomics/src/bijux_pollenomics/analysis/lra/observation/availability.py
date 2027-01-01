@@ -40,10 +40,9 @@ def inclusion_adjusted_prevalence(
         raise ValueError(
             "Prevalence is unidentified without record inclusion and detection"
         )
-    estimate = Fraction(detected, examined) / detection
-    if estimate > 1:
-        raise ValueError("The observed fraction is incompatible with the assumed model")
-    return estimate
+    # The constrained binomial MLE may lie at π=1 even when the observed
+    # fraction exceeds d; sampling variation does not make that outcome impossible.
+    return min(Fraction(1), Fraction(detected, examined) / detection)
 
 
 def observed_probabilities(

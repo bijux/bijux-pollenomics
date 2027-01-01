@@ -175,8 +175,17 @@ detection gives zero unseen; zero or near-zero minimum detection gives the
 finite-universe trivial bound. A shared replicate failure can make simultaneous
 misses positively dependent, invalidating the product probability and this
 coverage argument. Without a finite universe or other restrictive assumptions,
-there is no finite universal bound as detection tends to zero. A synthetic
-sensitivity calculation can vary d and r through `unseen_upper_bound`; it concerns
+there is no finite universal bound as detection tends to zero. The following exact sensitivity table uses U=4, zero observed taxa and α=1/10:
+
+| Minimum detection d | r=1 | r=4 | r=8 |
+| --- | ---: | ---: | ---: |
+| 0 | 4 | 4 | 4 |
+| 1/4 | 4 | 3 | 1 |
+| 1/2 | 3 | 1 | 0 |
+| 3/4 | 2 | 0 | 0 |
+| 1 | 0 | 0 | 0 |
+
+The reproducible calculation uses `unseen_upper_bound`; it concerns
 sampled pollen taxa, not regional plant richness. Swedish detection protocols
 and independent replicates are not established here.
 
@@ -192,7 +201,7 @@ one unit except the constant, which costs zero. For a deterministic readout Y,
 no numerical integration or approximate logarithm is needed.
 
 With budget one and prior probabilities `(P(A=1),P(B=1))=(1/2,1/4)`, design A
-is uniquely best for information about the full state. Reversing these prior
+is uniquely best for information about the full state: `I_A=1` bit and `I_B=2−(3/4)log₂3` bits. Reversing these prior
 probabilities selects B; `(1/2,1/2)` ties them. The constant has zero information
 and is the only feasible choice at budget zero. If the actual target is A and
 A and B are independent, the B readout has zero target-specific information
