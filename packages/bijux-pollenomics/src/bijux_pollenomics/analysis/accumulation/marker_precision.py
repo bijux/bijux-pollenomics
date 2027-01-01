@@ -38,10 +38,18 @@ def shared_covariance(
     shared_counts: bool = False,
 ) -> Q:
     """Independent count ratios by default; shared counts give maximal dependence."""
-    if any(
-        type(x) is not Q or x < 0 for x in (mean, variance, spike_mean, spike_variance)
+    if (
+        any(
+            type(x) is not Q or x < 0
+            for x in (mean, variance, spike_mean, spike_variance)
+        )
+        or spike_mean == 0
+        or (mean == 0 and variance != 0)
+        or type(shared_counts) is not bool
     ):
-        raise ValueError("nonnegative exact moments required")
+        raise ValueError(
+            "valid nonnegative ratio moments and positive spike mean required"
+        )
     common = spike_variance * mean**2
     if shared_counts:
         common += (spike_variance + spike_mean**2) * variance
@@ -73,6 +81,7 @@ def relative_threshold(n: int, grid: tuple[Q, ...], alpha: Q, width: Q) -> int |
     """Smallest fixed-n K threshold whose attainable intervals meet relative width."""
     if type(width) is not Q or width < 0:
         raise ValueError("nonnegative exact relative width required")
+    confidence_set(n, 0, grid, alpha)
     for threshold in range(1, n + 1):
         good = True
         for k in range(threshold, n + 1):

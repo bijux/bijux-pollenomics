@@ -20,6 +20,10 @@ def test_conditional_ratio_and_batch_covariance() -> None:
     )
     with pytest.raises(ValueError):
         ratio_moments(2, Q(0))
+    with pytest.raises(ValueError):
+        shared_covariance(Q(0), Q(1), Q(2), Q(1))
+    with pytest.raises(ValueError):
+        shared_covariance(Q(1), Q(1), Q(0), Q(1))
 
 
 def test_fixed_sample_coverage_and_marker_threshold() -> None:
@@ -37,6 +41,9 @@ def test_fixed_sample_coverage_and_marker_threshold() -> None:
     assert confidence_set(4, 0, grid, Q(1, 4)) == (Q(1, 4),)
     assert relative_threshold(4, grid, Q(1, 4), Q(1, 10)) == 4
     assert relative_threshold(4, (Q(3, 4), Q(1)), Q(1, 4), Q(1, 10)) is None
+    for n, candidates, level in ((0, grid, Q(1, 4)), (4, (), Q(1, 4)), (4, grid, Q(0))):
+        with pytest.raises(ValueError):
+            relative_threshold(n, candidates, level, Q(1, 10))
     with pytest.raises(ValueError, match="optional stopping"):
         confidence_set(4, 2, grid, Q(1, 4), fixed_sample=False)
 
