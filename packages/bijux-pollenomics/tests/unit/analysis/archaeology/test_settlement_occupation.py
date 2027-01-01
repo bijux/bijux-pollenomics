@@ -109,7 +109,9 @@ def test_reject_changing_rosters_and_one_shot_families() -> None:
 
 def test_lineage_table_and_figure_retain_modeled_phase_witnesses() -> None:
     directory = Path(settlement_occupation.__file__).parent
-    with (directory / "settlement-occupation.csv").open(newline="") as source:
+    with (directory / "settlement-occupation.csv").open(
+        encoding="utf-8", newline=""
+    ) as source:
         rows = list(csv.DictReader(source))
     actual = {
         (row["scenario"], row["record"]): (
