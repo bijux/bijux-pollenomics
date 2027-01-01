@@ -6,6 +6,7 @@ import pytest
 
 from bijux_pollenomics.analysis.lra.observation.availability import (
     EvidenceStatus,
+    SourceStatus,
     classify_observation,
     inclusion_adjusted_prevalence,
     observed_probabilities,
@@ -34,17 +35,17 @@ def test_zero_support_refuses_prevalence() -> None:
 
 def test_source_and_count_dispositions_are_not_coerced() -> None:
     missing = (
-        EvidenceStatus.ABSENT_SOURCE,
-        EvidenceStatus.UNAVAILABLE,
-        EvidenceStatus.RESTRICTED,
+        SourceStatus.ABSENT,
+        SourceStatus.UNAVAILABLE,
+        SourceStatus.RESTRICTED,
     )
+    assert tuple(
+        classify_observation(x, taxon_reported=None, count=None) for x in missing
+    ) == tuple(EvidenceStatus(x.value) for x in missing)
+    available = SourceStatus.AVAILABLE
     assert (
-        tuple(classify_observation(x, taxon_reported=None, count=None) for x in missing)
-        == missing
-    )
-    available = EvidenceStatus.UNREPORTED_TAXON
-    assert (
-        classify_observation(available, taxon_reported=False, count=None) is available
+        classify_observation(available, taxon_reported=False, count=None)
+        is EvidenceStatus.UNREPORTED_TAXON
     )
     assert (
         classify_observation(available, taxon_reported=True, count=0)
@@ -55,6 +56,6 @@ def test_source_and_count_dispositions_are_not_coerced() -> None:
         is EvidenceStatus.POSITIVE
     )
     with pytest.raises(ValueError):
-        classify_observation(EvidenceStatus.RESTRICTED, taxon_reported=True, count=0)
+        classify_observation(SourceStatus.RESTRICTED, taxon_reported=True, count=0)
     with pytest.raises(ValueError):
         classify_observation(available, taxon_reported=True, count=True)

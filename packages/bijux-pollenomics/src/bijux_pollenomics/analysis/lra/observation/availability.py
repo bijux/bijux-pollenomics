@@ -6,6 +6,15 @@ from enum import Enum
 from fractions import Fraction
 
 
+class SourceStatus(str, Enum):
+    """Availability of a source before inspecting taxon fields."""
+
+    AVAILABLE = "available"
+    ABSENT = "absent_source"
+    UNAVAILABLE = "unavailable"
+    RESTRICTED = "restricted"
+
+
 class EvidenceStatus(str, Enum):
     """Source disposition before any ecological interpretation."""
 
@@ -18,19 +27,15 @@ class EvidenceStatus(str, Enum):
 
 
 def classify_observation(
-    source: EvidenceStatus, *, taxon_reported: bool | None, count: int | None
+    source: SourceStatus, *, taxon_reported: bool | None, count: int | None
 ) -> EvidenceStatus:
     """Separate source disposition, taxon reporting and measured grain counts."""
-    if source in (
-        EvidenceStatus.ABSENT_SOURCE,
-        EvidenceStatus.UNAVAILABLE,
-        EvidenceStatus.RESTRICTED,
-    ):
+    if not isinstance(source, SourceStatus):
+        raise ValueError("A declared source status is required")
+    if source is not SourceStatus.AVAILABLE:
         if taxon_reported is not None or count is not None:
             raise ValueError("Unavailable sources cannot provide observed taxon counts")
-        return source
-    if source is not EvidenceStatus.UNREPORTED_TAXON:
-        raise ValueError("Available source must be classified before count assignment")
+        return EvidenceStatus(source.value)
     if taxon_reported is False and count is None:
         return EvidenceStatus.UNREPORTED_TAXON
     if (
