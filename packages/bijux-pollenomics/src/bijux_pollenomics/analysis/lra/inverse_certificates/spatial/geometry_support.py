@@ -39,7 +39,7 @@ class Selection:
     """A support status and intersecting source/geometry witnesses."""
 
     status: Literal["unique", "ambiguous", "missing"]
-    witnesses: tuple[tuple[str, str], ...]
+    witnesses: tuple[tuple[str, str, Fraction, Fraction, Fraction], ...]
 
 
 def select_geometry(
@@ -59,7 +59,9 @@ def select_geometry(
     relevant = tuple(
         r for r in rows if r.basin == basin and r.start < end and r.end > start
     )
-    witnesses = tuple(sorted({(r.source, r.geometry) for r in relevant}))
+    witnesses = tuple(
+        sorted({(r.source, r.geometry, r.radius_m, r.start, r.end) for r in relevant})
+    )
     boundaries = sorted(
         {
             start,

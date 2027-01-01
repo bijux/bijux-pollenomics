@@ -15,7 +15,10 @@ def test_unique_transition_missing_and_owner_trace() -> None:
     assert select_geometry((a, b, other), "lake", Q(1), Q(4)).status == "unique"
     transition = select_geometry((a, b, other), "lake", Q(4), Q(6))
     assert transition.status == "ambiguous"
-    assert transition.witnesses == (("source-a", "g1"), ("source-b", "g2"))
+    assert transition.witnesses == (
+        ("source-a", "g1", Q(80), Q(0), Q(5)),
+        ("source-b", "g2", Q(239), Q(5), Q(10)),
+    )
     assert select_geometry((a, b, other), "lake", Q(9), Q(11)).status == "missing"
 
 
@@ -27,3 +30,14 @@ def test_overlapping_sources_and_invalid_radius() -> None:
     assert select_geometry((a, conflict), "lake", Q(0), Q(5)).status == "ambiguous"
     with pytest.raises(ValueError):
         Geometry("lake", "a", "g", Q(0), Q(1), Q(0))
+
+
+def test_conflicting_claims_from_same_source_retain_each_radius_and_interval() -> None:
+    a = Geometry("lake", "owner", "g", Q(0), Q(5), Q(80))
+    b = Geometry("lake", "owner", "g", Q(0), Q(5), Q(70))
+    result = select_geometry((a, b), "lake", Q(1), Q(4))
+    assert result.status == "ambiguous"
+    assert result.witnesses == (
+        ("owner", "g", Q(70), Q(0), Q(5)),
+        ("owner", "g", Q(80), Q(0), Q(5)),
+    )
