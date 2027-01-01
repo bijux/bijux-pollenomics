@@ -14,6 +14,7 @@ Repository changes are recorded by pull request, newest merge first.
 - [#2773](https://github.com/bijux/bijux-pollenomics/issues/2773) Evaluate correlated Gaussian date ordering and a same-moment mixture control.
 - [#2714](https://github.com/bijux/bijux-pollenomics/issues/2714) Evaluate declared target-or-cap stopped count paths and fixed-total controls.
 - [#2826](https://github.com/bijux/bijux-pollenomics/issues/2826) Compare finite synthetic counting allocations and calibration alternatives.
+- Bind the research source lock to the precision inventory accepted in [#2872](https://github.com/bijux/bijux-pollenomics/pull/2872).
 - [#1611](https://github.com/bijux/bijux-pollenomics/issues/1611), [#2635](https://github.com/bijux/bijux-pollenomics/issues/2635) and [#2607](https://github.com/bijux/bijux-pollenomics/issues/2607) gain finite preference and design witnesses; broader acceptance remains open.
 
 The scientific examples are synthetic and do not establish source qualification, field suitability or historical conclusions.
