@@ -96,7 +96,11 @@ def classify_donors(
         source_owners, complete = cache[identity]
         matched = tuple(sorted(source_owners.intersection(target_owners)))
         status: Literal["excluded", "unresolved", "candidate"] = (
-            "excluded" if matched else "candidate" if complete else "unresolved"
+            "excluded"
+            if matched
+            else "candidate"
+            if complete and source_owners
+            else "unresolved"
         )
         decisions.append(DonorDecision(identity, status, matched))
     return tuple(decisions)
