@@ -3,7 +3,10 @@
 from dataclasses import dataclass
 from types import SimpleNamespace
 
+import pytest
+
 from bijux_pollenomics.analysis.fieldwork.evidence_richness.service.ranking import (
+    _build_candidate_score_rows,
     _rank_candidate_score_rows,
 )
 
@@ -86,3 +89,22 @@ def test_same_name_ties_are_ranked_by_owner_after_scientific_priority() -> None:
         == {"a": (1, 1), "b": (2, 2)}
     )
     assert rank(["a", "b"], {"a": 0.4, "b": 0.5}) == {"b": (1, 1), "a": (2, 2)}
+
+
+def test_duplicate_lake_owners_remain_refused_before_ranking() -> None:
+    candidates = [
+        SimpleNamespace(lake_token="same"),
+        SimpleNamespace(lake_token="same"),
+    ]
+    with pytest.raises(ValueError, match="owner tokens are duplicated"):
+        _build_candidate_score_rows(
+            candidates=candidates,
+            radii_km=(10,),
+            human_points=(),
+            animal_points=(),
+            sead_points=(),
+            raa_cells=(),
+            raa_density_admitted=False,
+            aggregate_radius_weights={10: 1.0},
+            total_score_policy=lambda candidate, signals: 0.0,
+        )
