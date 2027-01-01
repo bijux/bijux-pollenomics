@@ -411,6 +411,12 @@ admits zero source-measurement pairs. We will score vegetation accuracy only
 after matching measured targets and their sampling design.
 
 
+### SEAD geochronology uncertainty
+
+The [retained geochronology account](chronology/sead/geochronology/source-qualification.md)
+separately records the 87 native rows and their uncertainty-reference and error
+fields. It does not treat source-unit ranges as calibrated calendar ages.
+
 ### Native sample-depth precision and current replay
 
 Neotoma native download JSON admits a numeric sample depth only when converting
