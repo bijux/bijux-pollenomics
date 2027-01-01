@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2872](https://github.com/bijux/bijux-pollenomics/pull/2872) — Publish scientific documentation from UI source
+
+- Use the accepted UI v1 renderer while retaining repository-owned scientific report and download admission.
+- Publication qualification remains pending reconciliation of stale report-owner fingerprints and hosted verification.
+
 ### [#2792](https://github.com/bijux/bijux-pollenomics/pull/2792) — Preserve source chronology and publication evidence
 
 - [#1858](https://github.com/bijux/bijux-pollenomics/issues/1858) Refuse native sample depths changed by numeric decoding; source precision qualification remains open.
