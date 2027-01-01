@@ -18,12 +18,16 @@ from zipfile import ZipFile
 import pytest
 
 from bijux_pollenomics.collection.intake.workbooks import read_xlsx_sheet_rows
+from bijux_pollenomics.collection.sources.landclim.time_windows.marquer_current import (
+    MARQUER_COVER_TAXA,
+    capture_known_marquer,
+)
 from bijux_pollenomics_dev.landscape_history.landclim import (
     open_land_definitions as definitions,
 )
 from bijux_pollenomics_dev.landscape_history.landclim import open_land_publication
 from bijux_pollenomics_dev.landscape_history.landclim.classification import TAXA
-from bijux_pollenomics_dev.landscape_history.landclim.inputs import SOURCE
+from bijux_pollenomics_dev.landscape_history.landclim.inputs import SOURCE, WINDOWS
 
 ROOT = Path(__file__).resolve().parents[5]
 SHRUBS = (
@@ -98,6 +102,88 @@ def test_tall_shrub_changes_proxy_without_moving_open_land() -> None:
             {**old, "Betula": Decimal(81), "Corylus.avellana": Decimal(-1)},
             landclim_ii=True,
         )
+
+
+def test_marquer_composition_requires_the_pinned_taxon_population() -> None:
+    values = dict.fromkeys(MARQUER_COVER_TAXA, Decimal("0.04"))
+    valid = definitions.cover_components(values, landclim_ii=False)
+    assert valid is not None
+    assert valid.composition_residual == 0
+    assert (
+        definitions.cover_components(
+            dict(reversed(tuple(values.items()))), landclim_ii=False
+        )
+        == valid
+    )
+
+    missing = dict(values)
+    missing.pop("Abies")
+    assert definitions.cover_components(missing, landclim_ii=False) is None
+    substituted = {**missing, "Quercus suber": Decimal("0.04")}
+    assert len(substituted) == 25
+    assert definitions.cover_components(substituted, landclim_ii=False) is None
+
+
+@pytest.mark.parametrize("change", ["substituted", "missing", "duplicate", "reordered"])
+def test_marquer_workbook_rejects_a_changed_pinned_axis(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, change: str
+) -> None:
+    axes = list(MARQUER_COVER_TAXA)
+    if change == "substituted":
+        axes[0] = "Quercus suber"
+    elif change == "missing":
+        axes.pop(0)
+    elif change == "duplicate":
+        axes[0] = axes[1]
+    else:
+        axes[0], axes[1] = axes[1], axes[0]
+    monkeypatch.setattr(definitions, "capture_known_marquer", lambda path: object())
+
+    def rows(capture: object, sheet: str) -> list[list[str]]:
+        if sheet == "Code time windows":
+            return [["window", "code"]] + [
+                [f"{younger}-{older}", str(index)]
+                for index, (younger, older) in enumerate(WINDOWS)
+            ]
+        assert sheet == "REVEALS 36GCs"
+        return [["", *axes]]
+
+    monkeypatch.setattr(definitions, "read_xlsx_sheet_rows", rows)
+    with pytest.raises(ValueError, match="Marquer cover taxon roster differs"):
+        definitions._marquer_sources(tmp_path)
+
+
+def test_pinned_marquer_workbook_has_the_declared_axis() -> None:
+    capture = capture_known_marquer(ROOT / definitions.MARQUER_WORKBOOK)
+    assert capture is not None
+    assert tuple(read_xlsx_sheet_rows(capture, "REVEALS 36GCs")[0][1:]) == (
+        MARQUER_COVER_TAXA
+    )
+
+
+def test_public_comparison_withholds_a_substituted_marquer_taxon(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original_rows, footprints = definitions._marquer_sources(ROOT)
+    _, retained = definitions.source_rows(ROOT)
+    eligible = next(row for row in retained if row.marquer is not None)
+    key = next(
+        key
+        for key, value in original_rows.items()
+        if value[0] == eligible.marquer_record_id
+    )
+    identifier, number, values = original_rows[key]
+    substituted = dict(values)
+    substituted["Quercus suber"] = substituted.pop("Abies")
+    changed = {**original_rows, key: (identifier, number, substituted)}
+    monkeypatch.setattr(
+        definitions, "_marquer_sources", lambda repository: (changed, footprints)
+    )
+
+    _, rows = definitions.source_rows(ROOT)
+    result = next(row for row in rows if row.marquer_record_id == identifier)
+    assert result.marquer is None
+    assert result.marquer_status == "marquer_missing_cover"
 
 
 def _independent_grid_changes() -> dict[tuple[str, str], tuple[Fraction, Fraction]]:

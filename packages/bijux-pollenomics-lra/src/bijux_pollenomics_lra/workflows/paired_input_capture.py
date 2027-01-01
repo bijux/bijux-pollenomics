@@ -9,13 +9,13 @@ import pandas as pd
 
 from bijux_pollenomics_lra.models.configuration import LoveConfig, LRAConfig
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.workflows.reveals_input_capture import (
+from bijux_pollenomics_lra.workflows.capture import (
     _copy_value,
     _frame,
     _immutable_scalar,
-    capture_reveals_inputs,
     reject_capture_metadata,
 )
+from bijux_pollenomics_lra.workflows.reveals_input_capture import capture_reveals_inputs
 
 
 def capture_paired_inputs(

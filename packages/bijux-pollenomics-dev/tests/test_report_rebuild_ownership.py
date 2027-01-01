@@ -330,3 +330,24 @@ def test_animal_chronology_admission_is_declared_with_its_repository_owner() -> 
         row["owner_id"] for row in owners
     }
     assert all(policy in row["producer_paths"] for row in owners)
+
+
+def test_lra_capture_primitives_are_declared_with_workflow_producers() -> None:
+    """Capture behavior participates in each declared workflow producer identity."""
+    root = Path(__file__).resolve().parents[3]
+    inventory = json.loads((root / "configs/ci/report-ownership.json").read_text())
+    prefix = "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/"
+    methods = {
+        prefix + "love_input_capture.py",
+        prefix + "reveals_input_capture.py",
+        prefix + "paired_input_capture.py",
+    }
+    owners = [
+        row
+        for row in inventory["owners"]
+        if methods.intersection(row["producer_paths"])
+    ]
+    assert owners
+    assert all(
+        prefix + "capture/__init__.py" in row["producer_paths"] for row in owners
+    )

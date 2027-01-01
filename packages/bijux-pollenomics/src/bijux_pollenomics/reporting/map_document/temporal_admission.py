@@ -67,11 +67,23 @@ def _locality_occurrence_intervals(
     supports = mapping_sample_chronologies(feature)
     ordinary = tuple(
         (interval.younger_bp, interval.older_bp)
-        for _, interval in mapping_sample_intervals(feature)
+        for support, interval in mapping_sample_intervals(feature)
+        if not support.source_date_claims
     )
-    claimed = [support for support in supports if support.source_date_claims]
-    if claimed and str(feature.get("source_family", "")).casefold() != "aadr":
+    claimed_supports = [support for support in supports if support.source_date_claims]
+    if claimed_supports and str(feature.get("source_family", "")).casefold() != "aadr":
         raise ValueError("Date claim components require their AADR source owner")
+    claimed = [
+        support
+        for support in claimed_supports
+        if (
+            support.chronology.precision_posture == "sample_coverage_envelope"
+            or support.chronology.as_temporal_semantics(source_family="AADR")[
+                "comparability_posture"
+            ]
+            in {"numeric_interval", "numeric_interval_with_caveat"}
+        )
+    ]
     return ordinary + tuple(
         (claim.younger_bp, claim.older_bp)
         for support in claimed

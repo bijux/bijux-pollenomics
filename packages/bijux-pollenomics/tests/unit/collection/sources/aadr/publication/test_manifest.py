@@ -19,6 +19,26 @@ from bijux_pollenomics.core.filesystem import DirectoryAnchor
 from .support import publish, snapshot
 
 
+def test_published_release_and_repository_summary_count_the_same_panels(
+    tmp_path: Path,
+) -> None:
+    """A release's panel count excludes manifests and unrelated local files."""
+    from bijux_pollenomics.collection.contracts.families.metrics import (
+        retained_coverage_counts,
+    )
+    from bijux_pollenomics.collection.workflow.materialization.repository_snapshot import (
+        build_repository_source_counts,
+    )
+
+    root = tmp_path / "data"
+    report = publish(root / "aadr", (b"first source panel", b"second source panel"))
+    (root / "aadr" / "v66" / "notes.txt").write_text("auxiliary", encoding="utf-8")
+    assert len(report.downloaded_files) == 2
+    assert retained_coverage_counts(root, version="v66")["aadr_file_count"] == 2
+    assert build_repository_source_counts(root, version="v66")["aadr_file_count"] == 2
+    assert retained_coverage_counts(root, version="v65")["aadr_file_count"] is None
+
+
 @pytest.mark.parametrize("change", ["growth", "early_eof", "replacement"])
 def test_actual_manifest_descriptor_refuses_changed_capture(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str

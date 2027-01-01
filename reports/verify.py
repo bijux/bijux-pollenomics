@@ -470,21 +470,66 @@ def verify_native_memory() -> None:
 
 
 def verify_empd2_nfi_pairing() -> None:
-    """Keep the public measured-vegetation refusal tied to its producer and ledger."""
-    report = json.loads((EMPD2_NFI / "report.json").read_bytes())
+    """Verify historical publication and current direct replay as distinct epochs."""
+    from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.vegetation_reference.empd2_nfi_pairing.execution import (
+        CAPTURE,
+        CAPTURE_SHA256,
+    )
+
+    report_bytes = (EMPD2_NFI / "report.json").read_bytes()
+    report = json.loads(report_bytes)
     schema = json.loads((EMPD2_NFI / "nfi-measurement-schema.json").read_bytes())
     ledger = (EMPD2_NFI / "pairs.csv").read_bytes()
     producer = (
         ROOT
         / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/empd2_nfi_pairing.py"
     )
+    capture_bytes = (ROOT / CAPTURE).read_bytes()
+    if hashlib.sha256(capture_bytes).hexdigest() != CAPTURE_SHA256:
+        raise ValueError("EMPD2–NFI historical source capture changed")
+    capture = json.loads(capture_bytes)
+    member = "source/" + producer.relative_to(ROOT).as_posix()
+    historical_producer = capture["members"][member]["sha256"]
+    historical_report = capture["members"]["publication/report.json"]
+    successor_path = (
+        ROOT
+        / "reports/science/vegetation-reference/empd2-nfi-current-direct-replay.json"
+    )
+    successor = json.loads(successor_path.read_bytes())
+    current_report = successor.get("current_report")
+    scope = successor.get("scope")
+    expected_scope = {
+        "sqlite_and_workbook_rechecked": True,
+        "review_input_hashes_checked": True,
+        "atomic_source_snapshot_attested": False,
+        "independent_execution_attested": False,
+        "fresh_compilation_equivalence_attested": False,
+        "source_rights_reviewed": False,
+        "private_source_rows_published": False,
+    }
+    expected_current = dict(report)
+    expected_current["input_sha256"] = {
+        **report["input_sha256"],
+        "producer": hashlib.sha256(producer.read_bytes()).hexdigest(),
+    }
     with (EMPD2_NFI / "pairs.csv").open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     if (
         report.get("schema_version") != "empd2-nfi-pair-decision.v1"
         or report.get("status") != "zero_measured_pairs_refused_for_current_benchmark"
-        or report["input_sha256"]["producer"]
-        != hashlib.sha256(producer.read_bytes()).hexdigest()
+        or report["input_sha256"]["producer"] != historical_producer
+        or historical_report
+        != {
+            "bytes": len(report_bytes),
+            "sha256": hashlib.sha256(report_bytes).hexdigest(),
+        }
+        or successor.get("schema_version") != "empd2-nfi-direct-source-replay.v1"
+        or successor.get("historical_report_sha256") != historical_report["sha256"]
+        or not isinstance(scope, dict)
+        or scope != expected_scope
+        or any(type(value) is not bool for value in scope.values())
+        or json.dumps(current_report, sort_keys=True, allow_nan=False)
+        != json.dumps(expected_current, sort_keys=True, allow_nan=False)
         or report["pairs_csv"]
         != {"bytes": len(ledger), "sha256": hashlib.sha256(ledger).hexdigest()}
         or report["denominators"]["current_benchmark_refusals"] != len(rows)

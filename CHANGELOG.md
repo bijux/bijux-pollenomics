@@ -2,6 +2,33 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2903](https://github.com/bijux/bijux-pollenomics/pull/2903) — Preserve chronology and replay boundaries
+
+- [#1535](https://github.com/bijux/bijux-pollenomics/issues/1535) Preserve source-owned date claims in sample and locality exports, including overlapping intervals, and compare filtering of source and merged dates. Source conflicts and other chronology consumers remain to be qualified.
+- [#1402](https://github.com/bijux/bijux-pollenomics/issues/1402) Refuse SEAD observations whose linked dataset and semantics status disagree. Served-publication and network endpoint reconciliation remain open.
+- [#1360](https://github.com/bijux/bijux-pollenomics/issues/1360) Withhold dating-method classifications when merged sample rows do not support a common date and qualification. Historical output reconciliation remains open.
+- [#1511](https://github.com/bijux/bijux-pollenomics/issues/1511) Checkpoint acquisition outcome counts on interruption. Individual receipts remain authoritative after abrupt termination.
+- [#1642](https://github.com/bijux/bijux-pollenomics/issues/1642) Preserve fractional SEAD chosen-age values at source precision in bounded projections. A general source policy and proof remain open.
+- [#1648](https://github.com/bijux/bijux-pollenomics/issues/1648) Reconcile retained SEAD chosen-age owners and keep their unqualified chronology contextual. Source selection lineage remains open.
+- [#1742](https://github.com/bijux/bijux-pollenomics/issues/1742) Preserve signed SEAD uncertainty values without manufacturing closed intervals in bounded projections. Provider qualifier definitions and full display qualification remain open.
+- [#1901](https://github.com/bijux/bijux-pollenomics/issues/1901) Refuse foreign chronology owners in complete animal atlas sample rosters.
+- [#2882](https://github.com/bijux/bijux-pollenomics/issues/2882) Validate the exact source-pinned Marquer taxon roster before calculating open-land composition; retained publication results are unchanged.
+- [#2891](https://github.com/bijux/bijux-pollenomics/issues/2891) Reconcile modeled atlas refusals with independently replayed LandClim source rows. Retained LandClim layers now require archive and quality-workbook identity pins.
+- [#2740](https://github.com/bijux/bijux-pollenomics/issues/2740) Check exact synthetic kernel mixtures against nonlinear and convex families, distinguishing kernel equality from one-source prediction equality.
+- [#2738](https://github.com/bijux/bijux-pollenomics/issues/2738) Derive and check synthetic radial-kernel integrability and a bounded capped-kernel error, without asserting physical kernel validity.
+- [#2741](https://github.com/bijux/bijux-pollenomics/issues/2741) Bound detection error for an explicitly finite synthetic lead-210 design, including unknown and zero-variance cases.
+- [#2711](https://github.com/bijux/bijux-pollenomics/issues/2711) Compare synthetic lead-210 and radiocarbon age controls under complete finite shared-history and joint-error scenarios.
+- [#2745](https://github.com/bijux/bijux-pollenomics/issues/2745) Document retained scenario ancestry and test the effect of shared inputs on a finite likelihood, with unmatched sources left explicit.
+- [#2752](https://github.com/bijux/bijux-pollenomics/issues/2752) Check synthetic, versioned taxon relations and crosswalks while keeping similarity and unresolved mappings separate from qualified identities.
+- [#1881](https://github.com/bijux/bijux-pollenomics/issues/1881) Correct package test guidance and report both alias and runtime versions.
+- [#2887](https://github.com/bijux/bijux-pollenomics/issues/2887) Define the compatibility contract and preserve nested runtime imports.
+- [#2893](https://github.com/bijux/bijux-pollenomics/issues/2893) Separate shared input capture from method-specific workflows and include it in report producer identities.
+- [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Compare acquired and reconstructed AADR panel counts and reject versioned hash receipts presented as legacy. Authenticated receipt epochs and atomic publication remain open.
+- [#2341](https://github.com/bijux/bijux-pollenomics/issues/2341) Specify UTF-8 for native reference configuration and receipts.
+- [#2344](https://github.com/bijux/bijux-pollenomics/issues/2344) Bound the native compiler runtime probe and retain failure diagnostics.
+- Regenerate the fixed-site covariance reader with its verified retained evidence identity.
+- Preserve the historical EMPD2–NFI pairing capture while verifying a separately identified current-producer replay.
+
 ### [#2902](https://github.com/bijux/bijux-pollenomics/pull/2902) — Preserve source evidence and chronology boundaries
 
 - [#1074](https://github.com/bijux/bijux-pollenomics/issues/1074) Require explicit Boolean transfer assumptions.

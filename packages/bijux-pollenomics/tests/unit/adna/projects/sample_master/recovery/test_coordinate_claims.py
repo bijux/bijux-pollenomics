@@ -167,3 +167,60 @@ def test_coordinate_conflict_preserves_identity_and_evidence_obligations(
     )
     assert (compatible.latitude_text, compatible.longitude_text) == ("58", "17")
     assert compatible.sample_identity_resolution == "provisional"
+
+
+def test_public_sample_master_does_not_borrow_undated_method(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    dated = replace(
+        _row("58", "17", "row 1"),
+        chronology_text="100 BP",
+        chronology_dating_basis="archaeological context",
+        chronology_evidence_class="archaeological_context",
+        chronology_precision_posture="contextual_interval",
+    )
+    undated = replace(
+        dated,
+        chronology_text="",
+        chronology_dating_basis="direct radiocarbon",
+        chronology_evidence_class="direct_radiocarbon_date",
+        chronology_precision_posture="sample_precise_point",
+        sample_lineage_locator="row 2",
+    )
+    for rows in ([dated, undated], [undated, dated]):
+        result = _public_merge(monkeypatch, tmp_path, rows)
+        assert result.chronology_text == "100 BP"
+        assert result.chronology_dating_basis == "archaeological context"
+        assert result.chronology_evidence_class == "archaeological_context"
+        assert result.chronology_precision_posture == "contextual_interval"
+        assert "row 1" in result.sample_lineage_locator
+        assert "row 2" in result.sample_lineage_locator
+
+
+def test_public_sample_master_withholds_qualifications_for_conflicting_dates(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    first = replace(
+        _row("58", "17", "row 1"),
+        chronology_text="100 BP",
+        chronology_dating_basis="",
+        chronology_evidence_class="",
+        chronology_precision_posture="",
+    )
+    second = replace(
+        first,
+        chronology_text="200 BP",
+        chronology_dating_basis="radiocarbon",
+        chronology_evidence_class="direct_radiocarbon_date",
+        chronology_precision_posture="sample_precise_point",
+        sample_lineage_locator="row 2",
+    )
+    for rows in ([first, second], [second, first]):
+        result = _public_merge(monkeypatch, tmp_path, rows)
+        assert result.sample_identity_resolution == "ambiguous"
+        assert result.chronology_dating_basis == ""
+        assert result.chronology_evidence_class == "unresolved"
+        assert result.chronology_precision_posture == "unresolved"
+        assert "Chronology qualifications withheld" in result.sample_ambiguity_note
+        assert "row 1" in result.sample_lineage_locator
+        assert "row 2" in result.sample_lineage_locator

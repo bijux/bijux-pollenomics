@@ -10,9 +10,9 @@ from .command_line import run_command as dispatch_command
 __all__ = ["build_parser", "main", "run_command"]
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(*, prog: str = "bijux-pollenomics") -> argparse.ArgumentParser:
     """Build the canonical command-line argument parser."""
-    return build_command_parser()
+    return build_command_parser(prog=prog)
 
 
 def run_command(

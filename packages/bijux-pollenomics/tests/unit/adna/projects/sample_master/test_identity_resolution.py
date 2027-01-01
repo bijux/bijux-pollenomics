@@ -212,3 +212,151 @@ def test_literal_note_delimiters_are_preserved_as_source_text():
         assert literal in regrouped.sample_ambiguity_note
         assert not admitted(whole)
         assert not admitted(regrouped)
+
+
+def test_undated_duplicate_cannot_supply_the_selected_date_method() -> None:
+    dated = replace(
+        sample(status="final", note=""),
+        chronology_text="100 BP",
+        chronology_dating_basis="archaeological context",
+        chronology_evidence_class="archaeological_context",
+        chronology_precision_posture="contextual_interval",
+    )
+    undated = replace(
+        dated,
+        chronology_text="",
+        chronology_dating_basis="direct radiocarbon",
+        chronology_evidence_class="direct_radiocarbon_date",
+        chronology_precision_posture="sample_precise_point",
+        sample_lineage_locator="row:2",
+    )
+    for group in ((dated, undated), (undated, dated)):
+        result = _merge_sample_row_group(list(group))
+        assert result.chronology_text == "100 BP"
+        assert result.chronology_dating_basis == "archaeological context"
+        assert result.chronology_evidence_class == "archaeological_context"
+        assert result.chronology_precision_posture == "contextual_interval"
+        assert (
+            "Undated source-row chronology qualifications"
+            in result.sample_ambiguity_note
+        )
+        assert result.sample_identity_resolution == "final"
+
+
+def test_undated_method_does_not_fill_missing_qualification_of_dated_row() -> None:
+    dated = replace(
+        sample(status="final", note=""),
+        chronology_text="100 BP",
+        chronology_evidence_class="",
+        chronology_dating_basis="",
+        chronology_precision_posture="",
+    )
+    undated = replace(
+        dated,
+        chronology_text="",
+        chronology_evidence_class="direct_radiocarbon_date",
+        chronology_dating_basis="radiocarbon",
+        chronology_precision_posture="sample_precise_point",
+        sample_lineage_locator="row:2",
+    )
+    for group in ((dated, undated), (undated, dated)):
+        result = _merge_sample_row_group(list(group))
+        assert result.chronology_evidence_class == "unresolved"
+        assert result.chronology_dating_basis == ""
+        assert result.chronology_precision_posture == "unresolved"
+        assert "row:1" in result.sample_lineage_locator
+        assert "row:2" in result.sample_lineage_locator
+
+
+@pytest.mark.parametrize("other_date", ["200 BP", "100 BP"])
+def test_dated_rows_do_not_borrow_another_rows_qualification(other_date: str) -> None:
+    first = replace(
+        sample(status="final", note=""),
+        chronology_text="100 BP",
+        chronology_dating_basis="",
+        chronology_evidence_class="",
+        chronology_precision_posture="",
+    )
+    second = replace(
+        first,
+        chronology_text=other_date,
+        chronology_dating_basis="direct radiocarbon",
+        chronology_evidence_class="direct_radiocarbon_date",
+        chronology_precision_posture="sample_precise_point",
+        sample_lineage_locator="row:2",
+    )
+    for group in ((first, second), (second, first)):
+        result = _merge_sample_row_group(list(group))
+        assert result.chronology_dating_basis == ""
+        assert result.chronology_evidence_class == "unresolved"
+        assert result.chronology_precision_posture == "unresolved"
+        assert "Chronology qualifications withheld" in result.sample_ambiguity_note
+        later = _merge_sample_row_group([result, second])
+        assert later.chronology_evidence_class == "unresolved"
+        assert "Chronology qualifications withheld" in later.sample_ambiguity_note
+    third = replace(first, sample_lineage_locator="row:3")
+    for group in permutations((first, second, third)):
+        direct = _merge_sample_row_group(list(group))
+        regrouped = _merge_sample_row_group(
+            [_merge_sample_row_group(list(group[:2])), group[2]]
+        )
+        assert direct.chronology_evidence_class == "unresolved"
+        assert regrouped.chronology_evidence_class == "unresolved"
+        assert "Chronology qualifications withheld" in regrouped.sample_ambiguity_note
+
+
+def test_conflicting_date_methods_remain_unresolved_in_chronology_resolver() -> None:
+    from bijux_pollenomics.adna.projects.evidence.chronology.resolution import (
+        _resolve_chronology_source,
+    )
+
+    first = replace(sample(status="final", note=""), chronology_text="100 BP")
+    second = replace(
+        first,
+        chronology_dating_basis="radiocarbon",
+        chronology_evidence_class="direct_radiocarbon_date",
+        chronology_precision_posture="sample_precise_point",
+        sample_lineage_locator="row:2",
+    )
+    for group in ((first, second), (second, first)):
+        merged = _merge_sample_row_group(list(group))
+        resolved = _resolve_chronology_source(
+            master_row=merged, site_row=None, dating_basis="radiocarbon"
+        )
+        assert resolved.chronology_evidence_class == "unresolved"
+        assert resolved.chronology_precision_posture == "unresolved"
+
+
+def test_compatible_date_rows_retain_their_own_qualification() -> None:
+    first = replace(
+        sample(status="final", note=""),
+        chronology_dating_basis="archaeological context",
+        chronology_evidence_class="archaeological_context",
+        chronology_precision_posture="contextual_interval",
+    )
+    second = replace(first, sample_lineage_locator="row:2")
+    for group in ((first, second), (second, first)):
+        result = _merge_sample_row_group(list(group))
+        assert result.chronology_dating_basis == first.chronology_dating_basis
+        assert result.chronology_evidence_class == first.chronology_evidence_class
+        assert result.chronology_precision_posture == first.chronology_precision_posture
+
+
+def test_literal_source_note_does_not_control_chronology_qualification() -> None:
+    literal = (
+        "Chronology qualifications withheld because source date ownership or "
+        "qualification differs."
+    )
+    first = replace(
+        sample(status="final", note=literal),
+        chronology_dating_basis="archaeological context",
+        chronology_evidence_class="archaeological_context",
+        chronology_precision_posture="contextual_interval",
+    )
+    second = replace(first, sample_lineage_locator="row:2")
+    for group in ((first, second), (second, first)):
+        result = _merge_sample_row_group(list(group))
+        assert result.chronology_dating_basis == "archaeological context"
+        assert result.chronology_evidence_class == "archaeological_context"
+        assert result.chronology_precision_posture == "contextual_interval"
+        assert literal in result.sample_ambiguity_note

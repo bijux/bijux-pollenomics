@@ -37,11 +37,22 @@ def build_animal_atlas_candidate_accountability(data_root: Path) -> AtlasAccount
             if isinstance(
                 owner := sample_lookup.get(sample_id, {}).get("master_id"), str
             )
-            and owner
+            and owner.strip()
         )
         chronology_frequency = Counter(
             support.sample_id for support in row.sample_chronologies
         )
+        # Missing or duplicate member owners are reported individually below;
+        # only a complete owner roster can identify a foreign chronology support.
+        if len(source_owner_frequency) == len(declared_ids) and all(
+            count == 1 for count in source_owner_frequency.values()
+        ):
+            foreign = set(chronology_frequency) - set(source_owner_frequency)
+            if foreign:
+                names = ", ".join(sorted(str(owner) for owner in foreign))
+                raise ValueError(
+                    f"Atlas row has a foreign chronology owner: {row.evidence_row_id}: {names}"
+                )
         chronology_by_id = {
             support.sample_id: (support.provenance_path, support.provenance_locator)
             for support in row.sample_chronologies
@@ -67,7 +78,11 @@ def build_animal_atlas_candidate_accountability(data_root: Path) -> AtlasAccount
                 missing_lineage.append(sample_id)
             chronology = source_reference(sample, "chronology_provenance")
             owner_id = sample.get("master_id")
-            if chronology is None or not isinstance(owner_id, str) or not owner_id:
+            if (
+                chronology is None
+                or not isinstance(owner_id, str)
+                or not owner_id.strip()
+            ):
                 missing_chronology.append(sample_id)
             elif (
                 source_owner_frequency[owner_id] != 1

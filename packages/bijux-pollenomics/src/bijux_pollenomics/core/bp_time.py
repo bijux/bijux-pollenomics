@@ -33,7 +33,12 @@ def _parse_finite_number(value: object) -> float | None:
 
 
 def parse_numeric_bp_year(value: object) -> int | None:
-    """Parse a finite numeric BP-year value and round to the nearest integer."""
+    """Parse a finite numeric value, using three-digit comma groups when present.
+
+    Signed and exponential values are permitted; rounding uses Python's
+    nearest-integer, ties-to-even rule. This parser does not establish whether
+    a signed value is admissible for a particular source or temporal profile.
+    """
     number = _parse_finite_number(value)
     return None if number is None else int(round(number))
 
@@ -55,7 +60,7 @@ def normalize_bp_interval(
 
 
 def build_bp_interval_label(start_bp: int | None, end_bp: int | None) -> str:
-    """Render a stable label for a BP interval."""
+    """Render an ordered range or a point label; window parsing accepts ranges only."""
     interval = normalize_bp_interval(start_bp, end_bp)
     if interval is None:
         return ""
@@ -70,7 +75,12 @@ def derive_bp_interval_from_mean_and_stddev(
     *,
     sigma_multiplier: float = 2.0,
 ) -> tuple[int, int] | None:
-    """Approximate an interval from a BP mean and standard deviation."""
+    """Scale a finite nonnegative sigma and round each endpoint once.
+
+    The default is a two-sigma approximation, not a source-specific confidence
+    statement. Missing, invalid or negative sigma gives no interval; explicit
+    zero sigma yields a point after output rounding.
+    """
     mean_value = _parse_finite_number(mean_bp)
     stddev_value = _parse_finite_number(stddev_bp)
     if (

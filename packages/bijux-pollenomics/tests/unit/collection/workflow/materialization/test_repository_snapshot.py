@@ -522,3 +522,22 @@ def test_current_bare_or_mismatched_nested_summary_records_refuse(
         ValueError, match="contract artifact path.*evidence_artifact_contracts"
     ):
         validate_collection_summary_payload(payload)
+
+
+@pytest.mark.parametrize("legacy_tag", [None, "source-inventory-nul.v1"])
+def test_versioned_hash_owner_cannot_be_reinterpreted_as_legacy(
+    tmp_path: Path, legacy_tag: str | None
+) -> None:
+    """Removing or replacing version tags must not weaken the owner contract."""
+    payload = json.loads(
+        materialize_repository_source_summary_products(
+            tmp_path
+        ).summary_path.read_bytes()
+    )
+    for section in ("source_hashes", "source_provenance", "source_traceability"):
+        if legacy_tag is None:
+            del payload[section]["aadr"]["inventory_encoding"]
+        else:
+            payload[section]["aadr"]["inventory_encoding"] = legacy_tag
+    with pytest.raises(ValueError, match="legacy.*owner"):
+        validate_collection_summary_payload(payload)

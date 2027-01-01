@@ -87,10 +87,12 @@ def test_partial_success_then_retained_capture(tmp_path: Path, bounded_sources) 
         assert success["response_sha256"]
 
 
+@pytest.mark.parametrize("interruption", [KeyboardInterrupt, SystemExit])
 def test_interruption_retains_inflight_attempt_and_duplicate_url_owners(
     tmp_path: Path,
     bounded_sources,
     monkeypatch: pytest.MonkeyPatch,
+    interruption: type[BaseException],
 ) -> None:
     original = acquisition._expand_remote_assets
 
@@ -115,10 +117,10 @@ def test_interruption_retains_inflight_attempt_and_duplicate_url_owners(
         nonlocal calls
         calls += 1
         if calls == 2:
-            raise KeyboardInterrupt
+            raise interruption
         return b"<html><body>valid evidence</body></html>", "text/html"
 
-    with pytest.raises(KeyboardInterrupt):
+    with pytest.raises(interruption):
         refresh_source_library(tmp_path, downloader=interrupted)
     (run,) = (adna_root(tmp_path) / "source-acquisition-receipts").iterdir()
     first, second = _read_attempts(run)
@@ -126,10 +128,38 @@ def test_interruption_retains_inflight_attempt_and_duplicate_url_owners(
     assert first["logical_path"] != second["logical_path"]
     assert first["outcome"] == "succeeded"
     assert second["outcome"] == "attempted"
-    assert (
-        json.loads((run / "summary.json").read_text())["capture_publication_status"]
-        == "in_progress"
-    )
+    summary = json.loads((run / "summary.json").read_text())
+    assert summary["capture_publication_status"] == "in_progress"
+    assert summary["attempted_count"] == 2
+    assert summary["outcomes"] == {
+        "attempted": 1,
+        "succeeded": 1,
+        "refused": 0,
+        "unavailable": 0,
+    }
+    assert not list(adna_root(tmp_path).rglob("*.html.gz"))
+
+
+def test_interruption_is_not_masked_when_summary_checkpoint_fails(
+    tmp_path: Path, bounded_sources, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original_finish = AcquisitionReceipts.finish
+
+    def finish(receipts, status):
+        if status == "in_progress" and receipts.counts["attempted"]:
+            raise OSError("checkpoint unavailable")
+        return original_finish(receipts, status)
+
+    monkeypatch.setattr(AcquisitionReceipts, "finish", finish)
+
+    def interrupted(_url: str) -> tuple[bytes, str]:
+        raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        refresh_source_library(tmp_path, downloader=interrupted)
+    (run,) = (adna_root(tmp_path) / "source-acquisition-receipts").iterdir()
+    (attempt,) = _read_attempts(run)
+    assert attempt["outcome"] == "attempted"
     assert not list(adna_root(tmp_path).rglob("*.html.gz"))
 
 

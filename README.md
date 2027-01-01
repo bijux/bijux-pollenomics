@@ -223,10 +223,12 @@ lineage would overstate it.
 | --- | --- | --- |
 | [`bijux-pollenomics`](packages/bijux-pollenomics/README.md) | canonical runtime, Python namespace, and command | users, operators, and integrators |
 | [`pollenomics`](packages/pollenomics/README.md) | short executable and import compatibility surface | users who prefer the concise name |
+| [`bijux-pollenomics-lra`](packages/bijux-pollenomics-lra/README.md) | LOVE and REVEALS analysis engine | scientific users and integrators |
 | [`bijux-pollenomics-dev`](packages/bijux-pollenomics-dev/README.md) | repository, documentation, API-freeze, and release checks | repository maintainers |
 
-The two public distributions execute one canonical scientific runtime. The
-short name does not own separate schemas, evidence, or publication behavior.
+The canonical runtime and short-name distributions share one public runtime;
+the LRA engine is a separate scientific distribution. The short name does not
+own separate schemas, evidence, or publication behavior.
 The maintainer package observes repository contracts; it does not make
 scientific decisions.
 
@@ -279,13 +281,15 @@ Use the focused lane that matches the changed contract:
 | package metadata and build | `make package-check` |
 | installed package behavior | `make package-verify` |
 | source-distribution installation | `make package-source-smoke` |
-| unit behavior | `make test-unit` |
-| repository contracts | `make test-regression` |
-| end-to-end workflows | `make test-e2e` |
+| unit behavior | `make -C packages/bijux-pollenomics -f ../../makes/packages/bijux-pollenomics.mk test-unit` |
+| repository contracts | `make -C packages/bijux-pollenomics -f ../../makes/packages/bijux-pollenomics.mk test-regression` |
+| end-to-end workflows | `make -C packages/bijux-pollenomics -f ../../makes/packages/bijux-pollenomics.mk test-e2e` |
 
 Slow and aggregate lanes remain available through the Make interface, but
 they are not substitutes for the owner-specific check closest to a changed
-contract.
+contract. Root package verification builds the canonical runtime, `pollenomics`
+and `bijux-pollenomics-lra`; its metadata and installation smoke checks target
+the canonical runtime. The release matrix builds all three distributions.
 
 ## Repository Map
 
@@ -297,6 +301,7 @@ contract.
 | `docs/internal/` | repository operation, validation, generation, and release ownership |
 | `packages/bijux-pollenomics/` | canonical runtime and its tests |
 | `packages/pollenomics/` | short-name compatibility distribution |
+| `packages/bijux-pollenomics-lra/` | LOVE and REVEALS analysis engine |
 | `packages/bijux-pollenomics-dev/` | maintainer checks and release support |
 | `apis/bijux-pollenomics/v1/` | frozen public API contract and digest |
 | `artifacts/` | disposable local build, test, and rehearsal output |

@@ -341,3 +341,61 @@ def test_love_snapshot_string_backends_preserve_values_and_identity() -> None:
         results[0].manifest.parameters["typed_input_identity"]
         == results[1].manifest.parameters["typed_input_identity"]
     )
+
+
+@pytest.mark.parametrize(
+    "fall_speed_profile",
+    ["disqover-0.9.14-wrapper-v1", "landclimii-2016-gpm-neutral-analytical-v1"],
+)
+def test_snapshot_preserves_analytical_profile_results(fall_speed_profile: str) -> None:
+    pollen = pd.DataFrame({"coordinate": [0], "A": [5], "B": [5]})
+    params = pd.DataFrame(
+        {
+            "Taxon": ["A", "B"],
+            "ppe": [1.0, 1.0],
+            "ppe.error": [0.0, 0.0],
+            "fallspeed": [0.03, 0.03],
+        }
+    )
+    area = np.pi * (40.0**2 - 11.0**2)
+    rings = pd.DataFrame(
+        {
+            "inner": [11.0],
+            "outer": [40.0],
+            "mean": [25.5],
+            "ring": [area],
+            "terrestrial": [area],
+        }
+    )
+    config = LoveConfig(
+        "analytical",
+        "lake",
+        300,
+        20.0,
+        1,
+        distance_weighting="gpm neutral",
+        repeats=1,
+        stochastic=False,
+        analytical_cover_policy="source-raw",
+        fall_speed_profile=fall_speed_profile,
+    )
+    draws = [[0.5, 0.5]]
+    borrowed = workflow.run_love(
+        pollen, pollen, params, rings, config, regional_cover_draws=draws
+    )
+    captured = workflow.run_love(
+        pollen,
+        pollen,
+        params,
+        rings,
+        config,
+        regional_cover_draws=draws,
+        input_ownership="snapshot",
+    )
+    assert borrowed.cover.keys() == captured.cover.keys()
+    for key in borrowed.cover:
+        pd.testing.assert_frame_equal(
+            borrowed.cover[key], captured.cover[key], check_exact=True
+        )
+    assert borrowed.manifest.inputs == captured.manifest.inputs
+    assert captured.manifest.parameters["fall_speed_profile"] == fall_speed_profile

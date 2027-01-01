@@ -1,6 +1,7 @@
 """Scientific chronology invariants for duplicate AADR sample rows."""
 
 from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 
@@ -343,6 +344,13 @@ def test_merged_aadr_date_filter_reads_source_claims(
     query = AdnaSampleQuery(time_start_bp=year, time_end_bp=year)
     for left, right in ((first, second), (second, first)):
         merged = merge_duplicate_samples(merge_duplicate_samples(left, undated), right)
+        independently_matching = {
+            dataset
+            for row in (left, undated, right)
+            if sample_matches_query(row, query)
+            for dataset in row.datasets
+        }
+        assert independently_matching == expected
         assert (merged.time_start_bp, merged.time_end_bp, merged.time_mean_bp) == (
             1000,
             3000,
@@ -373,6 +381,141 @@ def test_merged_aadr_date_filter_reads_source_claims(
                 dataset_names=(dataset,), time_start_bp=year, time_end_bp=year
             )
             assert sample_matches_query(merged, scoped) == (dataset in expected)
+
+
+def test_aadr_sample_exports_retain_source_claims(
+    human_sample: Callable[..., AdnaSampleRecord], tmp_path: Path
+) -> None:
+    import csv
+    import json
+    from typing import cast
+
+    from bijux_pollenomics.adna.domain.models.localities import (
+        AdnaSampleChronologySupport,
+    )
+    from bijux_pollenomics.reporting.rendering.record_exports import (
+        build_samples_geojson,
+        serialize_sample_record,
+        write_samples_csv,
+    )
+
+    first = human_sample(dataset="1240k", younger_bp=1000, older_bp=1000)
+    second = human_sample(dataset="ho", younger_bp=3000, older_bp=3000)
+    sample = merge_duplicate_samples(first, second)
+    expected = [
+        {"younger_bp": 1000, "older_bp": 1000, "datasets": ["1240k"]},
+        {"younger_bp": 3000, "older_bp": 3000, "datasets": ["ho"]},
+    ]
+    support = cast(
+        dict[str, object], serialize_sample_record(sample)["sample_chronology"]
+    )
+    assert support["source_date_claims"] == expected
+    assert (
+        AdnaSampleChronologySupport.from_dict(support).source_date_claims
+        == sample.merged_date_claims
+    )
+    collection = build_samples_geojson((sample,))
+    features = cast(list[dict[str, object]], collection["features"])
+    properties = cast(dict[str, object], features[0]["properties"])
+    assert properties["sample_chronology"] == support
+    output = tmp_path / "samples.csv"
+    write_samples_csv(output, (sample,))
+    with output.open(encoding="utf-8", newline="") as stream:
+        row = next(csv.DictReader(stream))
+    assert json.loads(row["sample_chronology"]) == support
+
+
+def test_aadr_sample_export_preserves_dataset_owners_for_shared_interval(
+    human_sample: Callable[..., AdnaSampleRecord],
+) -> None:
+    from typing import cast
+
+    from bijux_pollenomics.adna.domain.models.localities import (
+        AdnaSampleChronologySupport,
+    )
+    from bijux_pollenomics.reporting.rendering.record_exports import (
+        serialize_sample_record,
+    )
+
+    first = human_sample(dataset="1240k", younger_bp=1000, older_bp=1000)
+    second = human_sample(dataset="ho", younger_bp=1000, older_bp=1000)
+    sample = merge_duplicate_samples(first, second)
+    support = cast(
+        dict[str, object], serialize_sample_record(sample)["sample_chronology"]
+    )
+    decoded = AdnaSampleChronologySupport.from_dict(support)
+    assert decoded.source_date_claims == sample.merged_date_claims
+    assert decoded.chronology == sample.chronology
+
+
+def test_aadr_sample_export_preserves_overlapping_interval_contract(
+    human_sample: Callable[..., AdnaSampleRecord],
+) -> None:
+    from typing import cast
+
+    from bijux_pollenomics.adna.domain.models.localities import (
+        AdnaSampleChronologySupport,
+    )
+    from bijux_pollenomics.reporting.rendering.record_exports import (
+        serialize_sample_record,
+    )
+
+    first = human_sample(dataset="1240k", younger_bp=1000, older_bp=2000)
+    second = human_sample(dataset="ho", younger_bp=1500, older_bp=3000)
+    sample = merge_duplicate_samples(first, second)
+    support = cast(
+        dict[str, object], serialize_sample_record(sample)["sample_chronology"]
+    )
+    decoded = AdnaSampleChronologySupport.from_dict(support)
+    assert decoded.source_date_claims == sample.merged_date_claims
+    assert decoded.chronology == sample.chronology
+    assert [
+        (claim.younger_bp, claim.older_bp, claim.datasets)
+        for claim in decoded.source_date_claims
+    ] == [
+        (1000, 2000, ("1240k",)),
+        (1500, 3000, ("ho",)),
+    ]
+
+
+def test_sample_support_rejects_disjoint_claims_without_contextual_posture(
+    human_sample: Callable[..., AdnaSampleRecord],
+) -> None:
+    from typing import cast
+
+    from bijux_pollenomics.adna.domain.models.localities import (
+        AdnaSampleChronologySupport,
+    )
+    from bijux_pollenomics.reporting.rendering.record_exports import (
+        serialize_sample_record,
+    )
+
+    sample = merge_duplicate_samples(
+        human_sample(dataset="1240k", younger_bp=1000, older_bp=1000),
+        human_sample(dataset="ho", younger_bp=3000, older_bp=3000),
+    )
+    support = cast(
+        dict[str, object], serialize_sample_record(sample)["sample_chronology"]
+    )
+    chronology = cast(dict[str, object], support["chronology"])
+    chronology["precision_posture"] = "sample_precise_interval"
+    with pytest.raises(ValueError, match="Disjoint sample date claims"):
+        AdnaSampleChronologySupport.from_dict(support)
+
+
+def test_locality_preserves_overlapping_dataset_claims(
+    human_sample: Callable[..., AdnaSampleRecord],
+) -> None:
+    from bijux_pollenomics.adna import summarize_sample_localities
+    from bijux_pollenomics.adna.domain.locality import mapping_sample_chronologies
+
+    sample = merge_duplicate_samples(
+        human_sample(dataset="1240k", younger_bp=1000, older_bp=2000),
+        human_sample(dataset="ho", younger_bp=1500, older_bp=3000),
+    )
+    (locality,) = summarize_sample_localities((sample,))
+    (support,) = mapping_sample_chronologies(locality.as_dict())
+    assert support.source_date_claims == sample.merged_date_claims
 
 
 def test_aadr_map_projection_retains_dataset_claim_components(

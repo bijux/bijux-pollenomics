@@ -16,6 +16,7 @@ from bijux_pollenomics.collection.sources.landclim.published_inventory import (
     read_landclim_published_inventory,
 )
 from bijux_pollenomics.collection.sources.landclim.time_windows.marquer_current import (
+    MARQUER_COVER_TAXA,
     capture_known_marquer,
 )
 
@@ -102,7 +103,13 @@ class DirectionRow:
 def cover_components(
     values: Mapping[str, Decimal], *, landclim_ii: bool
 ) -> CoverComponents | None:
-    """Use literal columns and withhold any incomplete source composition."""
+    """Use literal source columns and withhold incomplete compositions.
+
+    Marquer 900966 values are proportions of grid-cell cover. The pinned
+    workbook supplies the 25 taxon labels in ``MARQUER_COVER_TAXA``; an
+    incomplete or substituted population is unavailable. Mapping order does
+    not affect the sum, and the source composition is not reclosed.
+    """
     if any(not value.is_finite() or value < 0 for value in values.values()):
         raise ValueError("Invalid source cover cell")
     if landclim_ii:
@@ -112,7 +119,7 @@ def cover_components(
         total = sum((values[taxon] for taxon in TAXA), Decimal(0))
     else:
         heath, herbs, crop = MARQUER_HEATH, MARQUER_HERBS, MARQUER_CROP
-        if len(values) != 25 or not {heath, *herbs, *crop} <= values.keys():
+        if values.keys() != set(MARQUER_COVER_TAXA):
             return None
         total = sum(values.values(), Decimal(0))
     denominator = Decimal(100 if landclim_ii else 1)
@@ -172,6 +179,12 @@ def _marquer_sources(
     dict[tuple[str, tuple[int, int]], tuple[str, int, dict[str, Decimal]]],
     dict[tuple[float, float], str],
 ]:
+    """Reconcile workbook rows with the retained projection and native axis.
+
+    ``capture_known_marquer`` checks the source edition's exact workbook
+    bytes. Projected cell/window values must also match the captured rows.
+    Neither check establishes a new ecological interpretation.
+    """
     capture = capture_known_marquer(repository / MARQUER_WORKBOOK)
     if capture is None:
         raise ValueError("Public Marquer workbook is unavailable")
@@ -185,7 +198,7 @@ def _marquer_sources(
         raise ValueError("Marquer publication window roster differs")
     published = read_xlsx_sheet_rows(capture, "REVEALS 36GCs")
     axes = published[0][1:]
-    if len(axes) != 25 or not all(axes) or len(set(axes)) != len(axes):
+    if tuple(axes) != MARQUER_COVER_TAXA:
         raise ValueError("Marquer cover taxon roster differs")
     workbook = {}
     for number, row in enumerate(published[1:], 2):

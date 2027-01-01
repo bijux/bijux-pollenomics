@@ -144,6 +144,17 @@ def test_accountability_requires_each_declared_member(
         }
     ]
 
+    _sample_inventory(tmp_path, [first, {**second, "master_id": "  "}])
+    blank_owner = build_animal_atlas_candidate_accountability(tmp_path)
+    assert not blank_owner["overall_ok"]
+    assert blank_owner["member_refusals"] == [
+        {
+            "evidence_row_id": "atlas:1",
+            "sample_record_id": "b",
+            "reason": "missing_sample_chronology",
+        }
+    ]
+
     _sample_inventory(tmp_path, [first, {**second, "master_id": "a"}])
     duplicated_support = build_animal_atlas_candidate_accountability(tmp_path)
     assert not duplicated_support["overall_ok"]
@@ -154,6 +165,19 @@ def test_accountability_requires_each_declared_member(
     _sample_inventory(tmp_path, [first, second])
     complete = build_animal_atlas_candidate_accountability(tmp_path)
     assert complete["overall_ok"]
+    supports = row.sample_chronologies
+    row.sample_chronologies += (
+        SimpleNamespace(
+            sample_id="foreign",
+            provenance_path="dates.tsv",
+            provenance_locator="foreign-row",
+        ),
+    )
+    for members in (row.sample_chronologies, tuple(reversed(row.sample_chronologies))):
+        row.sample_chronologies = members
+        with pytest.raises(ValueError, match="foreign chronology owner.*foreign"):
+            build_animal_atlas_candidate_accountability(tmp_path)
+    row.sample_chronologies = supports
     _sample_inventory(tmp_path, [second, first])
     assert build_animal_atlas_candidate_accountability(tmp_path) == complete
 

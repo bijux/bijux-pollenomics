@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import cast
 
 from .chronology import AdnaChronology
-from .samples import AdnaSourceDateClaim
+from .source_date_claim import AdnaSourceDateClaim
 
 
 @dataclass(frozen=True)
@@ -81,15 +81,34 @@ class AdnaSampleChronologySupport:
                     "Sample date claim requires valid BP bounds and dataset ownership"
                 )
             claims.append(AdnaSourceDateClaim(younger, older, tuple(datasets)))
-        if "source_date_claims" in payload and (
-            len(claims) < 2
-            or text(chronology, "precision_posture") != "sample_coverage_envelope"
-            or text(chronology, "refusal_reason_code")
-            or endpoint("time_mean_bp") is not None
-            or endpoint("time_start_bp") != min(claim.younger_bp for claim in claims)
-            or endpoint("time_end_bp") != max(claim.older_bp for claim in claims)
-        ):
-            raise ValueError("Sample date claims disagree with their owned envelope")
+        if "source_date_claims" in payload:
+            if (
+                len(claims) < 2
+                or len(set(claims)) != len(claims)
+                or text(chronology, "refusal_reason_code")
+                or endpoint("time_start_bp")
+                != min(claim.younger_bp for claim in claims)
+                or endpoint("time_end_bp") != max(claim.older_bp for claim in claims)
+            ):
+                raise ValueError(
+                    "Sample date claims disagree with their owned envelope"
+                )
+            ordered = sorted(claims)
+            older = ordered[0].older_bp
+            has_gap = False
+            for claim in ordered[1:]:
+                has_gap |= claim.younger_bp > older
+                older = max(older, claim.older_bp)
+            if (
+                has_gap
+                and text(chronology, "precision_posture") != "sample_coverage_envelope"
+            ) or (
+                text(chronology, "precision_posture") == "sample_coverage_envelope"
+                and endpoint("time_mean_bp") is not None
+            ):
+                raise ValueError(
+                    "Disjoint sample date claims require a contextual envelope"
+                )
 
         return cls(
             sample_id=text(payload, "sample_id"),

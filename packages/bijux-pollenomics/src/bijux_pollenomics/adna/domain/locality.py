@@ -256,8 +256,7 @@ def summarize_sample_localities(
                         sample_id=record.genetic_id,
                         chronology=record.chronology,
                         source_date_claims=record.merged_date_claims
-                        if record.chronology.precision_posture
-                        == "sample_coverage_envelope"
+                        if len(record.merged_date_claims) >= 2
                         else (),
                         source_release=record.source_release,
                         provenance_path=record.chronology_provenance_path,

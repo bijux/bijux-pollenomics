@@ -7,13 +7,21 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import subprocess
 import sys
 from typing import Any
 from urllib.request import urlopen
 
 from bijux_pollenomics_dev.ci.atlas_media.process_execution import run_bounded_argv
 from bijux_pollenomics_dev.ci.lra_reference.sources import verify_archive
+
+
+def _write_makevars(path: Path, fortran: Path, library_dir: Path) -> None:
+    """Record native tool paths with a stable text encoding and newline."""
+    path.write_text(
+        f"FC = {fortran}\nF77 = {fortran}\nFLIBS = -L{library_dir} -lgfortran -lquadmath\n",
+        encoding="utf-8",
+        newline="\n",
+    )
 
 
 def execute(
@@ -34,7 +42,7 @@ def execute(
     cache = output / "sources"
     cache.mkdir()
     lock_path = repository / "configs/ci/lra-r-source-lock.v1.json"
-    lock = json.loads(lock_path.read_text())
+    lock = json.loads(lock_path.read_text(encoding="utf-8"))
     current_inputs = sorted(
         set((repository / "packages/bijux-pollenomics-lra/src").rglob("*.py"))
         | set(
@@ -77,7 +85,9 @@ def execute(
 
     def save() -> None:
         (output / "receipt.json").write_text(
-            json.dumps(report, indent=2, allow_nan=False) + "\n"
+            json.dumps(report, indent=2, allow_nan=False) + "\n",
+            encoding="utf-8",
+            newline="\n",
         )
 
     def command(name: str, argv: tuple[str, ...], timeout: int = 300) -> bytes:
@@ -133,16 +143,18 @@ def execute(
             initial_installed_versions=installed,
         )
         libfortran = Path(
-            subprocess.check_output(
-                (str(fortran), "-print-file-name=libgfortran.dylib"), text=True
-            ).strip()
+            command(
+                "fortran-runtime",
+                (str(fortran), "-print-file-name=libgfortran.dylib"),
+                timeout=30,
+            )
+            .decode("utf-8")
+            .strip()
         ).resolve()
         if not libfortran.is_file():
             raise ValueError("Fortran runtime library absent")
         makevars = output / "Makevars"
-        makevars.write_text(
-            f"FC = {fortran}\nF77 = {fortran}\nFLIBS = -L{libfortran.parent} -lgfortran -lquadmath\n"
-        )
+        _write_makevars(makevars, fortran, libfortran.parent)
         environment["R_MAKEVARS_USER"] = str(makevars)
         report["makevars_sha256"] = hashlib.sha256(makevars.read_bytes()).hexdigest()
         report["fortran_runtime_sha256"] = hashlib.sha256(
@@ -196,7 +208,9 @@ def execute(
             "install-disqover",
             (str(r), "CMD", "INSTALL", "--library=" + str(library), str(archive)),
         )
-        (library / "disqover/SOURCE_SHA256").write_text(reference["sha256"] + "\n")
+        (library / "disqover/SOURCE_SHA256").write_text(
+            reference["sha256"] + "\n", encoding="utf-8", newline="\n"
+        )
         loaded = dict(
             line.split("\t")
             for line in command(

@@ -72,6 +72,13 @@ class PollenomicsCompatibilityTests(unittest.TestCase):
             getattr(alias, missing_name)
 
     def test_import_surface_re_exports_runtime_api(self) -> None:
+        import bijux_pollenomics as runtime
+        import pollenomics as alias
+
+        self.assertEqual(alias.__all__, runtime.__all__)
+        for name in runtime.__all__:
+            if name != "__version__":
+                self.assertIs(getattr(alias, name), getattr(runtime, name), name)
         self.assertTrue(callable(collect_data))
         self.assertIsInstance(__version__, str)
 
@@ -82,6 +89,38 @@ class PollenomicsCompatibilityTests(unittest.TestCase):
         collect_args = parser.parse_args(["collect-data", "aadr"])
 
         self.assertEqual(collect_args.command, "collect-data")
+
+    def test_nested_help_and_errors_preserve_alias_program_name(self) -> None:
+        parser = build_parser()
+        action = next(
+            action
+            for action in parser._actions
+            if isinstance(action, argparse._SubParsersAction)
+        )
+        for name, child in action.choices.items():
+            self.assertTrue(
+                child.format_usage().startswith(f"usage: pollenomics {name}")
+            )
+
+    def test_version_reports_alias_and_runtime_versions(self) -> None:
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+
+        import bijux_pollenomics
+
+        output = StringIO()
+        with (
+            patch("pollenomics.__version__", "9.9.9"),
+            redirect_stdout(output),
+            self.assertRaises(SystemExit) as exit_status,
+        ):
+            build_parser().parse_args(["--version"])
+        self.assertEqual(exit_status.exception.code, 0)
+        self.assertEqual(
+            output.getvalue().strip(),
+            f"pollenomics 9.9.9 (bijux-pollenomics {bijux_pollenomics.__version__})",
+        )
 
     def test_cli_parser_command_set_matches_runtime_parser(self) -> None:
         alias_parser = build_parser()
@@ -97,6 +136,16 @@ class PollenomicsCompatibilityTests(unittest.TestCase):
 
     def test_nested_runtime_types_keep_identity_under_alias_imports(self) -> None:
         self.assertIs(AliasMapReport, RuntimeMapReport)
+
+    def test_local_facades_keep_their_module_identity(self) -> None:
+        import pollenomics.command_line as commands
+        import pollenomics.reporting as reporting
+        import pollenomics.reporting.models as models
+
+        self.assertEqual(commands.__name__, "pollenomics.command_line")
+        self.assertEqual(reporting.__name__, "pollenomics.reporting")
+        self.assertEqual(models.__name__, "pollenomics.reporting.models")
+        self.assertIs(models.MultiCountryMapReport, RuntimeMapReport)
 
 
 def _extract_command_choices(parser: argparse.ArgumentParser) -> set[str]:

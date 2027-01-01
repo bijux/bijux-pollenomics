@@ -16,6 +16,9 @@ def main() -> None:
         "config",
         "architecture",
         "architecture.workspace_metadata",
+        "reporting.api",
+        "reporting.service",
+        "command_line.parsing",
     )
     if sys.argv[2] == "reverse":
         suffixes = tuple(reversed(suffixes))
