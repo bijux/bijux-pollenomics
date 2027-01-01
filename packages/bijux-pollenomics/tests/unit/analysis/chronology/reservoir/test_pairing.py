@@ -35,3 +35,23 @@ def test_material_network_and_unpaired_class():
     assert relative_offset(edges, "wood", "unpaired") is None
     with pytest.raises(ValueError, match="conflicting"):
         relative_offset(edges + (("wood", "shell", F(4)),), "wood", "shell")
+
+
+def test_uncertain_contemporaneity_retains_distinct_joint_histories():
+    from bijux_pollenomics.analysis.chronology.reservoir.pairing import (
+        PairHypothesis,
+        admissible_pairings,
+    )
+
+    family = (
+        PairHypothesis("paired", F(1), F(1), F(3)),
+        PairHypothesis("different-age", F(1), F(2), F(0)),
+        PairHypothesis("incompatible", F(1), F(2), F(3)),
+    )
+    assert admissible_pairings(family, F(1), F(4), F(0)) == (
+        ("paired", True, F(3)),
+        ("different-age", False, F(0)),
+    )
+    assert admissible_pairings(family, F(1), F(8), F(0)) == ()
+    with pytest.raises(ValueError):
+        admissible_pairings((family[0], family[0]), F(1), F(4), F(0))

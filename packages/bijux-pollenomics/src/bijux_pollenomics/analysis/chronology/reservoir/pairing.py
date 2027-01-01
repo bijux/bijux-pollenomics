@@ -1,6 +1,7 @@
 """Exact finite nonlinear calibration and material-offset controls."""
 
 from collections import deque
+from dataclasses import dataclass
 from fractions import Fraction
 
 
@@ -95,3 +96,75 @@ def relative_offset(
                 reachable.add(nxt)
                 queue.append(nxt)
     return values[target] - values[source] if target in reachable else None
+
+
+@dataclass(frozen=True, slots=True)
+class PairHypothesis:
+    """One joint calendar-age and aquatic offset scenario for a sample pair."""
+
+    identity: str
+    terrestrial_age: Fraction
+    aquatic_age: Fraction
+    aquatic_offset: Fraction
+
+
+def admissible_pairings(
+    hypotheses: tuple[PairHypothesis, ...],
+    terrestrial_observation: Fraction,
+    aquatic_observation: Fraction,
+    error: Fraction,
+) -> tuple[tuple[str, bool, Fraction], ...]:
+    """Retain joint data-compatible scenarios, recording contemporaneity explicitly.
+
+    Both samples use synthetic C(t)=t², terrestrial offset zero and each
+    observation has independently bounded absolute measurement error. The
+    supplied finite family and common calibration assumptions are not inferred
+    from the labels. An empty result means no supplied hypothesis fits.
+    """
+    if (
+        not hypotheses
+        or any(not isinstance(h, PairHypothesis) for h in hypotheses)
+        or any(
+            type(v) is not Fraction
+            for v in (terrestrial_observation, aquatic_observation, error)
+        )
+        or error < 0
+    ):
+        raise ValueError(
+            "finite hypotheses, exact observations and nonnegative error required"
+        )
+    seen: set[str] = set()
+    accepted: list[tuple[str, bool, Fraction]] = []
+    for hypothesis in hypotheses:
+        if (
+            not isinstance(hypothesis.identity, str)
+            or not hypothesis.identity.strip()
+            or hypothesis.identity != hypothesis.identity.strip()
+            or hypothesis.identity in seen
+            or any(
+                type(v) is not Fraction or v < 0
+                for v in (
+                    hypothesis.terrestrial_age,
+                    hypothesis.aquatic_age,
+                    hypothesis.aquatic_offset,
+                )
+            )
+        ):
+            raise ValueError(
+                "unique named hypotheses require nonnegative exact ages and offsets"
+            )
+        seen.add(hypothesis.identity)
+        terrestrial = hypothesis.terrestrial_age**2
+        aquatic = hypothesis.aquatic_age**2 + hypothesis.aquatic_offset
+        if (
+            abs(terrestrial - terrestrial_observation) <= error
+            and abs(aquatic - aquatic_observation) <= error
+        ):
+            accepted.append(
+                (
+                    hypothesis.identity,
+                    hypothesis.terrestrial_age == hypothesis.aquatic_age,
+                    hypothesis.aquatic_offset,
+                )
+            )
+    return tuple(accepted)
