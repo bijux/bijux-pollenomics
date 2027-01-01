@@ -23,6 +23,8 @@ The internal [rounded-percentage witness guide](rounded-pollen-percentages.md)
 describes a bounded scientific check; it is not an observed-count source.
 The [sample-volume guide](pollen-count-volume.md) states a separate conditional
 count model and its measurement assumptions.
+The [residual-covariance guide](residual-covariance-order.md) describes a
+finite synthetic sensitivity comparison.
 
 ## Contract Layers
 
