@@ -268,6 +268,12 @@ def _validate_source_identity(
                 f"collection summary mixes inventory encodings for source: {source}"
             )
         for key in ("snapshot_sha256", "normalized_sha256"):
+            if key not in hashes and any(
+                key in row for row in (provenance, traceability)
+            ):
+                raise ValueError(
+                    f"collection summary missing hash authority for {key}: {source}"
+                )
             claimed = tuple(
                 row[key] for row in (hashes, provenance, traceability) if key in row
             )
