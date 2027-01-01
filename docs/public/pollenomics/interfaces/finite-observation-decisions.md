@@ -57,3 +57,21 @@ A prior may define how the fixed rule was selected, but this calculation is a
 fixed-truth frequentist risk, not its posterior expected loss. Source count laws,
 replication, model choice and a scientifically justified uncertainty class remain
 unqualified.
+
+## Posterior predictive tails are diagnostics
+
+For a finite prior π, likelihood `P(x|θ)` and discrepancy `T(x,θ)`, the
+inclusive posterior predictive tail is `Σθ π(θ|x) Σy P(y|θ) 1[T(y,θ) ≥ T(x,θ)]`.
+The posterior denominator must be positive. Ties are included; this convention
+is part of the result.
+
+In a synthetic one-count experiment, θ is `1/4` or `3/4` with equal prior,
+`X|θ` is Bernoulli and `T(x,θ)=x`. An observed zero gives tail 1; an observed
+one gives tail `5/8`. Under the prior predictive null each outcome has probability
+`1/2`, so the entire tail-area distribution puts mass `1/2` on each of `1`
+and `5/8`, rather than being uniform. A point prior at θ=`1/2` gives an
+inclusive upper tail `1/2` for one; a fair independent randomized test at
+level `1/2` has exactly that rejection probability. Discreteness and tie
+handling matter even without data reuse. This finite control does not establish
+universal conservativeness or validate a biological model. A source-qualified
+pollen model, its fitted nuisance parameters and discrepancy are still needed.
