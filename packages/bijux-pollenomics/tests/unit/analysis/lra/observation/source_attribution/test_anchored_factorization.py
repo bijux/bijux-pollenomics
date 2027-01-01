@@ -1,6 +1,7 @@
 """Exact controls for normalized pure-anchor source factorization."""
 
 from fractions import Fraction as F
+from typing import cast
 
 import pytest
 
@@ -48,6 +49,8 @@ def test_nonnegative_and_anchor_contracts_are_enforced() -> None:
         recover_anchored(((F(1), F(-1)), (F(0), F(1))), (0,))
     with pytest.raises(ValueError, match="positive scale"):
         recover_anchored(((F(0),), (F(0),)), (0,))
+    with pytest.raises(ValueError, match="anchor"):
+        recover_anchored(((F(1),),), (cast(int, []),))
     with pytest.raises(ValueError, match="nonnegative anchor cone"):
         recover_anchored(((F(3), F(1), F(1)), (F(1), F(3), F(0))), (0, 1))
     with pytest.raises(ValueError, match="outside the anchor span"):

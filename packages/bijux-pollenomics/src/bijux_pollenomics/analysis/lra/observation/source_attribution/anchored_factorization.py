@@ -45,8 +45,8 @@ def recover_anchored(data: Matrix, anchors: tuple[int, ...]) -> tuple[Matrix, Ma
         raise ValueError("Data must be exact and nonnegative")
     if (
         not anchors
-        or len(set(anchors)) != len(anchors)
         or any(type(j) is not int or not 0 <= j < len(data[0]) for j in anchors)
+        or len(set(anchors)) != len(anchors)
     ):
         raise ValueError("Distinct in-range anchor columns are required")
     totals = tuple(sum((row[j] for row in data), Fraction()) for j in anchors)

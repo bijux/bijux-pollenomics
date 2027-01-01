@@ -1,6 +1,7 @@
 """Complete finite laws and globally enumerated temporal slice designs."""
 
 from fractions import Fraction as F
+from typing import cast
 
 import pytest
 
@@ -40,3 +41,5 @@ def test_global_slice_design_mixing_and_missed_event() -> None:
         optimal_slices(null, (early, late), operator, 5)
     with pytest.raises(ValueError):
         observed_law((Scenario(F(1, 2), (F(1), F(2))),), operator, (0,))
+    with pytest.raises(ValueError, match="slices"):
+        observed_law(null, operator, (cast(int, []),))

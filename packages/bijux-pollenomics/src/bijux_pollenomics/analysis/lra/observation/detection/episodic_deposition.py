@@ -36,8 +36,8 @@ def observed_law(
             for s in scenarios
         )
         or sum((s.mass for s in scenarios), Fraction()) != 1
-        or len(set(slices)) != len(slices)
         or any(type(i) is not int or not 0 <= i < len(mixing) for i in slices)
+        or len(set(slices)) != len(slices)
     ):
         raise ValueError("Invalid finite deposition law, mixing operator or slices")
     result: dict[tuple[Fraction, ...], Fraction] = {}
