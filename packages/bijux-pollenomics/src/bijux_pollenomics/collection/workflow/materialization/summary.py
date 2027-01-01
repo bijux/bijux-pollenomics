@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 
 from ....core.files import write_json
-from ...contracts.models import DataCollectionSummary
 from ...contracts.families.reconciliation import validate_shared_source_family_rows
+from ...contracts.models import DataCollectionSummary
 from ...contracts.summary import validate_collection_summary_payload
 
 __all__ = ["write_collection_summary"]
