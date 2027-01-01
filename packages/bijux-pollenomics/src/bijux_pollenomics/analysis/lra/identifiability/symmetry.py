@@ -32,7 +32,10 @@ def group_invariant(
         raise ValueError("exact values and a finite permutation group are required")
     identity = tuple(range(n))
     if any(
-        len(p) != n or any(type(i) is not int for i in p) or set(p) != set(identity)
+        not isinstance(p, tuple)
+        or len(p) != n
+        or any(type(i) is not int for i in p)
+        or set(p) != set(identity)
         for p in permutations
     ):
         raise ValueError("each group element must be a permutation")

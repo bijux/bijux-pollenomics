@@ -1,6 +1,7 @@
 """Posterior symmetry does not turn a label into an observation."""
 
 from fractions import Fraction as F
+from typing import cast
 
 import pytest
 
@@ -29,3 +30,9 @@ def test_invalid_group_and_zero_evidence_refused() -> None:
         group_invariant((F(1),) * 3, ((0, 1, 2), (1, 2, 0)))
     with pytest.raises(ValueError, match="positive evidence"):
         posterior((F(1),), (F(0),))
+
+
+def test_mutable_group_elements_are_refused() -> None:
+    invalid = cast(tuple[tuple[int, ...], ...], ((0, 1), [1, 0]))
+    with pytest.raises(ValueError, match="permutation"):
+        group_invariant((F(1), F(1)), invalid)
