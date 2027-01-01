@@ -52,6 +52,17 @@ def test_joint_pairs_do_not_gain_unobserved_marginal_combinations() -> None:
     assert marginal.maximum_ratio == 3 and marginal.minimum_ratio == 1
 
 
+@pytest.mark.parametrize("decay,mass_gap", [(F(0), F(1)), (F(1), F(0)), (F(-1), F(1))])
+def test_nonpositive_decay_or_mass_gap_is_refused(decay: F, mass_gap: F) -> None:
+    with pytest.raises(ValueError, match="positive decay"):
+        rectangular_rate_bounds(
+            ActivityInterval(F(2), F(2)),
+            ActivityInterval(F(1), F(1)),
+            decay=decay,
+            mass_gap=mass_gap,
+        )
+
+
 def test_distinct_histories_have_the_same_activity_profile() -> None:
     # t1=m, log(S1/r1)=0; t2=2m, log(S2/r2)=t2/2=m.
     for mass in (F(0), F(1, 4), F(1, 2), F(1)):
