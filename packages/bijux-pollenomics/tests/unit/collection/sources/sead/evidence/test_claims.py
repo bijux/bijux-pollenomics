@@ -139,3 +139,45 @@ def test_every_sead_claim_retains_subject_geography_and_raw_parent_identity() ->
     )
     assert all(claim["younger_bp"] is None for claim in refused_negative)
     assert all(claim["older_bp"] is None for claim in refused_negative)
+
+
+def test_bounded_chosen_age_claims_reconcile_each_retained_source_owner() -> None:
+    """The source roster remains contextual until its selection lineage is qualified."""
+    from collections import Counter
+    import hashlib
+
+    source_path = _ACQUISITION_ROOT / "payloads/tbl_analysis_entity_ages.json"
+    raw = source_path.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == (
+        "532f8cc2c4e8c95f1943499bdc60b26c566dc1fe4f0647f75ba0c09ef14b685e"
+    )
+    source_rows = json.loads(raw)["rows"]
+    by_id = {str(row["analysis_entity_age_id"]): row for row in source_rows}
+    assert len(by_id) == len(source_rows) == 641
+    assert Counter(row["dating_specifier"] for row in source_rows) == {
+        "Chosen_Period": 537,
+        "Chosen_C14": 70,
+        "Chosen_Calendar": 34,
+    }
+    bundle = build_sead_chronology_claim_bundle(
+        _ACQUISITION_ROOT, chronology_policy="bounded-v2"
+    )
+    claims = [
+        claim
+        for claim in bundle["claims"]
+        if claim["claim_type"] == "analysis_entity_age"
+    ]
+    assert len(claims) == len(by_id)
+    assert {claim["source_record_id"] for claim in claims} == set(by_id)
+    for claim in claims:
+        source = by_id[claim["source_record_id"]]
+        projection = claim["source_age_value"]
+        assert projection["analysis_entity_id"] == source["analysis_entity_id"]
+        assert projection["dating_specifier"] == source["dating_specifier"]
+        assert projection["chronology_id"] is source["chronology_id"] is None
+        assert projection["source_age_values"] == {
+            field: source[field]
+            for field in ("age", "age_younger", "age_older", "age_range")
+        }
+        assert claim["chronology_eligibility"] == "refused"
+        assert (claim["younger_bp"], claim["older_bp"]) == (None, None)

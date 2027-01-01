@@ -178,9 +178,15 @@ def _build_analysis_entity_age_row(
         ),
         "chronology_id": optional_sead_identifier(entity_age.get("chronology_id")),
         "dating_specifier": clean_optional_text(entity_age.get("dating_specifier")),
-        "age": parse_optional_int(entity_age.get("age")),
-        "age_older": parse_optional_int(entity_age.get("age_older")),
-        "age_younger": parse_optional_int(entity_age.get("age_younger")),
+        "age": _source_year_value(
+            entity_age.get("age"), age_type="source", bounded=bounded
+        ),
+        "age_older": _source_year_value(
+            entity_age.get("age_older"), age_type="source", bounded=bounded
+        ),
+        "age_younger": _source_year_value(
+            entity_age.get("age_younger"), age_type="source", bounded=bounded
+        ),
         "age_range": clean_optional_text(entity_age.get("age_range")),
         **(
             {

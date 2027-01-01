@@ -146,6 +146,9 @@ def test_bounded_entity_age_keeps_literal_values_and_unresolved_ownership() -> N
         sites, reader=MappingSeadTableReader(tables), bounded=True
     )
     row = sites[0]["analysis_entity_age_rows"][0]
+    assert row["age"] == 100.5
+    assert row["age_younger"] is None
+    assert row["age_older"] == "101.25"
     assert row["source_age_values"]["age"] == 100.5
     assert row["source_age_values"]["age_younger"] is None
     assert row["source_age_values"]["age_older"] == "101.25"
@@ -158,3 +161,31 @@ def test_bounded_entity_age_keeps_literal_values_and_unresolved_ownership() -> N
     )
     assert claim["source_age_value"]["source_age_values"] == row["source_age_values"]
     assert claim["chronology_eligibility"] == "refused"
+
+
+@pytest.mark.parametrize("basis", ["Chosen_Period", "Chosen_C14", "Chosen_Calendar"])
+@pytest.mark.parametrize("field", ["age", "age_younger", "age_older"])
+@pytest.mark.parametrize("value", [100.4, 100.5, 100.6, "100.0000000000000001", 100])
+def test_bounded_chosen_age_preserves_source_without_admitting_a_dated_event(
+    basis: str, field: str, value: object
+) -> None:
+    tables = _tables()
+    age = tables["tbl_analysis_entity_ages"][0]
+    age.update({"age": None, "age_younger": None, "age_older": None})
+    age.update({field: value, "chronology_id": None, "dating_specifier": basis})
+    sites = deepcopy(tables["tbl_sites"])
+    populate_sead_site_inventory_from_reader(
+        sites, reader=MappingSeadTableReader(tables), bounded=True
+    )
+    row = sites[0]["analysis_entity_age_rows"][0]
+    assert row[field] == value
+    assert row["source_age_values"][field] == value
+    assert row["chronology_id"] is None
+    assert row["dating_specifier"] == basis
+    claims = normalize_sead_chronology_claims(
+        sites, provenance_record_id="fixture", build_id="fixture", bounded=True
+    )
+    claim = next(item for item in claims if item["claim_type"] == "analysis_entity_age")
+    assert claim["source_age_value"][field] == value
+    assert claim["chronology_eligibility"] == "refused"
+    assert (claim["younger_bp"], claim["older_bp"]) == (None, None)
