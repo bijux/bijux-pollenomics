@@ -39,3 +39,24 @@ def test_disjoint_edge_can_increase_active_count_but_not_fixed_universe_count() 
         account_components(ids[:1], (ab,))
     with pytest.raises(ValueError, match="distinct"):
         account_components((ids[0], ids[0]), ())
+
+
+def test_single_pass_edges_are_retained_for_component_count() -> None:
+    a, b, c, d = (
+        event(name, younger_bp=age, older_bp=age)
+        for name, age in (("a", 5600), ("b", 5500), ("c", 5600), ("d", 5500))
+    )
+    ab, cd = evaluate_propagation_pair(a, b), evaluate_propagation_pair(c, d)
+    result = account_components(
+        (item.event_id for item in (a, b, c, d)), iter((ab, cd))
+    )
+    assert (
+        result.active_components,
+        result.isolated_events,
+        result.full_components,
+    ) == (2, 0, 2)
+    with pytest.raises(ValueError, match="status"):
+        account_components(
+            (item.event_id for item in (a, b)),
+            iter((replace(ab, candidate_status="unknown"),)),
+        )

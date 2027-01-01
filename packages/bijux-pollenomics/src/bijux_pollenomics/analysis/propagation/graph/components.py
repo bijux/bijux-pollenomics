@@ -1,5 +1,6 @@
 """Distinguish active-edge components from a fixed event universe."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from ..network.models import _CANDIDATE_STATUSES, PropagationCandidate
@@ -16,7 +17,7 @@ class ComponentAccounting:
 
 
 def account_components(
-    event_ids: tuple[str, ...], candidates: tuple[PropagationCandidate, ...]
+    event_ids: Iterable[str], candidates: Iterable[PropagationCandidate]
 ) -> ComponentAccounting:
     """Count isolates alongside the maintained active-edge component measure.
 
@@ -25,6 +26,8 @@ def account_components(
     A fixed universe is essential when comparing scenarios with different
     active endpoints. Non-candidate edges do not activate vertices.
     """
+    event_ids = tuple(event_ids)
+    candidates = tuple(candidates)
     if any(
         not isinstance(value, str) or not value or value.strip() != value
         for value in event_ids
