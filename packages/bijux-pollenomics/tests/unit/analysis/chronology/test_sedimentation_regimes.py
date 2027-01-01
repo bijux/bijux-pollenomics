@@ -4,6 +4,7 @@ from fractions import Fraction as F
 from itertools import product
 
 import pytest
+
 from bijux_pollenomics.analysis.chronology.sedimentation_regimes import likelihood
 
 

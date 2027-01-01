@@ -3,6 +3,7 @@
 from fractions import Fraction as F
 
 import pytest
+
 from bijux_pollenomics.analysis.chronology.reservoir_network import Pair, contrast
 
 

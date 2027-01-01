@@ -3,6 +3,7 @@
 from fractions import Fraction as F
 
 import pytest
+
 from bijux_pollenomics.analysis.chronology.lead210.profile_separation import (
     Model,
     compatible_models,
