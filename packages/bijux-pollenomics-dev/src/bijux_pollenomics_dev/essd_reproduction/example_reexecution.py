@@ -13,6 +13,7 @@ import sys
 import time
 from typing import Any
 
+from bijux_pollenomics_dev.ci.atlas_media.process_execution import run_bounded_argv
 from bijux_pollenomics_dev.essd_reproduction.method_profile import _checked_private
 
 SOURCE_SHA256 = "7675b6e615cddba328bad506692b3a6a31e00d9273cef5ad4641a1737fddfd87"
@@ -44,23 +45,42 @@ def _source_hashes(repository: Path) -> dict[str, str]:
     return {path.as_posix(): _sha(repository / path) for path in paths}
 
 
-def _environment(library: Path) -> dict[str, str]:
-    rscript = subprocess.run(
-        ["Rscript", "--version"], capture_output=True, text=True, check=True
+def _runtime_probe(
+    command: tuple[str, ...], *, timeout_seconds: float = 30.0
+) -> tuple[str, str]:
+    """Bound setup probes and retain captured diagnostics on timeout or failure."""
+    result = run_bounded_argv(
+        command,
+        cwd=Path.cwd(),
+        timeout_seconds=timeout_seconds,
+        max_output_bytes=1024 * 1024,
     )
-    zipfr = subprocess.run(
-        [
+    if result.timed_out:
+        raise subprocess.TimeoutExpired(
+            result.command, timeout_seconds, output=result.stdout, stderr=result.stderr
+        )
+    if result.returncode:
+        raise subprocess.CalledProcessError(
+            result.returncode,
+            result.command,
+            output=result.stdout,
+            stderr=result.stderr,
+        )
+    return result.stdout.decode("utf-8"), result.stderr.decode("utf-8")
+
+
+def _environment(library: Path) -> dict[str, str]:
+    r_stdout, r_stderr = _runtime_probe(("Rscript", "--version"))
+    zipfr_stdout, _ = _runtime_probe(
+        (
             "Rscript",
             "--vanilla",
             "-e",
             'cat(as.character(packageVersion("zipfR", lib.loc=commandArgs(TRUE)[1])))',
             str(library),
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
+        )
     )
-    if zipfr.stdout.strip() != "0.6.70":
+    if zipfr_stdout.strip() != "0.6.70":
         raise ValueError("Expected exact zipfR 0.6.70 runtime")
     import numpy
     import pandas
@@ -70,8 +90,8 @@ def _environment(library: Path) -> dict[str, str]:
         "platform": platform.platform(),
         "python": sys.version.split()[0],
         "python_executable": sys.executable,
-        "R": (rscript.stdout + rscript.stderr).strip(),
-        "zipfR": zipfr.stdout.strip(),
+        "R": (r_stdout + r_stderr).strip(),
+        "zipfR": zipfr_stdout.strip(),
         "numpy": numpy.__version__,
         "pandas": pandas.__version__,
         "scipy": scipy.__version__,
