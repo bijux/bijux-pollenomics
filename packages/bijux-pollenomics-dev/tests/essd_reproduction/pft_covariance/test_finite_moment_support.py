@@ -5,6 +5,8 @@ from fractions import Fraction as F
 import pytest
 
 from bijux_pollenomics_dev.essd_reproduction.pft_covariance.finite_moment_support import (
+    MomentContext,
+    bound_separating_certificate,
     is_separating_certificate,
     is_witness,
     validate_moments,
@@ -53,3 +55,44 @@ def test_invalid_inputs_and_missing_support() -> None:
         is_separating_certificate(
             iter(VERTICES), HALF, QUARTERS, (F(0), F(0), F(0), F(0), F(-1), F(0), F(0))
         )  # type: ignore[arg-type]
+
+
+def test_certificate_is_bound_to_declared_source_and_ordered_axes() -> None:
+    context = MomentContext(
+        "two-category-rational-support",
+        ("cereal", "remaining cover"),
+        "dimensionless fraction",
+        "population raw second moment E[XX^T]",
+    )
+    dual = (F(0), F(0), F(0), F(0), F(-1), F(0), F(0))
+    assert bound_separating_certificate(
+        context, context, VERTICES, HALF, QUARTERS, dual
+    )
+    for other in (
+        MomentContext(
+            "another edition", context.taxa, context.unit, context.definition
+        ),
+        MomentContext(
+            context.source_edition,
+            tuple(reversed(context.taxa)),
+            context.unit,
+            context.definition,
+        ),
+    ):
+        with pytest.raises(ValueError, match="expected source context"):
+            bound_separating_certificate(context, other, VERTICES, HALF, QUARTERS, dual)
+    for invalid in (
+        MomentContext("", context.taxa, context.unit, context.definition),
+        MomentContext(
+            context.source_edition,
+            ("cereal", "cereal"),
+            context.unit,
+            context.definition,
+        ),
+        MomentContext(context.source_edition, context.taxa, "%", context.definition),
+        MomentContext(context.source_edition, context.taxa, context.unit, "covariance"),
+    ):
+        with pytest.raises(ValueError, match="invalid source"):
+            bound_separating_certificate(
+                invalid, context, VERTICES, HALF, QUARTERS, dual
+            )

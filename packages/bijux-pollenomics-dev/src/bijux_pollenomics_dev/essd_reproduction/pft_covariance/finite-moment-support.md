@@ -38,3 +38,9 @@ LandClim source edition, spatial support, draw semantics and cross moments
 are not established. A source supplying only means or marginal errors does
 not determine the joint matrix and is refused as incomplete. See #1052 and
 #2134.
+
+The bound certificate consumer requires a declared source edition, ordered
+unique taxon labels, dimensionless fractional units and the population raw
+second-moment definition. It refuses a different expected edition or axis
+order. These checks preserve declared identity; they do not authenticate a
+source or supply missing LandClim cross moments.

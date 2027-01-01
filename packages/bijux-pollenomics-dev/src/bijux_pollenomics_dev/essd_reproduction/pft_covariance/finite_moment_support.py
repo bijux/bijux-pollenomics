@@ -1,5 +1,6 @@
 """Exact finite-support moment witnesses and linear separation certificates."""
 
+from dataclasses import dataclass
 from fractions import Fraction
 from itertools import combinations
 
@@ -127,3 +128,44 @@ def is_separating_certificate(
         )
         and sum((a * b for a, b in zip(dual, target, strict=True)), Fraction()) < 0
     )
+
+
+@dataclass(frozen=True)
+class MomentContext:
+    """Declared identity of a moment record, not a source-authentication claim."""
+
+    source_edition: str
+    taxa: tuple[str, ...]
+    unit: str
+    definition: str
+
+    def validate(self, dimension: int) -> None:
+        if (
+            not isinstance(self.source_edition, str)
+            or not self.source_edition.strip()
+            or not isinstance(self.taxa, tuple)
+            or len(self.taxa) != dimension
+            or any(not isinstance(t, str) or not t.strip() for t in self.taxa)
+            or len(set(self.taxa)) != dimension
+            or self.unit != "dimensionless fraction"
+            or self.definition != "population raw second moment E[XX^T]"
+        ):
+            raise ValueError(
+                "invalid source edition, ordered taxa, unit or moment definition"
+            )
+
+
+def bound_separating_certificate(
+    context: MomentContext,
+    expected: MomentContext,
+    grid: tuple[Vector, ...],
+    means: Vector,
+    second: Matrix,
+    dual: Vector,
+) -> bool:
+    """Refuse a record from a different declared source or ordered axis."""
+    context.validate(len(means))
+    expected.validate(len(means))
+    if context != expected:
+        raise ValueError("moment record does not match the expected source context")
+    return is_separating_certificate(grid, means, second, dual)
