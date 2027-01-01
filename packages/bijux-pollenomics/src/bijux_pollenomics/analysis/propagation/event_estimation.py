@@ -36,6 +36,13 @@ _PROFILE_KINDS = {
 }
 
 
+def _finite_native_number(value: int | float) -> bool:
+    try:
+        return isfinite(value)
+    except OverflowError:
+        return False
+
+
 @dataclass(frozen=True)
 class GovernedSample:
     """Native value and sample chronology in one explicitly ordered collection."""
@@ -89,7 +96,7 @@ class GovernedSample:
         if (
             isinstance(self.value, bool)
             or not isinstance(self.value, (int, float))
-            or not isfinite(self.value)
+            or not _finite_native_number(self.value)
             or self.value < 0
         ):
             raise ValueError("native value must be finite and nonnegative")
@@ -102,7 +109,7 @@ class GovernedSample:
         if self.percentage_denominator is not None and (
             isinstance(self.percentage_denominator, bool)
             or not isinstance(self.percentage_denominator, (int, float))
-            or not isfinite(self.percentage_denominator)
+            or not _finite_native_number(self.percentage_denominator)
             or self.percentage_denominator <= 0
         ):
             raise ValueError("percentage denominator must be finite and positive")
@@ -120,7 +127,7 @@ class GovernedSample:
         if self.source_age_value is not None and (
             isinstance(self.source_age_value, bool)
             or not isinstance(self.source_age_value, (int, float))
-            or not isfinite(self.source_age_value)
+            or not _finite_native_number(self.source_age_value)
             or not isinstance(self.source_age_unit, str)
             or not self.source_age_unit.strip()
         ):

@@ -2,6 +2,14 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2541](https://github.com/bijux/bijux-pollenomics/pull/2541) — Preserve scientific input identity and numeric boundaries
+
+- [#2522](https://github.com/bijux/bijux-pollenomics/issues/2522) Isolate prepared LRA arrays from later caller mutations and preserve regional-cover calculations.
+- [#2523](https://github.com/bijux/bijux-pollenomics/issues/2523) Admit equivalent pandas string storage in snapshots and typed identities while preserving repeat-order refusals.
+- [#2525](https://github.com/bijux/bijux-pollenomics/issues/2525) Compare SEAD parent values only when their text is a supported decimal token; retain unsupported text as incomparable.
+- [#2526](https://github.com/bijux/bijux-pollenomics/issues/2526) Reject non-string JSON object keys before writing evidence files.
+- [#2527](https://github.com/bijux/bijux-pollenomics/issues/2527) Refuse unrepresentable event coordinates and native sample values at their input boundaries, and requalify the current geodesic replay while retaining its historical source pins.
+
 ### [#2531](https://github.com/bijux/bijux-pollenomics/pull/2531) — Qualify Nordic source inputs and covariance resolution
 
 - [#2517](https://github.com/bijux/bijux-pollenomics/issues/2517) Apply exact axis limits to LandClim decimal and DMS coordinates before binary64 conversion. Preserve the source's signed-hemisphere and carry conventions.

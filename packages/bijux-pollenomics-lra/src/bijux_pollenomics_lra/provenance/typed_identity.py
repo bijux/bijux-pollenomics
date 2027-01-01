@@ -30,7 +30,12 @@ def _dtype(dtype: object) -> str:
         and dtype.kind in "biufOUS"
     ):
         return dtype.name
-    if isinstance(dtype, pd.StringDtype) and dtype.storage == "python":
+    if isinstance(dtype, pd.StringDtype) and dtype.storage in {
+        "python",
+        "pyarrow",
+        "pyarrow_numpy",
+    }:
+        # Preserve the v1 identity for equivalent pandas string values and axes.
         return "pandas-string-python"
     raise TypedIdentityError(f"unsupported typed identity dtype: {dtype}")
 

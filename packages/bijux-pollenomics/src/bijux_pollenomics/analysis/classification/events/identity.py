@@ -21,7 +21,7 @@ def _valid_coordinate_pair(latitude: object, longitude: object) -> bool:
     ):
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             return False
-        if not isfinite(float(value)) or not minimum <= float(value) <= maximum:
+        if not minimum <= value <= maximum or not isfinite(value):
             return False
     return True
 

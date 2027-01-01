@@ -169,3 +169,33 @@ def test_manifest_does_not_hide_unexpected_encoder_errors(
     monkeypatch.setattr(provenance, "typed_sha256_object", broken)
     with pytest.raises(TypeError, match="encoder bug"):
         build_manifest("test", {}, {"input": 42}, stochastic=False, seed=None)
+
+
+def test_string_storage_backend_does_not_change_typed_identity() -> None:
+    pytest.importorskip("pyarrow")
+    python = pd.Series(
+        ["a", "b"],
+        index=pd.Index(["x", "y"], dtype="string[python]"),
+        dtype="string[python]",
+    )
+    arrow = pd.Series(
+        ["a", "b"],
+        index=pd.Index(["x", "y"], dtype="string[pyarrow]"),
+        dtype="string[pyarrow]",
+    )
+    assert typed_sha256_object(python) == typed_sha256_object(arrow)
+    assert typed_sha256_object(python.to_frame()) == typed_sha256_object(
+        arrow.to_frame()
+    )
+    assert typed_sha256_object(arrow) != typed_sha256_object(arrow.iloc[::-1])
+    assert typed_sha256_object(arrow) != typed_sha256_object(arrow.replace("a", "c"))
+
+
+def test_string_storage_preserves_missing_value_identity() -> None:
+    pytest.importorskip("pyarrow")
+    python = pd.Series(["a", None], dtype="string[python]")
+    arrow = pd.Series(["a", None], dtype="string[pyarrow]")
+    assert typed_sha256_object(python) == typed_sha256_object(arrow)
+    assert typed_sha256_object(arrow) != typed_sha256_object(
+        pd.Series(["a", "b"], dtype="string[pyarrow]")
+    )

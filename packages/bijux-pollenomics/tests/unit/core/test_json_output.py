@@ -66,3 +66,38 @@ def test_invalid_utf8_string_leaves_existing_document_intact(
         with pytest.raises(UnicodeEncodeError):
             write_json(target, {"value": "\ud800"})
         assert target.read_bytes() == original
+
+
+@pytest.mark.parametrize("owned", [False, True])
+@pytest.mark.parametrize("bad_key", [1, True, None, 1.5])
+def test_nonstring_nested_object_keys_leave_existing_document_intact(
+    tmp_path: Path, owned: bool, bad_key: object
+) -> None:
+    original = b'{"old":true}'
+    payload = {"values": [{"nested": {bad_key: "one", str(bad_key): "two"}}]}
+    if owned:
+        with OwnedTreeWriter(tmp_path / "owned", max_bytes=4096, max_files=2) as writer:
+            target = writer.root / "receipt.json"
+            writer.write_bytes("receipt.json", original)
+            with pytest.raises(TypeError, match="object keys must be strings"):
+                write_json(target, payload, writer=writer)
+            assert target.read_bytes() == original
+    else:
+        target = tmp_path / "receipt.json"
+        target.write_bytes(original)
+        with pytest.raises(TypeError, match="object keys must be strings"):
+            write_json(target, payload)
+        assert target.read_bytes() == original
+
+
+def test_json_cycle_refused_but_shared_values_are_allowed(tmp_path: Path) -> None:
+    shared = {"value": 1}
+    target = tmp_path / "receipt.json"
+    write_json(target, [shared, shared])
+    assert json.loads(target.read_text()) == [shared, shared]
+    cyclic: list[object] = []
+    cyclic.append(cyclic)
+    before = target.read_bytes()
+    with pytest.raises(ValueError, match="Circular reference"):
+        write_json(target, cyclic)
+    assert target.read_bytes() == before

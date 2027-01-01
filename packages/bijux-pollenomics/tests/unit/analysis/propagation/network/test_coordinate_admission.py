@@ -163,3 +163,33 @@ def test_public_schema_retains_numeric_type_and_range_guards(
     ).as_dict()
     published.update(latitude=latitude, longitude=longitude)
     assert not Draft202012Validator(schema).is_valid(published)
+
+
+@pytest.mark.parametrize(
+    "latitude,longitude",
+    [
+        (10**400, 0),
+        (-(10**400), 0),
+        (0, 10**400),
+        (0, -(10**400)),
+        (True, 0),
+        (0, False),
+    ],
+)
+def test_unrepresentable_or_boolean_event_coordinates_are_refused(
+    latitude: object, longitude: object
+) -> None:
+    from bijux_pollenomics.analysis.classification.events.identity import (
+        _valid_coordinate_pair,
+    )
+
+    assert not _valid_coordinate_pair(latitude, longitude)
+
+
+@pytest.mark.parametrize("latitude,longitude", [(-90, -180), (90, 180), (0, 0)])
+def test_event_coordinate_endpoints_are_admitted(latitude: int, longitude: int) -> None:
+    from bijux_pollenomics.analysis.classification.events.identity import (
+        _valid_coordinate_pair,
+    )
+
+    assert _valid_coordinate_pair(latitude, longitude)

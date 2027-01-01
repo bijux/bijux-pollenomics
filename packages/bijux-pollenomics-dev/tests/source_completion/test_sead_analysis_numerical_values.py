@@ -47,6 +47,30 @@ def test_invalid_child_is_rejected_even_when_parent_is_unavailable(
         _value_states({"value": child}, {"analysis_value": parent})
 
 
+@pytest.mark.parametrize(
+    "text", ["1__2", "1_2", "_12", "12_", " 12", "12 ", "12a", "NaN", "Infinity"]
+)
+def test_parent_numeric_text_refuses_unsupported_tokens(text: str) -> None:
+    parent = {"analysis_value": text}
+    assert _value_states({"value": 12}, parent) == (
+        "reported",
+        "reported",
+        "parse_failed",
+        "not_comparable",
+    )
+    assert parent["analysis_value"] == text
+
+
+@pytest.mark.parametrize("text", ["12", "+12.0", "1.2e1", ".12E+2", "12."])
+def test_parent_numeric_text_accepts_explicit_decimal_forms(text: str) -> None:
+    assert _value_states({"value": 12}, {"analysis_value": text}) == (
+        "reported",
+        "reported",
+        "parsed_numeric",
+        "numeric_equal",
+    )
+
+
 def test_numeric_difference_does_not_claim_a_rounding_cause() -> None:
     assert (
         _value_states({"value": 999999}, {"analysis_value": "1"})[-1]

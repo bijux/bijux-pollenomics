@@ -12,7 +12,10 @@ from bijux_pollenomics_lra.models.validation import (
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
     normalise_parameters,
 )
-from bijux_pollenomics_lra.reconstruction.analytical import LOVEr
+from bijux_pollenomics_lra.reconstruction.analytical import (
+    LOVEr,
+    _prepared_regional_cover,
+)
 from bijux_pollenomics_lra.reconstruction.optimized import LOVEoptim
 from bijux_pollenomics_lra.reconstruction.preparation import prepare_analytical_inputs
 from bijux_pollenomics_lra.reconstruction.regional import REVEALSinR
@@ -30,25 +33,41 @@ def test_prepared_arrays_own_labeled_inputs_and_are_read_only() -> None:
         stochastic=True,
         needs_regional_deposition=True,
     )
-    expected = prepared.local_counts.copy()
-    local.iloc[0, 1:] = 0
-    regional.iloc[0, 1:] = 0
-    table.loc[:, "ppe"] = 99
-    np.testing.assert_array_equal(prepared.local_counts, expected)
-    assert prepared.regional_counts is not None
-    assert prepared.regional_counts.sum() > 0
-    assert not np.any(prepared.ppe_means == 99)
-    for values in (
+    arrays = (
         prepared.local_counts,
         prepared.regional_counts,
         prepared.ppe_means,
         prepared.ppe_errors,
         prepared.regional_deposition,
-    ):
+    )
+    assert all(values is not None for values in arrays)
+    expected = tuple(values.copy() for values in arrays if values is not None)
+    sources = [
+        frame[column].to_numpy(copy=False)
+        for frame in (local, regional, table)
+        for column in frame.columns
+    ]
+    for values in arrays:
         assert values is not None
+        for source in sources:
+            assert not np.shares_memory(values, source)
         assert not values.flags.writeable
         with pytest.raises(ValueError):
             values[0] = 1
+    expected_cover = _prepared_regional_cover(
+        prepared, np.random.default_rng(42), stochastic=True
+    )
+    local.iloc[0, 1:] = 0
+    regional.iloc[0, 1:] = 0
+    table.loc[:, "ppe"] = 99
+    table.loc[:, "ppe.error"] = 42
+    table.loc[:, "fallspeed"] = 0.15
+    for values, before in zip(arrays, expected, strict=True):
+        np.testing.assert_array_equal(values, before)
+    np.testing.assert_array_equal(
+        _prepared_regional_cover(prepared, np.random.default_rng(42), stochastic=True),
+        expected_cover,
+    )
 
 
 def test_named_gpm_profile_is_analytical_only_through_low_level_inputs() -> None:

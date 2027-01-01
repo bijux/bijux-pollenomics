@@ -19,7 +19,7 @@ from bijux_pollenomics_lra.reconstruction.regional import checkREVEALS
 
 
 def _owned(values: object) -> np.ndarray:
-    result = np.array(values, dtype=float, copy=True)
+    result = np.asarray(values, dtype=float).copy()
     result.setflags(write=False)
     return result
 
