@@ -155,7 +155,7 @@ def collect_data(
     ensure_curated_species_adna_layout(output_root)
     write_data_directory_readme(output_root, version=version)
     write_selected_data_contract_surfaces(summary)
-    write_collection_summary(summary)
+    write_collection_summary(summary, validate_stage=True)
     validate_source_layout_contract(build_source_layout_contract(output_root))
     validate_source_snapshot(
         output_root=output_root,
