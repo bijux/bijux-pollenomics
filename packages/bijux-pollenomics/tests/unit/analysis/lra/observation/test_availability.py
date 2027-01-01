@@ -6,6 +6,7 @@ import pytest
 
 from bijux_pollenomics.analysis.lra.observation.availability import (
     EvidenceStatus,
+    classify_observation,
     inclusion_adjusted_prevalence,
     observed_probabilities,
 )
@@ -29,3 +30,31 @@ def test_zero_support_refuses_prevalence() -> None:
             inclusion_adjusted_prevalence(0, examined, inclusion, detection)
     # Both detections can occur with probability 1/4 at π=1, d=1/2.
     assert inclusion_adjusted_prevalence(2, 2, F(1), F(1, 2)) == 1
+
+
+def test_source_and_count_dispositions_are_not_coerced() -> None:
+    missing = (
+        EvidenceStatus.ABSENT_SOURCE,
+        EvidenceStatus.UNAVAILABLE,
+        EvidenceStatus.RESTRICTED,
+    )
+    assert (
+        tuple(classify_observation(x, taxon_reported=None, count=None) for x in missing)
+        == missing
+    )
+    available = EvidenceStatus.UNREPORTED_TAXON
+    assert (
+        classify_observation(available, taxon_reported=False, count=None) is available
+    )
+    assert (
+        classify_observation(available, taxon_reported=True, count=0)
+        is EvidenceStatus.ZERO
+    )
+    assert (
+        classify_observation(available, taxon_reported=True, count=1)
+        is EvidenceStatus.POSITIVE
+    )
+    with pytest.raises(ValueError):
+        classify_observation(EvidenceStatus.RESTRICTED, taxon_reported=True, count=0)
+    with pytest.raises(ValueError):
+        classify_observation(available, taxon_reported=True, count=True)

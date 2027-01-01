@@ -30,3 +30,12 @@ def test_zero_detected_perfect_detection_and_vanishing_bound() -> None:
     assert unseen_upper_bound(5, 0, 2, F(1, 100000), F(1, 20)) == 5
     with pytest.raises(ValueError):
         unseen_upper_bound(5, 0, 0, F(1), F(1, 20))
+
+
+def test_shared_failure_can_break_independent_coverage() -> None:
+    # A shared failure flag misses all four taxa in every replicate with
+    # probability 1/2, despite per-replicate marginal detection probability 1/2.
+    bound = unseen_upper_bound(4, 0, 8, F(1, 2), F(1, 10))
+    assert bound == 0
+    shared_failure_probability = F(1, 2)
+    assert shared_failure_probability > F(1, 10)

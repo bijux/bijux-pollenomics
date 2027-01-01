@@ -20,7 +20,11 @@ def test_reused_observation_gives_nonuniform_exact_null_distribution() -> None:
     # Under the symmetric prior predictive null, each output has probability 1/2.
     assert sum(prior[i] * likelihood[i][1] for i in range(2)) == F(1, 2)
     # A randomized independent fair null test at level 1/2 rejects with probability 1/2.
-    assert F(1, 2) == F(1, 2) * F(1) + F(1, 2) * F(0)
+    fair_null = (F(1, 2), F(1, 2))
+    reject = (F(0), F(1))
+    assert sum(
+        p * decision for p, decision in zip(fair_null, reject, strict=True)
+    ) == F(1, 2)
 
 
 def test_point_prior_and_zero_predictive_outcome() -> None:

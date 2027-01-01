@@ -17,6 +17,32 @@ class EvidenceStatus(str, Enum):
     POSITIVE = "observed_positive"
 
 
+def classify_observation(
+    source: EvidenceStatus, *, taxon_reported: bool | None, count: int | None
+) -> EvidenceStatus:
+    """Separate source disposition, taxon reporting and measured grain counts."""
+    if source in (
+        EvidenceStatus.ABSENT_SOURCE,
+        EvidenceStatus.UNAVAILABLE,
+        EvidenceStatus.RESTRICTED,
+    ):
+        if taxon_reported is not None or count is not None:
+            raise ValueError("Unavailable sources cannot provide observed taxon counts")
+        return source
+    if source is not EvidenceStatus.UNREPORTED_TAXON:
+        raise ValueError("Available source must be classified before count assignment")
+    if taxon_reported is False and count is None:
+        return EvidenceStatus.UNREPORTED_TAXON
+    if (
+        taxon_reported is not True
+        or isinstance(count, bool)
+        or not isinstance(count, int)
+        or count < 0
+    ):
+        raise ValueError("Reported taxa require a nonnegative integer grain count")
+    return EvidenceStatus.ZERO if count == 0 else EvidenceStatus.POSITIVE
+
+
 def inclusion_adjusted_prevalence(
     detected: int, examined: int, inclusion: Fraction, detection: Fraction
 ) -> Fraction:
