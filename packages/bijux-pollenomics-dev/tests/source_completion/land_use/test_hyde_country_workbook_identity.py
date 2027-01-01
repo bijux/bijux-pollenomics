@@ -12,8 +12,11 @@ from zipfile import ZipFile
 import pytest
 
 from bijux_pollenomics_dev.source_completion.hyde_country_cropland import (
+    COUNTRIES,
     TABLE,
+    YEARS,
     _country_codes,
+    _table,
     publish,
 )
 from bijux_pollenomics_dev.source_completion.hyde_country_grid_conservation import (
@@ -497,7 +500,7 @@ def test_bounded_decimal_accumulator_handles_large_finite_population() -> None:
 
 
 @pytest.mark.parametrize(
-    "token", ["NaN", "sNaN", "Infinity", "-0.01", "1e-1025", "1" * 257]
+    "token", ["NaN", "sNaN", "Infinity", "-0.01", "1e-1025", "1" * 257, "1__2"]
 )
 def test_grid_refuses_invalid_or_excessive_selected_values(token: str) -> None:
     body = "\n".join(" ".join(pair) for pair in HEADER)
@@ -506,6 +509,14 @@ def test_grid_refuses_invalid_or_excessive_selected_values(token: str) -> None:
     )
     with pytest.raises(ValueError, match="HYDE"):
         _crop_totals(archive, [{"DK": [0]}], "crop.asc")
+
+
+def test_country_table_refuses_underscore_separators() -> None:
+    header = "region " + " ".join(map(str, YEARS))
+    codes = {country: iso for country, (_, iso) in COUNTRIES.items()}
+    rows = [f"{iso} " + " ".join(["1__2"] * len(YEARS)) for iso in codes.values()]
+    with pytest.raises(ValueError, match="HYDE"):
+        _table((header + "\n" + "\n".join(rows)).encode(), codes)
 
 
 def _iso_grid(first_row: list[bytes]) -> bytes:
