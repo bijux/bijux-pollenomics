@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="230" viewBox="0 0 520 230" role="img" aria-labelledby="title desc">
+<title id="title">Synthetic labor capacity sensitivity</title>
+<desc id="desc">For two equal unit-area cells each costing one labor unit, the maximum new area is zero, one and two as the labor budget is zero, one and two.</desc>
+<rect width="520" height="230" fill="white"/>
+<g font-family="sans-serif" font-size="15" fill="#171717"><text x="20" y="24">Synthetic conversion capacity</text><text x="70" y="218">Renewable labor budget per interval</text><text x="12" y="58">New area</text><text x="48" y="190">0</text><text x="48" y="130">1</text><text x="48" y="70">2</text><text x="91" y="205">0</text><text x="211" y="205">1</text><text x="331" y="205">2</text></g>
+<path d="M80 185H400 M80 185V55" fill="none" stroke="#333"/>
+<path d="M95 185L215 125L335 65" fill="none" stroke="#306b46" stroke-width="3"/>
+<g fill="#306b46"><circle cx="95" cy="185" r="5"/><circle cx="215" cy="125" r="5"/><circle cx="335" cy="65" r="5"/></g>
+</svg>
