@@ -38,3 +38,31 @@ def test_explicit_assumptions_preserve_unreported_and_observed_zero() -> None:
     assert result["actual_selected_source_name_presence"] == [True, False]
     assert result["assumed_zero_source_cells"] == 1
     assert result["source_measurement_complete_claimed"] is False
+
+
+def test_observation_status_distinguishes_omission_from_explicit_zero() -> None:
+    routes = {"grass": "grass", "cereal_a": "cereal", "cereal_b": "cereal"}
+
+    def status(counts: dict[str, int]) -> list[str]:
+        result = scenario_input(
+            {"counts": counts, "reported_pollen_NISP_sum": sum(counts.values())},
+            routes,
+            ["cereal", "grass"],
+            sparse_zero_hypothesis=True,
+            mutually_exclusive_partition_hypothesis=True,
+        )
+        return result["reported_target_observation_status"]
+
+    assert status({"grass": 10}) == ["unreported", "reported_positive"]
+    assert status({"grass": 10, "cereal_a": 0}) == [
+        "partially_reported",
+        "reported_positive",
+    ]
+    assert status({"grass": 10, "cereal_a": 0, "cereal_b": 0}) == [
+        "reported_zero",
+        "reported_positive",
+    ]
+    assert status({"grass": 10, "cereal_a": 1, "cereal_b": 0}) == [
+        "reported_positive",
+        "reported_positive",
+    ]

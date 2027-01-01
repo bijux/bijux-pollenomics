@@ -35,7 +35,11 @@ def scenario_input(
     mutually_exclusive_partition_hypothesis: bool,
     ambiguous_parent_child_pairs: tuple[tuple[str, str], ...] = (),
 ) -> dict[str, Any]:
-    """Separate observed count support from the declared completeness hypotheses."""
+    """Separate observed count support from the declared completeness hypotheses.
+
+    Target status describes the declared source routes only. It does not certify
+    taxonomic coverage, a reporting protocol, or an implicit zero.
+    """
     if sparse_zero_hypothesis is not True:
         raise ValueError(
             "broad sparse panel needs a separately declared missing-row hypothesis"
@@ -95,6 +99,18 @@ def scenario_input(
             explicit[target] for target in targets
         ],
         "all_contributing_source_labels_present_on_parameter_axis": complete_target,
+        "reported_target_observation_status": [
+            (
+                "unreported"
+                if not explicit[target]
+                else "partially_reported"
+                if not complete
+                else "reported_positive"
+                if mapped[target] > 0
+                else "reported_zero"
+            )
+            for target, complete in zip(targets, complete_target, strict=True)
+        ],
         "hypothesized_complete_input": [True for _ in targets],
         "assumed_zero_source_cells": sum(not present for present in source_presence),
         "assumed_zero_parameter_cells": sum(not explicit[target] for target in targets),
