@@ -64,3 +64,5 @@ def test_unphysical_transport_is_refused(rate: F, exchange: F) -> None:
 def test_missing_or_nonpositive_tracer_cannot_establish_rank() -> None:
     with pytest.raises(ValueError):
         sensitivity_determinant(Transport(F(1), F(0)), (F(1), F(0)))
+    with pytest.raises(ValueError, match="two decay constants"):
+        sensitivity_determinant(Transport(F(1), F(0)), (F(1),))  # type: ignore[arg-type]
