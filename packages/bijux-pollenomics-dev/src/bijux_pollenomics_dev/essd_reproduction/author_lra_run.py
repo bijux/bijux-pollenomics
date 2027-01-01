@@ -20,7 +20,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     inputs = args.inputs.resolve()
-    source = json.loads((inputs / "source-report.json").read_text())
+    source = json.loads((inputs / "source-report.json").read_text(encoding="utf-8"))
     experiment = inputs / "experiment.json"
     if (
         source["schema_version"] != "author-lra-development-inputs.v1"
@@ -28,7 +28,7 @@ def main() -> None:
         != hashlib.sha256(experiment.read_bytes()).hexdigest()
     ):
         raise ValueError("Author development input schema differs")
-    payload = json.loads(experiment.read_text())
+    payload = json.loads(experiment.read_text(encoding="utf-8"))
     product = prepare_experiment_predictions(
         payload,
         input_root=inputs,
