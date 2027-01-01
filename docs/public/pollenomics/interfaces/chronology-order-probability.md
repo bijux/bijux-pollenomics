@@ -27,8 +27,9 @@ the future and use consistent units.
 `gaussian_order.greater_date_probability` checks the covariance with exact
 rational arithmetic. For positive difference variance, it evaluates the normal
 CDF using platform floating point; it refuses underflow or saturated tail
-results rather than representing a nondegenerate Gaussian event as certain.
-This is an approximation, not an outward probability enclosure.
+results rather than representing a nondegenerate Gaussian event as certain. It
+also refuses a nonzero difference that rounds to exactly one half. This is an
+approximation, not an outward probability enclosure.
 
 Synthetic controls with mean difference one give difference variances 2 for
 independent unit-variance dates, 1 for variances `(2,1)` with covariance `1`,
