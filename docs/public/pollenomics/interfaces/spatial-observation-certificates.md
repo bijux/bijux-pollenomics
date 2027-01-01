@@ -139,7 +139,10 @@ one observation exactly when every coordinate differs by at most `2ε`.
 Enumerating every distinct-front pair therefore gives a complete ambiguity
 certificate for this finite family. A displacement is uniformly detectable only
 if every admitted pair at or above that displacement is outside these overlapping
-error boxes; report a failed certificate when no such nonvacuous pair exists.
+error boxes; report a failed certificate when no such nonvacuous pair exists. The exact
+`minimum_detectable_displacement` searches the observed distinct finite
+displacements, includes equality at the threshold, and returns no threshold
+when the largest possible displacement remains ambiguous.
 
 On synthetic latitudes 0, 1, 2 with baseline 0 and amplitude 1/2, identity
 receivers distinguish fronts 0 and 1 without error. A receiver restricted to

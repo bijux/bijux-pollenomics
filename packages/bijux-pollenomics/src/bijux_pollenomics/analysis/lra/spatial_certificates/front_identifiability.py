@@ -77,3 +77,26 @@ def ambiguous_front_pairs(
             for x, y in zip(prediction(a), prediction(b), strict=True)
         )
     )
+
+
+def minimum_detectable_displacement(
+    latitudes: tuple[Fraction, ...],
+    receivers: tuple[tuple[Fraction, ...], ...],
+    models: tuple[Front, ...],
+    error: Fraction,
+) -> Fraction | None:
+    """Find the least nonvacuous finite displacement uniformly separated by data."""
+    ambiguous = set(ambiguous_front_pairs(latitudes, receivers, models, error))
+    pairs = tuple(
+        (a, b, abs(a.position - b.position))
+        for a, b in combinations(models, 2)
+        if a.position != b.position
+    )
+    for threshold in sorted({distance for _, _, distance in pairs}):
+        if all(
+            (a.identity, b.identity) not in ambiguous
+            for a, b, distance in pairs
+            if distance >= threshold
+        ):
+            return threshold
+    return None

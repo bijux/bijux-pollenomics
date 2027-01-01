@@ -7,6 +7,7 @@ import pytest
 from bijux_pollenomics.analysis.lra.spatial_certificates.front_identifiability import (
     Front,
     ambiguous_front_pairs,
+    minimum_detectable_displacement,
 )
 
 
@@ -31,3 +32,16 @@ def test_invalid_receiver_is_refused() -> None:
         ambiguous_front_pairs(
             (F(0),), ((F(0),),), (Front("a", F(0), F(0), F(0)),), F(0)
         )
+
+
+def test_minimum_detectable_displacement_is_not_vacuous() -> None:
+    latitudes = (F(0), F(1))
+    receivers = ((F(1), F(0)), (F(0), F(1)))
+    models = (Front("a", F(0), F(0), F(1, 2)), Front("b", F(1), F(0), F(1, 2)))
+    assert minimum_detectable_displacement(latitudes, receivers, models, F(0)) == 1
+    assert (
+        minimum_detectable_displacement(latitudes, receivers, models, F(1, 4)) is None
+    )
+    assert (
+        minimum_detectable_displacement(latitudes, receivers, models[:1], F(0)) is None
+    )
