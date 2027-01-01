@@ -11,6 +11,7 @@ Repository changes are recorded by pull request, newest merge first.
 - [#1901](https://github.com/bijux/bijux-pollenomics/issues/1901) Refuse foreign chronology owners in complete animal atlas sample rosters. Historical deployment reconciliation remains open.
 - [#2882](https://github.com/bijux/bijux-pollenomics/issues/2882) Validate the exact source-pinned Marquer taxon roster before calculating open-land composition; retained publication results are unchanged.
 - [#2891](https://github.com/bijux/bijux-pollenomics/issues/2891) Reconcile modeled atlas refusals with independently replayed, pinned LandClim source rows before rendering.
+- [#2740](https://github.com/bijux/bijux-pollenomics/issues/2740) Check exact synthetic kernel mixtures against nonlinear and convex families, distinguishing kernel equality from one-source prediction equality.
 - [#1881](https://github.com/bijux/bijux-pollenomics/issues/1881) Correct package test guidance and report both alias and runtime versions.
 - [#2887](https://github.com/bijux/bijux-pollenomics/issues/2887) Define the compatibility contract and preserve nested runtime imports.
 - [#2893](https://github.com/bijux/bijux-pollenomics/issues/2893) Separate shared input capture from method-specific workflows and include it in report producer identities.
