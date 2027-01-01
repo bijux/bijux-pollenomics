@@ -107,6 +107,43 @@ def _frozen_schema(model_type: Any) -> dict[str, object]:
             )
         )
         return schema
+    optional_extension = {
+        models.AdnaSampleRecord: ("merged_date_claims", "tuple[AdnaSourceDateClaim, ...]"),
+        models.AdnaCoordinateProvenanceRecord: (
+            "coordinate_claim_sample_ids",
+            "tuple[str, ...]",
+        ),
+    }.get(model_type)
+    if optional_extension is not None:
+        field_name, field_type = optional_extension
+        current = cast(list[dict[str, object]], schema["fields"])
+        assert current[-1] == {
+            "name": field_name,
+            "type": field_type,
+            "default": "()",
+            "factory": "<MISSING>",
+            "init": True,
+            "repr": True,
+            "compare": True,
+            "hash": None,
+            "kw_only": False,
+        }
+        signature = inspect.signature(model_type)
+        assert tuple(signature.parameters)[-1] == field_name
+        schema["fields"] = current[:-1]
+        annotations = dict(model_type.__annotations__)
+        assert annotations.pop(field_name) == field_type
+        schema["annotations"] = annotations
+        schema["signature"] = str(
+            signature.replace(
+                parameters=[
+                    parameter
+                    for name, parameter in signature.parameters.items()
+                    if name != field_name
+                ]
+            )
+        )
+        return schema
     if model_type is not models.AdnaLocalitySummary:
         return schema
     current = cast(list[dict[str, object]], schema["fields"])
