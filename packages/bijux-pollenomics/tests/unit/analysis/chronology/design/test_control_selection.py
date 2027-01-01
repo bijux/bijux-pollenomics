@@ -82,3 +82,13 @@ def test_hiatus_slowdown_and_event_order_design() -> None:
     assert minimum[0].controls == ("one",) and minimum[0].cost == 2
     assert first[0].outcomes == (((True, True), F(1)),)
     assert second[0].outcomes == (((False, True), F(1)),)
+
+
+def test_shared_offset_creates_cross_depth_dependence() -> None:
+    from bijux_pollenomics.analysis.chronology.design.control_selection import (
+        thresholded_age_law,
+    )
+
+    offsets = ((F(-1, 8), F(1, 2)), (F(1, 8), F(1, 2)))
+    law = thresholded_age_law("shared-curve", (F(2), F(2)), (F(2), F(2)), offsets)
+    assert law.outcomes == (((False, False), F(1, 2)), ((True, True), F(1, 2)))
