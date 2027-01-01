@@ -247,3 +247,63 @@ def test_pairing_preserves_all_sixteen_refusals_under_input_reversal() -> None:
     assert len(expected) == 16 and all(
         row["scientific_admission"] == "false" for row in expected
     )
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    ["historical", "producer", "successor", "capture", "scope_type", "nested_type"],
+)
+def test_pairing_verifier_keeps_historical_and_current_epochs_bound(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    """A replay cannot replace the historical capsule or hide current drift."""
+    import runpy
+
+    verifier = runpy.run_path(str(REPOSITORY / "reports/verify.py"))[
+        "verify_empd2_nfi_pairing"
+    ]
+    files = (
+        "docs/report/validation/empd2-nfi-pairing/report.json",
+        "docs/report/validation/empd2-nfi-pairing/pairs.csv",
+        "docs/report/validation/empd2-nfi-pairing/nfi-measurement-schema.json",
+        "data/validation/empd2-nfi-pairing-source-capture/capture.json",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/empd2_nfi_pairing.py",
+        "reports/science/vegetation-reference/empd2-nfi-current-direct-replay.json",
+    )
+    for name in files:
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((REPOSITORY / name).read_bytes())
+    monkeypatch.setitem(verifier.__globals__, "ROOT", tmp_path)
+    monkeypatch.setitem(
+        verifier.__globals__,
+        "EMPD2_NFI",
+        tmp_path / "docs/report/validation/empd2-nfi-pairing",
+    )
+    verifier()
+    changed = {
+        "historical": files[0],
+        "producer": files[4],
+        "successor": files[5],
+        "capture": files[3],
+        "scope_type": files[5],
+        "nested_type": files[5],
+    }[mutation]
+    path = tmp_path / changed
+    if mutation == "producer":
+        path.write_bytes(path.read_bytes() + b"\n")
+    else:
+        data = json.loads(path.read_bytes())
+        if mutation == "historical":
+            data["denominators"]["current_benchmark_refusals"] = 15
+        elif mutation == "successor":
+            data["current_report"]["denominators"]["measured_pairs_admitted"] = 1
+        elif mutation == "scope_type":
+            data["scope"]["source_rights_reviewed"] = 0
+        elif mutation == "nested_type":
+            data["current_report"]["decision"]["evaluation_performed"] = 0
+        else:
+            data["member_count"] -= 1
+        path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError):
+        verifier()
