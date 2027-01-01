@@ -1,7 +1,7 @@
 """Aggregate identified components without filling unobserved categories."""
 
-from fractions import Fraction
 from collections.abc import Mapping
+from fractions import Fraction
 
 
 def supported_component(

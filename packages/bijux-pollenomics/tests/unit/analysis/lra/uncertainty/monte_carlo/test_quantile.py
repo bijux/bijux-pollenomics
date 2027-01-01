@@ -107,6 +107,7 @@ def test_exact_binary_empirical_cdf_failure() -> None:
 
 def test_maintained_reveals_draws_refuse_unqualified_sampling_law() -> None:
     import pandas as pd
+
     from bijux_pollenomics_lra.reconstruction.regional import REVEALS
 
     ppe = pd.DataFrame({"ppe": [1.0, 1.0], "ppe.error": [0.0, 0.0]})

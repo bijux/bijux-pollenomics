@@ -27,7 +27,7 @@ def group_cover_bounds(
             not isinstance(x, str) or not x.strip() or x != x.strip()
             for x in (*fine_taxa, *other_taxa)
         )
-        or len(set((*fine_taxa, *other_taxa))) != len(fine_taxa) + len(other_taxa)
+        or len({*fine_taxa, *other_taxa}) != len(fine_taxa) + len(other_taxa)
     ):
         raise ValueError(
             "closed disjoint taxa and positive exact response are required"

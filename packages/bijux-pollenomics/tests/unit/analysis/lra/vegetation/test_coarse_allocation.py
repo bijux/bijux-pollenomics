@@ -8,7 +8,7 @@ from bijux_pollenomics.analysis.lra.vegetation.coarse_allocation import (
 
 
 def test_unequal_and_equal_fine_responses_have_attained_bounds():
-    kwargs = dict(fine_taxa=("a", "b"), other_taxa=("other",))
+    kwargs = {"fine_taxa": ("a", "b"), "other_taxa": ("other",)}
     assert group_cover_bounds(Q(1, 2), Q(1, 2), Q(1), Q(2), Q(1), **kwargs) == (
         Q(1, 3),
         Q(1, 2),
