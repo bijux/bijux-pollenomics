@@ -1,0 +1,7 @@
+# Signed estimates and reclosed component direction
+
+For a fixed component axis and two declared numerical solution vectors `x¹,x²`, retain the raw signed vectors, their nonnegative clips `cⁱ_j=max(xⁱ_j,0)` and the distinct reclosed vectors `pⁱ_j=cⁱ_j/Σ_k cⁱ_k`. A zero clipped total cannot be reclosed. Clipping and division are numerical transformations, not evidence that a negative raw estimate was a physically feasible vegetation state. Both periods must have the same independently qualified component meanings and denominator before their components are compared.
+
+A synthetic example has `x¹=(1,99,0)` and `x²=(2,298,−100)`. The first raw component increases from 1 to 2, but the clipped/reclosed component falls from `1/100` to `1/150` because the retained totals differ. The negative raw value remains visible; the reclosed result does not validate it. A no-reversal control `(1,99,0)` to `(2,98,0)` retains the common total 100 and increases the first reclosed component. If both clipped totals are positive, the reclosed direction is positive exactly when `c²_j Σc¹ > c¹_j Σc²`; the converse and equality follow by reversing or equating that cross-product. Zero component values are included by that comparison, provided both totals are positive.
+
+This exact calculation advances the signed/projection distinction in #2155. It does not provide a qualified LOVE solution, common Swedish component axis or a measured historical sign change. Separating raw and reclosed numerical layers does not by itself define a valid projection method or scientific uncertainty.

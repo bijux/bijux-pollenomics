@@ -1,0 +1,7 @@
+# Unobserved pollen across a depositional gap
+
+A finite synthetic observation operator has three ordered calendar bins. Each bin has an ecological signal on `[0,1]`, a sediment-deposition state, and a separate decision whether a physical sample is observed. A sample from a nondeposited interval is invalid. An unsampled interval is omitted from the observation record; it is not converted to a measured zero.
+
+On the same endpoint support, let both histories have signals `(1/2, ·, 1/2)`. One has middle signal `1/2` with no deposited sediment; the other has signal zero with continuous deposition. If only the first and last bins are sampled, both produce exactly `((0,1/2),(2,1/2))`. Thus the sampled pollen record cannot distinguish this depositional hiatus from ecological absence with an unsampled middle interval. If sediment exists and the middle bin is actually sampled with zero, the continuous-deposition model produces a measured zero while the hiatus model cannot supply that sample. This is a stated toy observation law: a real absence measurement would also need an appropriate count and detection protocol.
+
+The example advances a conditional observation requirement in #2116. Independent time-matched lithological and stratigraphic evidence, dating and sampling records are needed to determine whether a real gap represents a hiatus, a missed sample or a measured absence. It does not establish a hiatus or an ecological history in a Swedish core.

@@ -1,0 +1,7 @@
+# Conservation under a declared ecological hierarchy
+
+Let `C` be a finite nonnegative coarse-by-fine allocation matrix and `v` a nonnegative fine-category composition on one common denominator. Its coarse allocation is `Cv`, so the difference between mapped and original total mass is `Σ_j (Σ_i C_ij − 1)v_j`. All closed fine compositions conserve total mass exactly if every column sums to one. Conversely, if a column has a different sum, assigning all mass to that one fine category is a feasible basis witness of the loss or double count. This algebra does not decide whether the allocated categories are scientifically correct.
+
+A one-parent mapping has one unit entry per column. A declared fractional allocation may also conserve mass when each column sums to one; an omitted component has a negative residual, and a component assigned fully to two overlapping categories has a positive residual. Unresolved mass can be represented as its own explicit row instead of redistributing it into supported categories. Two separately meaningful overlapping classifications cannot be assumed to form a disjoint partition merely because they share labels.
+
+These exact controls advance #2135. The relevant Swedish source editions, ecological category decisions, shared denominators, uncertain assignment families and actual REVEALS/LOVE/LandClim consumers still need qualification. A conserved mapping is not evidence that a taxon belongs to any particular functional category.

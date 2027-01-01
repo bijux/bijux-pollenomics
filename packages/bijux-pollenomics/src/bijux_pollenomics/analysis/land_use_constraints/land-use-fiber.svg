@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="160" viewBox="0 0 480 160" role="img" aria-label="Synthetic natural-cover changes under identical indicator observations">
+<title>Three admissible land-use histories at one synthetic site</title>
+<path d="M240 15 V140" stroke="#222"/><text x="215" y="155">zero</text>
+<text x="5" y="40">natural</text><line x1="240" x2="340" y1="35" y2="35" stroke="#1261a0" stroke-width="8" data-history="natural" data-delta="1/8"/>
+<text x="5" y="80">pasture</text><line x1="240" x2="140" y1="75" y2="75" stroke="#b16b00" stroke-width="8" data-history="pasture" data-delta="-1/8"/>
+<text x="5" y="120">other crop</text><circle cx="240" cy="115" r="4" fill="#333" data-history="other-crop" data-delta="0"/>
+</svg>

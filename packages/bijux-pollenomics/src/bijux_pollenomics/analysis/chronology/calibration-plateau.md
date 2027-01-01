@@ -26,6 +26,19 @@ this value is unattainable and the maximum over ages is less than one. Both
 examples use arbitrary synthetic but consistent age and radiocarbon units; the
 Gaussian calculations are numerical, not outward interval certificates.
 
+The executable numerical domain accepts finite binary floating-point inputs,
+positive noise and replicate count, and integer orders from 1 through 1024.
+Calibration values and standardized residuals are evaluated using exact
+rational representations of the supplied binary inputs, before the final
+floating-point likelihood. Thus opposite-signed finite values do not overflow
+during subtraction and a small power does not disappear before multiplication
+by a large coefficient. A nonzero calibration value that cannot be represented
+as a float is refused. The age width is evaluated on a logarithmic scale and
+refuses overflow or a result rounded to zero; it is a numerical approximation,
+not an outward-rounded enclosure. Likelihoods below floating-point resolution
+can round to zero. These arithmetic protections do not extend the local
+scientific model or establish its calibration domain.
+
 A deterministic SVG of the quadratic likelihood can be regenerated from the
 repository root with the package on `PYTHONPATH`:
 

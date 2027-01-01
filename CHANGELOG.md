@@ -2,6 +2,29 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2916](https://github.com/bijux/bijux-pollenomics/pull/2916) — Qualify scientific support and numerical boundaries
+
+- [#2658](https://github.com/bijux/bijux-pollenomics/issues/2658) Bound wind and canopy confounding over stated joint response states.
+- [#2666](https://github.com/bijux/bijux-pollenomics/issues/2666) Distinguish land-use alternatives within finite pollen observation fibers.
+- [#2695](https://github.com/bijux/bijux-pollenomics/issues/2695) Preserve plateau likelihood and age-width numerical scale.
+- [#2715](https://github.com/bijux/bijux-pollenomics/issues/2715) Qualify observer confusion, reference anchors and finite detection tests.
+- [#2750](https://github.com/bijux/bijux-pollenomics/issues/2750) Bound settlement occupation over joint site identities and chronologies.
+- [#2767](https://github.com/bijux/bijux-pollenomics/issues/2767) Bound seasonal source contributions and cover over shared observation fibers.
+- [#2793](https://github.com/bijux/bijux-pollenomics/issues/2793) Certify finite balanced and unbalanced cover redistribution.
+- [#2815](https://github.com/bijux/bijux-pollenomics/issues/2815) Bound orbital shape and displacement in a restricted interface model.
+- [#2816](https://github.com/bijux/bijux-pollenomics/issues/2816) Preserve periodic-flow domain invariants and refuse unrepresentable exponents.
+- [#2824](https://github.com/bijux/bijux-pollenomics/issues/2824) Separate common-survey association from true clustering in a finite model.
+- [#2116](https://github.com/bijux/bijux-pollenomics/issues/2116) Distinguish unobserved hiatus support from observed absence; qualified core chronologies remain open.
+- [#2135](https://github.com/bijux/bijux-pollenomics/issues/2135) Check hierarchy mass conservation; source-qualified ecological mappings remain open.
+- [#2136](https://github.com/bijux/bijux-pollenomics/issues/2136) Derive inclusion probabilities for a finite adaptive design; actual selection mechanisms remain open.
+- [#2143](https://github.com/bijux/bijux-pollenomics/issues/2143) Bound change on a fixed finite land frame; Swedish support and allocations remain open.
+- [#2148](https://github.com/bijux/bijux-pollenomics/issues/2148) Refuse streaming basin candidate rosters; physical basin identity remains open.
+- [#2149](https://github.com/bijux/bijux-pollenomics/issues/2149) Refuse streaming donor candidate rosters; source-qualified donor pools remain open.
+- [#2150](https://github.com/bijux/bijux-pollenomics/issues/2150) Exclude target ancestry from declared donor graphs and retain unknown ownership; qualified source ancestry remains open.
+- [#2155](https://github.com/bijux/bijux-pollenomics/issues/2155) Preserve signed, clipped and reclosed solution layers; qualified Swedish solutions remain open.
+- [#2157](https://github.com/bijux/bijux-pollenomics/issues/2157) Bound a finite cell-average forward approximation; qualified physical operators remain open.
+- [#2179](https://github.com/bijux/bijux-pollenomics/issues/2179) Qualify marker-based pollen concentration under explicit aliquot assumptions; Swedish source evidence remains open.
+
 ### [#2915](https://github.com/bijux/bijux-pollenomics/pull/2915) — Certify ecological inference and observation support
 
 - [#2594](https://github.com/bijux/bijux-pollenomics/issues/2594) Certify a finite change-point rule and a specified smoothing likelihood comparison.

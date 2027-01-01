@@ -14,6 +14,14 @@ Integrating `x'=r(u-x)` over that orbit gives the exact mean
 uncertainty, evaluate each jointly admitted parameter tuple separately; no
 probability law is implied. The implementation evaluates orbit values in
 floating point, not with directed-rounding certificates; the mean is exact.
+The period map and its fixed point use convex combinations, preserving the
+declared unit interval for admitted numerical inputs. Season weights are
+evaluated with `expm1` to retain small positive exponents. An out-of-domain
+rounding result is refused rather than silently clipped. Extremely small or
+large season exponents outside finite positive floating-point representation
+or subnormal exponents are also refused because their ratio may lose material
+precision on conversion from the rational model inputs; this does not alter
+the exact rational orbit mean.
 
 The test with `r=1`, equal seasons and targets 0 and 1 has mean 1/2. Doubling
 the period while halving `r` gives the same phase-sampled values and mean,

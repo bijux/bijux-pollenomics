@@ -3,6 +3,21 @@
 from dataclasses import dataclass
 from fractions import Fraction
 from math import exp, expm1, isfinite
+from sys import float_info
+
+
+def _convex_value(lower: float, upper: float, upper_weight: float) -> float:
+    """Evaluate a convex combination and refuse numerical domain violations."""
+    value = lower + (upper - lower) * upper_weight
+    if not lower <= value <= upper:
+        raise ValueError("seasonal flow exceeds the numerical invariant domain")
+    return value
+
+
+def _season_value(initial: float, target: float, exponent: float) -> float:
+    if initial <= target:
+        return _convex_value(initial, target, -expm1(-exponent))
+    return _convex_value(target, initial, exp(-exponent))
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,7 +63,7 @@ class SeasonalModel:
             )
         except OverflowError as exc:
             raise ValueError("season parameters exceed the numerical domain") from exc
-        if not all(isfinite(value) and value > 0 for value in values):
+        if not all(isfinite(value) and value >= float_info.min for value in values):
             raise ValueError("season parameters exceed the numerical domain")
         return values
 
@@ -57,13 +72,18 @@ class SeasonalModel:
         if not isfinite(initial) or not 0 <= initial <= 1:
             raise ValueError("initial fraction must be finite and within [0,1]")
         a, b = self._season_exponents()
-        first = initial * exp(-a) + float(self.target_a) * -expm1(-a)
-        return first * exp(-b) + float(self.target_b) * -expm1(-b)
+        first = _season_value(initial, float(self.target_a), a)
+        return _season_value(first, float(self.target_b), b)
 
     def periodic_initial(self) -> float:
         """Numerically evaluate the unique fixed point of the period map."""
         a, b = self._season_exponents()
-        numerator = float(self.target_a) * -expm1(-a) * exp(-b) + float(
-            self.target_b
-        ) * -expm1(-b)
-        return numerator / -expm1(-(a + b))
+        first_weight = -expm1(-a) * exp(-b)
+        second_weight = -expm1(-b)
+        total = first_weight + second_weight
+        if not isfinite(total) or total <= 0:
+            raise ValueError("season parameters exceed the numerical domain")
+        first, second = float(self.target_a), float(self.target_b)
+        if first <= second:
+            return _convex_value(first, second, second_weight / total)
+        return _convex_value(second, first, first_weight / total)
