@@ -168,3 +168,24 @@ exactly when observation-fiber sizes are powers of two and refuses unsupported
 fiber sizes, M≤1, nonphysical cover and insufficient separation. The constant
 case's exact optimal index error is 3/4, which independently exceeds the lower
 bound. Swedish receiver kernels, landscape support and noise are not qualified.
+
+## Height selection for a finite source contrast
+
+A synthetic finite feasible family consists of source vectors `x∈[0,1]^n` and
+positive calibration `g` shared across all heights. A height h supplies a
+nonnegative response vector `k_h` and prediction `g k_hᵀx`. Errors are allowed
+independently within `±ε` for each height. A selected height subset identifies
+a specified linear contrast on this family exactly when every pair of states
+with distinct contrast has disjoint error boxes at at least one selected height.
+The implementation exhausts subsets of at most twelve heights in increasing
+cardinality, returning all minimal subsets or refusing an unsupported contrast.
+This is a finite family result, not a continuous-source or statistical-coverage
+theorem.
+
+For source states `(1,0)` and `(0,1)`, common responses `(1,1)` and `(2,2)`
+are proportional and do not distinguish the first-source contrast; response
+`(1,0)` does, so that single height is the finite optimum. The states
+`x=(1/2,0), g=2` and `x=(1,0), g=1` remain indistinguishable under every linear
+height response although the unscaled source differs. More heights cannot
+resolve this shared-calibration ambiguity. Physical multi-height transport,
+measurement dependence, noise and source-qualified observations are not established.
