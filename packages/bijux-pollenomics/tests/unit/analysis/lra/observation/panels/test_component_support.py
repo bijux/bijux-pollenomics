@@ -41,3 +41,9 @@ def test_measured_zero_and_missing_response_are_distinct() -> None:
     assert result[2].reasons == (("tree", "no_record"),)
     with pytest.raises(ValueError):
         component_decisions((Component("x", ("grass",)),), support + support)
+
+
+def test_empty_support_retains_each_component_refusal() -> None:
+    result = component_decisions((Component("cereal", ("cereal",)),), ())
+    assert not result[0].requirements_met
+    assert result[0].reasons == (("cereal", "no_record"),)

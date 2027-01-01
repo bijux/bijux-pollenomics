@@ -46,8 +46,10 @@ def component_decisions(
     def canonical(value: object) -> bool:
         return type(value) is str and bool(value) and value == value.strip()
 
-    if not support or any(not isinstance(row, TaxonSupport) for row in support):
-        raise ValueError("a nonempty taxon support roster is required")
+    if not isinstance(support, tuple) or any(
+        not isinstance(row, TaxonSupport) for row in support
+    ):
+        raise ValueError("a taxon support roster is required")
     if any(not canonical(row.taxon) for row in support) or len(
         {row.taxon for row in support}
     ) != len(support):
