@@ -66,6 +66,35 @@ def test_reveals_closed_form_and_scale_invariance() -> None:
     )
 
 
+def test_reveals_productivity_sensitivity_against_exact_two_taxon_controls() -> None:
+    pollen = [3.0, 2.0]
+    deposition = [1.0, 2.0]
+    baseline = reveals_cover(pollen, [2.0, 4.0], deposition, round_digits=None) / 100
+    doubled_cereal = (
+        reveals_cover(pollen, [4.0, 4.0], deposition, round_digits=None) / 100
+    )
+    doubled_other = (
+        reveals_cover(pollen, [2.0, 8.0], deposition, round_digits=None) / 100
+    )
+    np.testing.assert_allclose(baseline, [6 / 7, 1 / 7], rtol=0, atol=1e-15)
+    np.testing.assert_allclose(doubled_cereal, [3 / 4, 1 / 4], rtol=0, atol=1e-15)
+    np.testing.assert_allclose(doubled_other, [12 / 13, 1 / 13], rtol=0, atol=1e-15)
+    assert doubled_cereal[0] / doubled_cereal[1] == pytest.approx(3)
+    h = 1e-5
+    above = (
+        reveals_cover(pollen, [2 * np.exp(h), 4], deposition, round_digits=None)[0]
+        / 100
+    )
+    below = (
+        reveals_cover(pollen, [2 * np.exp(-h), 4], deposition, round_digits=None)[0]
+        / 100
+    )
+    assert (above - below) / (2 * h) == pytest.approx(-6 / 49, abs=1e-10)
+    np.testing.assert_array_equal(
+        reveals_cover([0, 2], [2, 4], deposition, round_digits=None), [0, 100]
+    )
+
+
 def test_reveals_supplied_draws_and_sample_sd() -> None:
     count_draws = np.array([[20, 30, 50], [30, 20, 50], [40, 10, 50]], dtype=float)
     ppe_draws = np.array([[1, 2, 3], [2, 2, 3], [1, 3, 4]], dtype=float)
