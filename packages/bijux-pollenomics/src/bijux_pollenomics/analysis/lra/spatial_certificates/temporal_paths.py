@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
+MAX_PATH_EXPANSIONS = 100_000
+
 
 @dataclass(frozen=True)
 class Edge:
@@ -75,7 +77,11 @@ def optimal_paths(
         (start, 0, Fraction(), (start,))
     ]
     feasible: list[tuple[Fraction, tuple[str, ...]]] = []
+    expanded = 0
     while pending:
+        expanded += 1
+        if expanded > MAX_PATH_EXPANSIONS:
+            raise ValueError("Finite path enumeration exceeds the supported bound")
         node, elapsed, cost, route = pending.pop()
         if node == end:
             feasible.append((cost, route))
@@ -96,7 +102,7 @@ def optimal_paths(
                         (*route, edge.target),
                     )
                 )
-        if len(pending) + len(feasible) > 100_000:
+        if len(pending) + len(feasible) > MAX_PATH_EXPANSIONS:
             raise ValueError("Finite path enumeration exceeds the supported bound")
     if not feasible:
         raise ValueError("No route satisfies the capacity and deadline")

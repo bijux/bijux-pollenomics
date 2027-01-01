@@ -147,7 +147,8 @@ node to a final node along one directed path. Edge durations are positive,
 capacities constrain that mass, and source and removal terms are explicitly
 zero. The finite deadline bounds route length, so the feasible set is finite
 and a minimum exists whenever it is nonempty. The enumerator refuses more than
-100,000 pending or completed routes rather than returning a partial optimum.
+100,000 total expanded states or simultaneously pending/completed routes
+rather than returning a partial optimum.
 The model excludes split flows and within-node changes; an optimum therefore
 applies only to these encoded constraints.
 
