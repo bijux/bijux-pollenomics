@@ -2,6 +2,19 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2903](https://github.com/bijux/bijux-pollenomics/pull/2903) — Preserve chronology and replay boundaries
+
+- [#1535](https://github.com/bijux/bijux-pollenomics/issues/1535) Preserve owned date claims in sample exports and test source-versus-merged filtering.
+- [#1881](https://github.com/bijux/bijux-pollenomics/issues/1881) Correct package test guidance and report both alias and runtime versions.
+- [#2887](https://github.com/bijux/bijux-pollenomics/issues/2887) Define the compatibility contract and preserve nested runtime imports.
+- [#2893](https://github.com/bijux/bijux-pollenomics/issues/2893) Separate shared input capture from method-specific workflows.
+- [#1910](https://github.com/bijux/bijux-pollenomics/issues/1910) Qualify BP parsing and uncertainty through chronology consumers.
+- [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Compare acquired and reconstructed AADR panel counts.
+- [#2341](https://github.com/bijux/bijux-pollenomics/issues/2341) Specify UTF-8 for native reference configuration and receipts.
+- [#2344](https://github.com/bijux/bijux-pollenomics/issues/2344) Bound the native compiler runtime probe and retain failure diagnostics.
+
+Source-custody qualification and the remaining issue acceptance are in progress.
+
 ### [#2902](https://github.com/bijux/bijux-pollenomics/pull/2902) — Preserve source evidence and chronology boundaries
 
 - [#1074](https://github.com/bijux/bijux-pollenomics/issues/1074) Require explicit Boolean transfer assumptions.
