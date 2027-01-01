@@ -2,7 +2,11 @@
 
 import pytest
 
-from bijux_pollenomics.core.bp_time import parse_numeric_bp_year
+from bijux_pollenomics.core.bp_time import (
+    build_bp_interval_label,
+    parse_bp_window_label,
+    parse_numeric_bp_year,
+)
 
 
 @pytest.mark.parametrize(
@@ -51,3 +55,22 @@ def test_uniform_width_preserves_fractional_and_zero_uncertainty() -> None:
     assert sqrt_uniform_interval_width("0") == 0
     assert sqrt_uniform_interval_width(None) is None
     assert sqrt_uniform_interval_width("-1") is None
+
+
+@pytest.mark.parametrize(
+    ("label", "expected"),
+    [
+        ("0 BP", None),
+        ("0-0 BP", (0, 0)),
+        ("100-0 BP", (0, 100)),
+        ("-50--10 BP", (-50, -10)),
+        ("-10--50 BP", (-50, -10)),
+        ("1,000-2,000 BP", None),
+    ],
+)
+def test_window_labels_have_an_explicit_range_only_grammar(
+    label: str, expected: tuple[int, int] | None
+) -> None:
+    assert parse_bp_window_label(label) == expected
+    if expected is not None and expected[0] != expected[1]:
+        assert parse_bp_window_label(build_bp_interval_label(*expected)) == expected
