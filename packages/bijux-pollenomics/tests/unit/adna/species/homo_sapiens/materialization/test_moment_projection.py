@@ -42,6 +42,13 @@ def test_selected_source_rows_remain_linked_and_conflict_unresolved(
         first.source.source_sha256,
         second.source.source_sha256,
     }
+    # A conflicting chronology supplies no moment witness for the checker.
+    assert project_conditional_date_moments(
+        reconciled, ["ID"], checker=Path("/usr/bin/false")
+    ) == product
+    assert project_conditional_date_moments(
+        reconciled, [], checker=Path("/usr/bin/false")
+    ) == project_conditional_date_moments(reconciled, [])
     with pytest.raises(ValueError, match="unique"):
         project_conditional_date_moments(reconciled, ["ID", "ID"])
     with pytest.raises(ValueError, match="absent"):
@@ -128,6 +135,11 @@ def test_checked_projection_refuses_arithmetic_tampering(tmp_path: Path) -> None
     assert checked == plain
     assert checked["common_probability_law_authenticated"] is False
     assert checked["interval_coverage_authenticated"] is False
+    for raw in (b"[]", b"{", b"{}"):
+        rejected = subprocess.run(
+            [checker], input=raw, capture_output=True, check=False, timeout=30
+        )
+        assert (rejected.returncode, rejected.stdout) == (1, b"rejected\n")
     for item in (
         {
             "gap": 1,
