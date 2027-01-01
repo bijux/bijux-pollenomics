@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
-from pathlib import Path, PurePosixPath
 import re
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from .reference_grade_approvals import REVIEWED_REFERENCE_GRADE_CONTEXTS
+from .reference_grade_vocabulary import contains_reference_grade
 
 FIELDS = (
     ("supported_claim", "Supported claim"),
@@ -138,7 +139,7 @@ def parse_qualification(
         digest = _digest(context["sha256"])
         text = fields[field]
         if (
-            "reference-grade" not in text.casefold()
+            not contains_reference_grade(text)
             or hashlib.sha256(text.encode()).hexdigest() != digest
         ):
             raise ValueError("Reference-grade context differs from reviewed field")

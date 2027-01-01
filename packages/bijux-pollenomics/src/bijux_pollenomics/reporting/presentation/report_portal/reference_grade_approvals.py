@@ -15,6 +15,18 @@ REVIEWED_REFERENCE_GRADE_CONTEXTS = frozenset(
         ),
         (
             "docs/report/animal_foundation_review.md",
+            "supported_claim",
+            "denial",
+            "b919583d232e81e20f849a65fff01c425b3fc4c983d4c539320d319d0bf85156",
+        ),
+        (
+            "docs/report/animal_sample_database_review.md",
+            "unsupported_claim",
+            "denial",
+            "c98d1012006c06e59f14af250b330322377be81280fee617652ebfa85a326b84",
+        ),
+        (
+            "docs/report/animal_foundation_review.md",
             "unsupported_claim",
             "denial",
             "b4eb7c5c023cbd2a29c4c54fb9f8bc6f648e43772c656e770f760c56aafa36df",

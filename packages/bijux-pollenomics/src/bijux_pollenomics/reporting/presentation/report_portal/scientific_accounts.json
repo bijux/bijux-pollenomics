@@ -176,6 +176,7 @@
       "scope_reason": "Actual normalized animal entity/map populations and distinct chronology/event acceptance boundaries.",
       "qualification": {
         "reference_grade_contexts": [
+          {"field": "supported_claim", "kind": "denial", "sha256": "b919583d232e81e20f849a65fff01c425b3fc4c983d4c539320d319d0bf85156"},
           {"field": "unsupported_claim", "kind": "denial", "sha256": "b4eb7c5c023cbd2a29c4c54fb9f8bc6f648e43772c656e770f760c56aafa36df"},
           {"field": "precise_next_acceptance_route", "kind": "future_requirement", "sha256": "0554b8206cf62096e0ee8f20b6a1c788aed622b7ad37bae2ab89b2c929caab80"}
         ],
@@ -539,6 +540,9 @@
       ],
       "scope_reason": "Actual normalized animal entity/map populations and distinct chronology/event acceptance boundaries.",
       "qualification": {
+        "reference_grade_contexts": [
+          {"field": "unsupported_claim", "kind": "denial", "sha256": "c98d1012006c06e59f14af250b330322377be81280fee617652ebfa85a326b84"}
+        ],
         "fields": {
           "supported_claim": "The database review supports a partial sample-owned animal metadata surface while explicitly refusing region-agnostic readiness and broader world-map expansion.",
           "unsupported_claim": "Meeting numerical readiness floors is not reference grade, global representativeness or scientific admission of every mapped source.",
