@@ -447,6 +447,29 @@ def test_aadr_sample_export_omits_redundant_single_interval_claims(
     assert AdnaSampleChronologySupport.from_dict(support).chronology == sample.chronology
 
 
+def test_aadr_sample_export_preserves_overlapping_interval_contract(
+    human_sample: Callable[..., AdnaSampleRecord],
+) -> None:
+    from typing import cast
+
+    from bijux_pollenomics.adna.domain.models.localities import (
+        AdnaSampleChronologySupport,
+    )
+    from bijux_pollenomics.reporting.rendering.record_exports import (
+        serialize_sample_record,
+    )
+
+    first = human_sample(dataset="1240k", younger_bp=1000, older_bp=2000)
+    second = human_sample(dataset="ho", younger_bp=1500, older_bp=3000)
+    sample = merge_duplicate_samples(first, second)
+    support = cast(
+        dict[str, object], serialize_sample_record(sample)["sample_chronology"]
+    )
+    assert "source_date_claims" not in support
+    decoded = AdnaSampleChronologySupport.from_dict(support)
+    assert decoded.chronology == sample.chronology
+
+
 def test_aadr_map_projection_retains_dataset_claim_components(
     human_sample: Callable[..., AdnaSampleRecord],
 ) -> None:

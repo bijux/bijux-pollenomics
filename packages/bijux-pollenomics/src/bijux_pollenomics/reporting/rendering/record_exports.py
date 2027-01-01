@@ -131,13 +131,7 @@ def serialize_sample_record(
         conflict_note=sample.chronology_conflict_note,
         source_date_claims=(
             sample.merged_date_claims
-            if len(
-                {
-                    (claim.younger_bp, claim.older_bp)
-                    for claim in sample.merged_date_claims
-                }
-            )
-            > 1
+            if sample.chronology.precision_posture == "sample_coverage_envelope"
             else ()
         ),
     ).as_dict()
