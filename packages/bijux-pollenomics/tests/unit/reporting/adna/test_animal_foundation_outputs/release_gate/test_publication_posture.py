@@ -328,6 +328,10 @@ def test_reference_grade_context_changes_only_its_publication_guard(
     baseline = check(neutral)
     accepted = check(neutral + context)
     rejected = check(neutral + context + "The atlas is reference-grade.\n")
+    variants = [
+        check(neutral + context + f"The atlas is reference{separator}grade.\n")
+        for separator in ("\u2011", "\u2013", " ")
+    ]
     assert baseline["overall_ok"] and accepted["overall_ok"]
     assert not accepted["reference_grade_support_ready"]
     assert not rejected["overall_ok"]
@@ -345,3 +349,4 @@ def test_reference_grade_context_changes_only_its_publication_guard(
     )
     assert before["passed"] and not after["passed"]
     assert after["findings"] == [f"{route_path}:{len(approved) + 2}"]
+    assert all(variant["checks"] == rejected["checks"] for variant in variants)

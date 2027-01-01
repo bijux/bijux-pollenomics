@@ -40,6 +40,31 @@ def test_retained_context_is_bound_to_exact_reader_and_statement(
 
 
 @pytest.mark.parametrize(
+    "reader",
+    ["animal_foundation_review.md", "animal_sample_database_review.md"],
+)
+def test_spaced_denials_are_approved_only_as_exact_reader_text(
+    tmp_path: Path, reader: str
+) -> None:
+    relative = f"report/{reader}"
+    route = load_routes()[f"docs/{relative}"]
+    assert route.qualification is not None
+    approved = next(
+        f"**{label}.** {text}"
+        for label, kind, text in route.qualification.reference_grade_contexts
+        if kind == "denial" and "reference grade" in text
+    )
+    path = tmp_path / relative
+    path.parent.mkdir()
+    path.write_text(approved + "\n")
+    assert reference_grade_findings(tmp_path) == []
+    path.write_text(approved + " It is reference grade.\n")
+    assert reference_grade_findings(tmp_path) == [f"{relative}:1"]
+    path.write_text(approved.replace("reference grade", "reference-grade") + "\n")
+    assert reference_grade_findings(tmp_path) == [f"{relative}:1"]
+
+
+@pytest.mark.parametrize(
     ("kind", "text"),
     [
         ("denial", "This surface is not reference-grade."),
@@ -72,6 +97,52 @@ def test_context_requires_exact_reviewed_field(kind: str, text: str) -> None:
         parse_qualification(value)
 
 
+def test_approved_quotation_is_bound_to_its_exact_reader_and_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    from bijux_pollenomics.reporting.adna.foundation_outputs import reference_claims
+    from bijux_pollenomics.reporting.presentation.report_portal import (
+        scientific_qualifications,
+    )
+
+    reader = "docs/report/source.md"
+    fields = {key: "neutral" for key, _ in FIELDS}
+    fields["unsupported_claim"] = (
+        'The source quoted "reference–grade" without admitting it.'
+    )
+    digest = hashlib.sha256(fields["unsupported_claim"].encode()).hexdigest()
+    monkeypatch.setattr(
+        scientific_qualifications,
+        "REVIEWED_REFERENCE_GRADE_CONTEXTS",
+        {(reader, "unsupported_claim", "quotation", digest)},
+    )
+    qualification = parse_qualification(
+        {
+            "fields": fields,
+            "evidence_pins": [{"path": reader}],
+            "reference_grade_contexts": [
+                {"field": "unsupported_claim", "kind": "quotation", "sha256": digest}
+            ],
+        },
+        reader_path=reader,
+    )
+    assert qualification is not None
+    monkeypatch.setattr(
+        reference_claims,
+        "load_routes",
+        lambda: {reader: SimpleNamespace(qualification=qualification)},
+    )
+    label, _, text = qualification.reference_grade_contexts[0]
+    path = tmp_path / "report" / "source.md"
+    path.parent.mkdir()
+    path.write_text(f"**{label}.** {text}\n")
+    assert reference_grade_findings(tmp_path) == []
+    path.write_text(f"**{label}.** {text} It is reference grade.\n")
+    assert reference_grade_findings(tmp_path) == ["report/source.md:1"]
+
+
 def test_unreviewed_reference_grade_language_fails_closed(tmp_path: Path) -> None:
     path = tmp_path / "claim.md"
     path.write_text("This surface is reference-grade.\n")
@@ -80,6 +151,18 @@ def test_unreviewed_reference_grade_language_fails_closed(tmp_path: Path) -> Non
     assert reference_grade_findings(tmp_path) == ["claim.md:1"]
     path.write_text("There is no claim here.\n")
     assert reference_grade_findings(tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    "separator",
+    ["-", "\u2010", "\u2011", "\u2012", "\u2013", "\u2014", " ", "  ", "\t"],
+)
+def test_reference_grade_equivalent_separators_fail_closed(
+    tmp_path: Path, separator: str
+) -> None:
+    path = tmp_path / "claim.md"
+    path.write_text(f"Neutral text.\nThis surface is Reference{separator}Grade.\n")
+    assert reference_grade_findings(tmp_path) == ["claim.md:2"]
 
 
 def test_context_rejects_unknown_or_malformed_declarations() -> None:

@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ...presentation.report_portal.reference_grade_vocabulary import (
+    contains_reference_grade,
+)
 from ...presentation.report_portal.scientific_accounts import load_routes
 
 
@@ -31,6 +34,6 @@ def reference_grade_findings(docs_root: Path) -> list[str]:
         for line_number, line in enumerate(
             path.read_text(encoding="utf-8").splitlines(), 1
         ):
-            if "reference-grade" in line.casefold() and line not in allowed:
+            if contains_reference_grade(line) and line not in allowed:
                 findings.append(f"{relative}:{line_number}")
     return findings

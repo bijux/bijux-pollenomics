@@ -2,6 +2,10 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2655](https://github.com/bijux/bijux-pollenomics/pull/2655) — Qualify reference-grade claim contexts
+
+- [#1492](https://github.com/bijux/bijux-pollenomics/issues/1492) Detect equivalent reference-grade spellings while preserving route-bound review of denials.
+
 ### [#2597](https://github.com/bijux/bijux-pollenomics/pull/2597) — Secure source-register and OpenAPI dependencies
 
 - Upgrade the optional source-register PyArrow dependency to 26.0.1.
