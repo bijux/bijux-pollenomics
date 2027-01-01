@@ -20,6 +20,7 @@ class ReceiverSupport:
     receiver: str
     geometry_revision: str
     period: str
+    atom_ids: tuple[str, ...]
     atoms: tuple[bool, ...]
 
 
@@ -30,9 +31,23 @@ class ReceiverKernel:
     receiver: str
     geometry_revision: str
     period: str
+    atom_ids: tuple[str, ...]
     version: str
     unit: str
     density: tuple[Fraction, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class KernelOverlap:
+    """Computed overlap and the declared identities used to calculate it."""
+
+    coefficient: Fraction
+    atom_ids: tuple[str, ...]
+    geometry_revision: str
+    period: str
+    receivers: tuple[str, str]
+    kernel_versions: tuple[str, str]
+    density_unit: str
 
 
 def coverage(
@@ -81,20 +96,32 @@ def kernel_overlap(
 
 def supported_kernel_overlap(
     areas: tuple[Fraction, ...],
+    atom_ids: tuple[str, ...],
     left: ReceiverSupport,
     right: ReceiverSupport,
     left_kernel: ReceiverKernel | None,
     right_kernel: ReceiverKernel | None,
-) -> Fraction | None:
+) -> KernelOverlap | None:
     """Return a dimensionless overlap or None when a kernel is unavailable.
 
     Areas are square kilometres and densities are inverse square kilometres.
     Declared identities bind the rows; they do not authenticate source data.
     """
+    if (
+        not isinstance(atom_ids, tuple)
+        or len(atom_ids) != len(areas)
+        or any(type(x) is not str or not x or x != x.strip() for x in atom_ids)
+        or len(set(atom_ids)) != len(atom_ids)
+    ):
+        raise ValueError("a unique ordered atom axis is required")
     for support in (left, right):
-        if not isinstance(support, ReceiverSupport) or any(
-            type(x) is not str or not x or x != x.strip()
-            for x in (support.receiver, support.geometry_revision, support.period)
+        if (
+            not isinstance(support, ReceiverSupport)
+            or any(
+                type(x) is not str or not x or x != x.strip()
+                for x in (support.receiver, support.geometry_revision, support.period)
+            )
+            or support.atom_ids != atom_ids
         ):
             raise ValueError("complete receiver support identity required")
     if left.geometry_revision != right.geometry_revision or left.period != right.period:
@@ -107,6 +134,7 @@ def supported_kernel_overlap(
             not isinstance(kernel, ReceiverKernel)
             or (kernel.receiver, kernel.geometry_revision, kernel.period)
             != (support.receiver, support.geometry_revision, support.period)
+            or kernel.atom_ids != atom_ids
             or type(kernel.version) is not str
             or not kernel.version
             or kernel.version != kernel.version.strip()
@@ -130,4 +158,12 @@ def supported_kernel_overlap(
             raise ValueError("kernel identity, support, units or normalization invalid")
     if left_kernel is None or right_kernel is None:
         return None
-    return kernel_overlap(areas, left_kernel.density, right_kernel.density)
+    return KernelOverlap(
+        coefficient=kernel_overlap(areas, left_kernel.density, right_kernel.density),
+        atom_ids=atom_ids,
+        geometry_revision=left.geometry_revision,
+        period=left.period,
+        receivers=(left.receiver, right.receiver),
+        kernel_versions=(left_kernel.version, right_kernel.version),
+        density_unit="km^-2",
+    )
