@@ -2,6 +2,33 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2913](https://github.com/bijux/bijux-pollenomics/pull/2913) — Bound scientific observation and inference uncertainty
+
+- [#2575](https://github.com/bijux/bijux-pollenomics/issues/2575) Characterize profile continuity and compact-fiber discontinuity.
+- [#2588](https://github.com/bijux/bijux-pollenomics/issues/2588) Compare finite migration–drift laws and directed mixture histories.
+- [#2602](https://github.com/bijux/bijux-pollenomics/issues/2602) Characterize compact transport and unstable infinite-dimensional inversion.
+- [#2604](https://github.com/bijux/bijux-pollenomics/issues/2604) Quantify correlated chronology information and control placement.
+- [#2614](https://github.com/bijux/bijux-pollenomics/issues/2614) Bound minimax loss on observation-feasible fibers.
+- [#2617](https://github.com/bijux/bijux-pollenomics/issues/2617) Demonstrate posterior ambiguity under a shared discrepancy.
+- [#2671](https://github.com/bijux/bijux-pollenomics/issues/2671) Bound cover over synthetic topology-specific basin histories.
+- [#2685](https://github.com/bijux/bijux-pollenomics/issues/2685) Bound finite spatial covariance variance and examine misspecification.
+- [#2692](https://github.com/bijux/bijux-pollenomics/issues/2692) Characterize signal frequency under monotone chronology warps.
+- [#2753](https://github.com/bijux/bijux-pollenomics/issues/2753) Bound entropy under declared taxonomic resolution.
+- [#2782](https://github.com/bijux/bijux-pollenomics/issues/2782) Bound ecological turnover under joint taxonomy and productivity.
+- [#2134](https://github.com/bijux/bijux-pollenomics/issues/2134) Check linearized cross-covariance; source-qualified shared draws remain open.
+- [#2143](https://github.com/bijux/bijux-pollenomics/issues/2143) Bound coupled component changes; national source inputs remain open.
+- [#2149](https://github.com/bijux/bijux-pollenomics/issues/2149) Distinguish square and circular donor screens; qualified donor eligibility remains open.
+- [#2150](https://github.com/bijux/bijux-pollenomics/issues/2150) Quantify synthetic self-inclusion; physical ancestry and alias evidence remain open.
+- [#2151](https://github.com/bijux/bijux-pollenomics/issues/2151) Constrain a shared background; qualified regional fits remain open.
+- [#2155](https://github.com/bijux/bijux-pollenomics/issues/2155) Retain signed and projected cover controls; real signed draws remain open.
+- [#2156](https://github.com/bijux/bijux-pollenomics/issues/2156) Bound local cover under an area mean; Swedish support remains open.
+- [#2158](https://github.com/bijux/bijux-pollenomics/issues/2158) Expose observationally equivalent residual contexts; held-out validation remains open.
+- [#2159](https://github.com/bijux/bijux-pollenomics/issues/2159) Separate pollen, modeled-cover and cropland directions; matched source evidence remains open.
+- [#2160](https://github.com/bijux/bijux-pollenomics/issues/2160) Compare regions under shared nuisance; Swedish paired uncertainty remains open.
+- [#2161](https://github.com/bijux/bijux-pollenomics/issues/2161) Compare site and donor-group weights; qualified lake identities remain open.
+- [#2178](https://github.com/bijux/bijux-pollenomics/issues/2178) Select finite weighted footprints; source-qualified coverage remains open.
+- [#2552](https://github.com/bijux/bijux-pollenomics/issues/2552) Bound finite-sector directional averaging error; qualified wind and Fourier analysis remain open.
+
 ### [#2912](https://github.com/bijux/bijux-pollenomics/pull/2912) — Qualify observational identifiability and spatial evidence
 
 - [#2651](https://github.com/bijux/bijux-pollenomics/issues/2651) Verify posterior symmetry and prior-dependent symmetry breaking.

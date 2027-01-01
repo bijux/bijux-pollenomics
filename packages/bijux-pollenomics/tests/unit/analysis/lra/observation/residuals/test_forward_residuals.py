@@ -70,3 +70,20 @@ def test_forward_deposition_round_trip_and_perturbed_kernel() -> None:
     assert matched.signed == (F(0), F(0))
     assert perturbed.signed == (F(1, 4), F(-1, 4))
     assert perturbed.total_variation == F(1, 4)
+
+
+def test_same_pollen_residual_does_not_identify_vegetation_context() -> None:
+    from bijux_pollenomics.analysis.lra.vegetation.diversity import normalized_response
+
+    # Different cover/productivity pairs have the same closed pollen prediction.
+    first = normalized_response((F(1, 2), F(1, 2)), (F(1), F(1)))
+    second = normalized_response((F(1, 4), F(3, 4)), (F(3), F(1)))
+    assert first == second == (F(1, 2), F(1, 2))
+    residuals = tuple(
+        ResidualInput(
+            "sample", "background", "basin", "window", ("a", "b"), (1, 1), prediction
+        )
+        for prediction in (first, second)
+    )
+    assert residuals[0].signed == residuals[1].signed == (F(0), F(0))
+    assert residuals[0].total_variation == residuals[1].total_variation == 0

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="140" role="img" aria-label="Synthetic ecological turnover: shared calibration is exactly one, independent relaxation spans zero to one">
+<rect width="520" height="140" fill="white"/>
+<text x="12" y="24">Total variation, synthetic joint states</text>
+<line x1="190" y1="110" x2="470" y2="110" stroke="black"/>
+<text x="186" y="130">0</text><text x="466" y="130">1</text>
+<text x="12" y="58">Shared: [1, 1]</text><circle cx="470" cy="53" r="6" fill="#327957"/>
+<text x="12" y="92">Relaxed: [0, 1]</text><line x1="190" y1="87" x2="470" y2="87" stroke="#536f83" stroke-width="8"/>
+</svg>
