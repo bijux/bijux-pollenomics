@@ -30,3 +30,12 @@ def test_known_independent_conditional_law_has_exact_posterior() -> None:
     assert joint_posterior(
         atoms, True, True, require_conditional_independence=True
     ) == {"a": F(3, 4), "b": F(1, 4)}
+
+
+def test_invalid_history_identifiers_are_refused_before_sorting() -> None:
+    with pytest.raises(ValueError, match="normalized"):
+        joint_posterior(
+            (Atom("a", True, True, F(1, 2)), Atom(5, True, True, F(1, 2))), True, True
+        )  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="normalized"):
+        joint_posterior((Atom(" a ", True, True, F(1)),), True, True)

@@ -32,7 +32,9 @@ def joint_posterior(
         or type(genetic) is not bool
         or type(pollen) is not bool
         or any(
-            not atom.history
+            type(atom.history) is not str
+            or not atom.history
+            or atom.history != atom.history.strip()
             or type(atom.genetic) is not bool
             or type(atom.pollen) is not bool
             or type(atom.mass) is not Fraction
