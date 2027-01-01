@@ -96,6 +96,30 @@ def test_geodesic_snapshot_rejects_changed_source(
         geodesic._snapshot(ROOT)
 
 
+def test_current_event_input_producer_is_pinned_independently_of_reference(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The current source is checked without replacing the historical receipt."""
+    source = historical.PROP + "event_estimation.py"
+    assert geodesic.GEODESIC_REFERENCE_PINS[source] == historical.PINS[source]
+    assert geodesic.CURRENT_EVENT_INPUT_PINS[source] != historical.PINS[source]
+    target = (ROOT / source).resolve()
+    assert (
+        hashlib.sha256(target.read_bytes()).hexdigest()
+        == geodesic.CURRENT_EVENT_INPUT_PINS[source]
+    )
+    geodesic._snapshot(ROOT)
+    read = Path.read_bytes
+
+    def changed(path: Path) -> bytes:
+        value = read(path)
+        return value + b"\n" if path.resolve() == target else value
+
+    monkeypatch.setattr(Path, "read_bytes", changed)
+    with pytest.raises(ValueError, match="geodesic source epoch differs"):
+        geodesic._snapshot(ROOT)
+
+
 def test_geodesic_epoch_uses_the_audited_joint_age_checker() -> None:
     """Run represented cases only under an authenticated formal build."""
     checker = os.environ.get("BIJUX_LRA_JOINT_AGE_SCENARIO_CHECKER")
