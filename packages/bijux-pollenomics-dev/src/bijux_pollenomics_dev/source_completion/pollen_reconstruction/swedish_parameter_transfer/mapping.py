@@ -36,11 +36,11 @@ def scenario_input(
     ambiguous_parent_child_pairs: tuple[tuple[str, str], ...] = (),
 ) -> dict[str, Any]:
     """Separate observed count support from the declared completeness hypotheses."""
-    if not sparse_zero_hypothesis:
+    if sparse_zero_hypothesis is not True:
         raise ValueError(
             "broad sparse panel needs a separately declared missing-row hypothesis"
         )
-    if not mutually_exclusive_partition_hypothesis:
+    if mutually_exclusive_partition_hypothesis is not True:
         raise ValueError(
             "native count rows need a separately declared partition hypothesis"
         )
