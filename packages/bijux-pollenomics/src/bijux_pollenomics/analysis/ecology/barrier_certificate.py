@@ -14,11 +14,17 @@ def barrier_certificate(
     """
     if (
         any(type(v) is not Fraction for v in (left, right, growth, loss))
-        or not 0 <= left <= right <= 1
+        or not 0 < left <= right < 1
         or growth <= 0
         or loss <= 0
     ):
         raise ValueError("ordered normalized barrier and positive exact rates required")
+    if left == right:
+        if growth < 1:
+            return "extinction", 1 - growth
+        if growth > 1:
+            return "persistence", growth - 1
+        return "critical_extinction", Fraction()
     longest = max(left, 1 - right)
     extinction_margin = 1 - 5 * growth * longest**2
     if extinction_margin > 0:
