@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import cast
 
 from .chronology import AdnaChronology
-from .samples import AdnaSourceDateClaim
+from .source_date_claim import AdnaSourceDateClaim
 
 
 @dataclass(frozen=True)

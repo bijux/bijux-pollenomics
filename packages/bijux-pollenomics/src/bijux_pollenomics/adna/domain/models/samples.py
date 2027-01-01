@@ -7,22 +7,7 @@ from dataclasses import dataclass
 from ....core.temporal_semantics import admit_bp_interval
 from .chronology import AdnaChronology, AdnaCoordinate
 from .identity import AdnaLocalityIdentity, AdnaSampleIdentity
-
-
-@dataclass(frozen=True, order=True)
-class AdnaSourceDateClaim:
-    """An admitted BP interval associated with the source dataset membership."""
-
-    younger_bp: int
-    older_bp: int
-    datasets: tuple[str, ...]
-
-    def as_dict(self) -> dict[str, object]:
-        return {
-            "younger_bp": self.younger_bp,
-            "older_bp": self.older_bp,
-            "datasets": list(self.datasets),
-        }
+from .source_date_claim import AdnaSourceDateClaim
 
 
 @dataclass(frozen=True)
