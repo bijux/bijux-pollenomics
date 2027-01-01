@@ -9,8 +9,11 @@ from hashlib import sha256
 import inspect
 from io import StringIO
 import json
+import math
 from math import lcm
+import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 from typing import Literal
@@ -115,7 +118,11 @@ def _encoded_rows(rows: list[dict[str, str]]) -> list[dict[str, str | int]]:
 
 
 def check_weights(
-    repository: Path, checker: Path, weights: tuple[Fraction, ...]
+    repository: Path,
+    checker: Path,
+    weights: tuple[Fraction, ...],
+    *,
+    timeout_seconds: float = 120,
 ) -> WeightAssessment:
     """Check nine shared weights; the returned floor is for their weighted mean.
 
@@ -125,6 +132,13 @@ def check_weights(
     """
     if len(weights) != 9 or any(type(x) is not Fraction or x <= 0 for x in weights):
         raise ValueError("Nine positive exact shared weights are required")
+    if (
+        isinstance(timeout_seconds, bool)
+        or not isinstance(timeout_seconds, (int, float))
+        or not math.isfinite(timeout_seconds)
+        or timeout_seconds <= 0
+    ):
+        raise ValueError("Checker timeout must be finite and positive")
     before = _identities(repository, checker)
     rows = _retained(repository)
     denominator = lcm(*(x.denominator for x in weights))
@@ -132,18 +146,47 @@ def check_weights(
     minimum = min(integers)
     executable = checker.resolve(strict=True)
     payload = {"rows": _encoded_rows(rows), "minimum": minimum, "weights": integers}
-    process = subprocess.run(
+    process = subprocess.Popen(  # nosec B603
         [str(executable)],
-        input=json.dumps(payload),
         text=True,
-        capture_output=True,
-        check=True,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        start_new_session=os.name == "posix",
     )
+
+    def stop() -> None:
+        if os.name == "posix":
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        else:
+            process.kill()
+
+    try:
+        stdout, stderr = process.communicate(
+            json.dumps(payload), timeout=timeout_seconds
+        )
+    except subprocess.TimeoutExpired as error:
+        stop()
+        stdout, stderr = process.communicate()
+        raise subprocess.TimeoutExpired(
+            error.cmd, timeout_seconds, output=stdout, stderr=stderr
+        ) from error
+    except BaseException:
+        stop()
+        process.communicate()
+        raise
+    if process.returncode:
+        raise subprocess.CalledProcessError(
+            process.returncode, [str(executable)], output=stdout, stderr=stderr
+        )
     if _identities(repository, checker) != before or _retained(repository) != rows:
         raise ValueError(
             "Owner, runtime, checker or retained source changed during verification"
         )
-    answer = json.loads(process.stdout)
+    answer = json.loads(stdout)
     if not isinstance(answer, list) or len(answer) != 2 or answer[0] is not True:
         raise ValueError("Checker refused the retained printed labels")
     if answer[1] is not True:

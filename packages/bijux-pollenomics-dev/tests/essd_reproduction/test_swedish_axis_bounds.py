@@ -9,6 +9,8 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
+import time
 from typing import Literal
 
 import pytest
@@ -25,6 +27,78 @@ def checker() -> Path:
     if not CHECKER:
         pytest.skip("compiled Swedish figure checker not supplied")
     return Path(CHECKER)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="process-group control requires POSIX")
+def test_checker_timeout_stops_descendants_and_preserves_diagnostics(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    executable = tmp_path / "checker"
+    executable.write_text(
+        f"#!{sys.executable}\n"
+        "import subprocess, sys, time\n"
+        "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+        "print(child.pid, flush=True)\n"
+        "print('waiting for checker', file=sys.stderr, flush=True)\n"
+        "time.sleep(60)\n",
+        encoding="utf-8",
+    )
+    executable.chmod(0o755)
+    monkeypatch.setattr(bounds, "_identities", lambda *_: ())
+    monkeypatch.setattr(bounds, "_retained", lambda *_: [])
+    with pytest.raises(subprocess.TimeoutExpired) as caught:
+        bounds.check_weights(
+            tmp_path, executable, (Fraction(1),) * 9, timeout_seconds=1
+        )
+    assert caught.value.stderr == "waiting for checker\n"
+    child_pid = int(caught.value.output.strip())
+    deadline = time.monotonic() + 2
+    while True:
+        status = subprocess.run(
+            ["ps", "-o", "stat=", "-p", str(child_pid)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if not status.stdout.strip() or status.stdout.strip().startswith("Z"):
+            break
+        assert time.monotonic() < deadline, "checker descendant survived its timeout"
+        time.sleep(0.05)
+
+
+def test_checker_timeout_must_be_positive_and_finite(tmp_path: Path) -> None:
+    for timeout in (0, -1, float("inf"), float("nan"), True):
+        with pytest.raises(ValueError, match="timeout"):
+            bounds.check_weights(
+                tmp_path,
+                tmp_path / "checker",
+                (Fraction(1),) * 9,
+                timeout_seconds=timeout,
+            )
+
+
+def test_checker_success_and_nonzero_exit_remain_distinct(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    executable = tmp_path / "checker"
+    monkeypatch.setattr(bounds, "_identities", lambda *_: ())
+    monkeypatch.setattr(bounds, "_retained", lambda *_: [])
+    executable.write_text(
+        f"#!{sys.executable}\nprint('[true, true]')\n", encoding="utf-8"
+    )
+    executable.chmod(0o755)
+    assert (
+        bounds.check_weights(tmp_path, executable, (Fraction(1),) * 9).decision
+        == "certified"
+    )
+    executable.write_text(
+        f"#!{sys.executable}\nimport sys\nprint('failure', file=sys.stderr)\nsys.exit(7)\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(subprocess.CalledProcessError) as caught:
+        bounds.check_weights(tmp_path, executable, (Fraction(1),) * 9)
+    assert caught.value.returncode == 7
+    assert caught.value.stderr == "failure\n"
 
 
 @pytest.mark.parametrize(
@@ -208,16 +282,17 @@ def test_owner_change_during_checker_is_refused(
     for filename in bounds._PINS:
         (target / filename).write_bytes((ROOT / bounds._SOURCE / filename).read_bytes())
     monkeypatch.setattr(inspect, "getfile", lambda _obj: str(owner))
-    original_run = subprocess.run
 
-    def changed_run(
-        *args: object, **kwargs: object
-    ) -> subprocess.CompletedProcess[str]:
-        result = original_run(*args, **kwargs)  # type: ignore[call-overload]
-        owner.write_bytes(owner.read_bytes() + b"\n# changed\n")
-        return result  # type: ignore[no-any-return]
+    class ChangedOwnerProcess:
+        returncode = 0
 
-    monkeypatch.setattr(subprocess, "run", changed_run)
+        def communicate(self, *_args: object, **_kwargs: object) -> tuple[str, str]:
+            owner.write_bytes(owner.read_bytes() + b"\n# changed\n")
+            return "[true,true]", ""
+
+    monkeypatch.setattr(
+        subprocess, "Popen", lambda *_args, **_kwargs: ChangedOwnerProcess()
+    )
     with pytest.raises(
         ValueError, match="Owner, runtime, checker or retained source changed"
     ):
@@ -229,12 +304,15 @@ def test_equal_weight_checker_refusal_stops_conditional_completion(
 ) -> None:
     """A source match alone does not admit a refused weight premise."""
     pollen, reveals, observed = bounds.synthetic_completion(ROOT, "Skåne")
+
+    class RefusingProcess:
+        returncode = 0
+
+        def communicate(self, *_args: object, **_kwargs: object) -> tuple[str, str]:
+            return "[true,false]", ""
+
     monkeypatch.setattr(
-        subprocess,
-        "run",
-        lambda *args, **kwargs: subprocess.CompletedProcess(
-            args, 0, "[true,false]", ""
-        ),
+        subprocess, "Popen", lambda *_args, **_kwargs: RefusingProcess()
     )
     with pytest.raises(ValueError, match="equal-weight source certificate"):
         bounds.conditional_axis_gain(
