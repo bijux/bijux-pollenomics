@@ -151,6 +151,37 @@ def test_selection_effect_is_not_paired_change() -> None:
     assert all(s.left_selection == s.right_selection == 0 for s in full.shifts)
 
 
+def test_success_selection_can_reverse_a_paired_contrast() -> None:
+    ids = (0, 1, 2, 3)
+    left = _ring(
+        "near", ids, [[0.75, 0.25], [0.75, 0.25], [0.25, 0.75], [0.25, 0.75]]
+    )
+    unresolved = _ring(
+        "far",
+        ids,
+        [[0.5, 0.5], [0.5, 0.5], [float("nan"), float("nan")], [float("nan"), float("nan")]],
+        ("valid", "valid", "nonfinite", "nonfinite"),
+    )
+    selected = compare_paired_rings(left, unresolved)
+    assert selected.common_draw_ids == (0, 1)
+    assert selected.shifts[0].common_shift == Fraction(-1, 4)
+    # The known left values and unit-bounded right values yield sharp bounds
+    # for hypothetical completions; failed draws are not assigned values.
+    observed_sum = Fraction(-1, 2)
+    left_unresolved_sum = Fraction(1, 2)
+    completion_bounds = (
+        (observed_sum - left_unresolved_sum) / 4,
+        (observed_sum + 2 - left_unresolved_sum) / 4,
+    )
+    assert completion_bounds == (Fraction(-1, 4), Fraction(1, 4))
+    completed = _ring(
+        "far", ids, [[0.5, 0.5], [0.5, 0.5], [0.75, 0.25], [0.75, 0.25]]
+    )
+    hypothetical = compare_paired_rings(left, completed)
+    assert hypothetical.shifts[0].common_shift == Fraction(1, 8)
+    assert completion_bounds[0] <= hypothetical.shifts[0].common_shift <= completion_bounds[1]
+
+
 def test_missing_ids_and_empty_common_population_are_explicit() -> None:
     left = _ring("left", (1, 2), [[0.2, 0.8], [0.3, 0.7]], ("valid", "nonfinite"))
     right = _ring("right", (2, 3), [[0.4, 0.6], [0.5, 0.5]], ("valid", "valid"))
