@@ -1,0 +1,13 @@
+scenario,record,site,earliest,latest,start,stop
+one-site,a1,A,900,1100,950,975
+one-site,a2,A,900,1100,1040,1060
+one-site,b,A,900,1100,1080,1090
+two-sites,a1,A,900,1100,950,975
+two-sites,a2,A,900,1100,1040,1060
+two-sites,b,B,900,1100,1045,1075
+no-occupation,a1,A,900,1100,950,975
+no-occupation,a2,A,900,1100,1000,1010
+no-occupation,b,B,900,1100,1050,1050
+conflict,a1,A,900,1100,950,975
+conflict,a2,A,900,1100,1040,1060
+conflict,b,A,900,1100,1045,1075
