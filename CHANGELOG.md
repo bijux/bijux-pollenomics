@@ -7,6 +7,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 - [#1646](https://github.com/bijux/bijux-pollenomics/issues/1646) Expose source bibliography identities and relationship counts; distinct publication identity remains qualified.
 - [#1643](https://github.com/bijux/bijux-pollenomics/issues/1643) Expose retained SEAD method and element definitions; a positive pollen control remains.
+- [#1650](https://github.com/bijux/bijux-pollenomics/issues/1650) Keep the recorded dataset method and abundance element separate in the pollen-name review; domain qualification remains.
 - [#1642](https://github.com/bijux/bijux-pollenomics/issues/1642) Preserve fractional relative-period and geochronology values at the bounded projection.
 - [#1742](https://github.com/bijux/bijux-pollenomics/issues/1742) Withhold closed geochronology intervals when source errors are absent; source interpretation remains.
 - [#1647](https://github.com/bijux/bijux-pollenomics/issues/1647) Account for retained geochronology uncertainty identities; calibration and provider semantics remain.
