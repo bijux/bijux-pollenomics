@@ -25,6 +25,8 @@ The [sample-volume guide](pollen-count-volume.md) states a separate conditional
 count model and its measurement assumptions.
 The [residual-covariance guide](residual-covariance-order.md) describes a
 finite synthetic sensitivity comparison.
+The [chronology-order guide](chronology-order-probability.md) states the
+assumptions and limitations of a joint Gaussian comparison.
 
 ## Contract Layers
 
