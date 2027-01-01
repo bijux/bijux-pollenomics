@@ -48,64 +48,74 @@ def retained_geometry(repository: Path) -> SectionGeometry:
 
 
 def innovations_to_rates(
-    innovations: tuple[Fraction, ...], memory: Fraction
+    innovations: tuple[Fraction | int, ...], memory: Fraction | int
 ) -> tuple[Fraction, ...]:
     """Backward convex recurrence, with the last innovation as terminal rate."""
     if (
-        type(memory) is not Fraction
+        type(memory) not in (int, Fraction)
         or not 0 < memory < 1
         or not innovations
-        or any(type(x) is not Fraction or x <= 0 for x in innovations)
+        or any(type(x) not in (int, Fraction) or x <= 0 for x in innovations)
     ):
         raise ValueError(
             "Positive innovations and memory strictly between zero and one required"
         )
-    reversed_rates = [innovations[-1]]
-    for alpha in reversed(innovations[:-1]):
-        reversed_rates.append(memory * reversed_rates[-1] + (1 - memory) * alpha)
+    exact_innovations = tuple(Fraction(value) for value in innovations)
+    exact_memory = Fraction(memory)
+    reversed_rates = [exact_innovations[-1]]
+    for alpha in reversed(exact_innovations[:-1]):
+        reversed_rates.append(
+            exact_memory * reversed_rates[-1] + (1 - exact_memory) * alpha
+        )
     return tuple(reversed(reversed_rates))
 
 
 def rates_to_innovations(
-    rates: tuple[Fraction, ...], memory: Fraction
+    rates: tuple[Fraction | int, ...], memory: Fraction | int
 ) -> tuple[Fraction, ...]:
     """Invert the chart on x[j] > memory*x[j+1] and a positive terminal rate."""
     if (
-        type(memory) is not Fraction
+        type(memory) not in (int, Fraction)
         or not 0 < memory < 1
         or not rates
-        or any(type(rate) is not Fraction for rate in rates)
+        or any(type(rate) not in (int, Fraction) for rate in rates)
         or rates[-1] <= 0
     ):
         raise ValueError(
             "Positive terminal rate and memory strictly between zero and one required"
         )
+    exact_rates = tuple(Fraction(value) for value in rates)
+    exact_memory = Fraction(memory)
     residuals = tuple(
-        a - memory * b for a, b in zip(rates[:-1], rates[1:], strict=True)
+        a - exact_memory * b
+        for a, b in zip(exact_rates[:-1], exact_rates[1:], strict=True)
     )
     if any(x <= 0 for x in residuals):
         raise ValueError("Rates fall outside the positive innovation cone")
-    return tuple(x / (1 - memory) for x in residuals) + rates[-1:]
+    return tuple(x / (1 - exact_memory) for x in residuals) + exact_rates[-1:]
 
 
 def integrate(
-    top_age: Fraction,
-    rates: tuple[Fraction, ...],
-    top_depth: Fraction,
-    width: Fraction,
-    depths: tuple[Fraction, ...],
+    top_age: Fraction | int,
+    rates: tuple[Fraction | int, ...],
+    top_depth: Fraction | int,
+    width: Fraction | int,
+    depths: tuple[Fraction | int, ...],
 ) -> tuple[Fraction, ...]:
     """Integrate positive rates over clipped section lengths on named depths."""
     if (
-        type(top_age) is not Fraction
-        or type(top_depth) is not Fraction
-        or type(width) is not Fraction
+        type(top_age) not in (int, Fraction)
+        or type(top_depth) not in (int, Fraction)
+        or type(width) not in (int, Fraction)
         or not rates
         or width <= 0
-        or any(type(rate) is not Fraction or rate <= 0 for rate in rates)
-        or any(type(depth) is not Fraction for depth in depths)
+        or any(type(rate) not in (int, Fraction) or rate <= 0 for rate in rates)
+        or any(type(depth) not in (int, Fraction) for depth in depths)
     ):
         raise ValueError("Positive rates and section thickness required")
+    top_age, top_depth, width = Fraction(top_age), Fraction(top_depth), Fraction(width)
+    rates = tuple(Fraction(rate) for rate in rates)
+    depths = tuple(Fraction(depth) for depth in depths)
     if any(
         not top_depth <= depth <= top_depth + len(rates) * width for depth in depths
     ):
