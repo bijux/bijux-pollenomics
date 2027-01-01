@@ -21,6 +21,8 @@ deployed endpoint in the current package.
 
 The internal [rounded-percentage witness guide](rounded-pollen-percentages.md)
 describes a bounded scientific check; it is not an observed-count source.
+The [sample-volume guide](pollen-count-volume.md) states a separate conditional
+count model and its measurement assumptions.
 
 ## Contract Layers
 
