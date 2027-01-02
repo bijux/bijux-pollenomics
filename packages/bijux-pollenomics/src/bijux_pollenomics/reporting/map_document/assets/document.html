@@ -5974,7 +5974,8 @@ __URL_STATE_CONTROLLER__
         if (timeDescriptor) meta.splice(2, 0, timeDescriptor);
         for (const {label, value} of matchedIdentifiers) meta.push({label: 'Matched ' + label.toLowerCase(), value});
         const matchedSamples = animalMatchedSampleIds(entry.feature, matchedIdentifiers);
-        const selectedSample = sampleRecordId || (matchedSamples.length === 1 ? matchedSamples[0] : null);
+        const selectedSample = animalSampleDetail(entry.feature, sampleRecordId)
+          ? sampleRecordId : (matchedSamples.length === 1 ? matchedSamples[0] : null);
         const nextFocus = {
           kind: 'point',
           ...identity,

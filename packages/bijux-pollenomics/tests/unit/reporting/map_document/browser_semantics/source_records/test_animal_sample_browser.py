@@ -98,12 +98,21 @@ for(let i=0;i<400;i++){if(await evaluate(cdp,`Boolean(document.querySelector('#f
 const first=await evaluate(cdp,"({text:document.getElementById('focus-detail').textContent,hash:location.hash})");
 const loadedAgain=cdp.waitFor('Page.loadEventFired',15000);await cdp.send('Page.reload');await loadedAgain;
 for(let i=0;i<400;i++){if(await evaluate(cdp,`Boolean(document.querySelector('#focus-detail [aria-label="Selected animal sample"]'))`))break;await new Promise(ok=>setTimeout(ok,20));}
-return {first,second:await evaluate(cdp,"({text:document.getElementById('focus-detail').textContent,hash:location.hash})")};
+const second=await evaluate(cdp,"({text:document.getElementById('focus-detail').textContent,hash:location.hash})");
+await evaluate(cdp,"const p=new URLSearchParams(location.hash.slice(1));p.set('focus_sample','bos_taurus:sample:foreign');history.replaceState(null,'','#'+p.toString())");
+const foreignReload=cdp.waitFor('Page.loadEventFired',15000);await cdp.send('Page.reload');await foreignReload;
+for(let i=0;i<400;i++){if(await evaluate(cdp,"document.getElementById('map')?.getAttribute('aria-busy')!=='true'"))break;await new Promise(ok=>setTimeout(ok,20));}
+await new Promise(ok=>setTimeout(ok,250));
+const foreign=await evaluate(cdp,`({hash:location.hash,selected:Boolean(document.querySelector('#focus-detail [aria-label="Selected animal sample"]')),archive:Boolean(document.querySelector('#focus-detail a[href^="https://www.ebi.ac.uk/ena/browser/view/"]'))})`);
+return {first,second,foreign};
 """.replace("MULTIPLE", "true" if multiple else "false"),
     )
     assert not result["failures"]
     assert "first" in result["result"], json.dumps(result)
     assert "focus_sample=" in result["result"]["first"]["hash"]
+    assert "focus_sample=" not in result["result"]["foreign"]["hash"]
+    assert not result["result"]["foreign"]["selected"]
+    assert not result["result"]["foreign"]["archive"]
     for view in (result["result"]["first"], result["result"]["second"]):
         assert selected in view["text"]
         assert "Open archive sample SAMEA115574419" in view["text"]

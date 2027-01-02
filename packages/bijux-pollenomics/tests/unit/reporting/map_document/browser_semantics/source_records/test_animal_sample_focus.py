@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any, cast
 
+import pytest
 from bijux_pollenomics.reporting.map_document.template import (
     SOURCE_RECORD_EXPORT_CONTROLLER,
 )
@@ -210,3 +211,20 @@ output({selected,replayed:focusState?.sampleRecordId??null,hash:new URL(url).has
     assert "focus_sample=" in observed["selected"]["hash"]
     assert observed["replayed"] == stable
     assert "focus_sample=" in observed["hash"]
+
+
+@pytest.mark.parametrize("sample", ("bos_taurus:sample:foreign", "<invalid>"))
+def test_foreign_sample_is_not_retained_by_point_focus(sample: str) -> None:
+    feature = retained_feature()
+    observed = point_replay(
+        """
+entries[0]={layer:{key:'progenitor-animal-localities',label:'Animal'},feature:FEATURE};
+visiblePointEntries=[entries[0]];
+await focusPointAtVisibleIndex(0,[],null,SAMPLE);
+output({sample:focusState.sampleRecordId??null,hash:new URL(url).hash});
+""".replace("FEATURE", json.dumps(feature, ensure_ascii=False)).replace(
+            "SAMPLE", json.dumps(sample)
+        )
+    )
+    assert observed["sample"] is None
+    assert "focus_sample=" not in observed["hash"]
