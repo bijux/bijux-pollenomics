@@ -50,6 +50,16 @@ def test_positive_exponential_toy_and_refusals() -> None:
             interior_zero(Q(1)),
             profile="unqualified-interior-zero",
         )
+    # The same endpoints with the declared toy tag yield the same conditional
+    # result: this endpoint API cannot detect the different interior function.
+    assert (
+        verify_exponential_toy(
+            interior_zero(Q(0)),
+            interior_zero(Q(1)),
+            profile="base-two-decay-on-unit-interval",
+        )
+        == result
+    )
 
 
 def test_exact_reciprocal_chord_controls() -> None:

@@ -60,12 +60,14 @@ def finite_endpoint_bound(terms: tuple[Contribution, ...]) -> FiniteSensitivity:
 def verify_exponential_toy(
     first: Fraction, second: Fraction, *, profile: str
 ) -> FiniteSensitivity:
-    """Check endpoints of the specified positive toy law ``K(v)=2**(-v)``.
+    """Check endpoint consistency with a declared toy law ``K(v)=2**(-v)``.
 
     The real parameter is the dimensionless ratio v/(1 m/s), on [0,1]. The
     derivation in the companion document establishes the toy's logarithmic
     slope and derivative bound. These endpoint checks do not qualify any
-    arbitrary function, empirical input, or physical parameter interval.
+    arbitrary function, empirical input, or physical parameter interval. The
+    profile selects an assumption; matching endpoints cannot establish it or
+    detect a different function with an interior zero.
     """
     if (
         profile != "base-two-decay-on-unit-interval"
@@ -74,9 +76,7 @@ def verify_exponential_toy(
         or first != 1
         or second != Fraction(1, 2)
     ):
-        raise ValueError(
-            "the fixed positive exponential toy profile is not established"
-        )
+        raise ValueError("endpoints or declared exponential toy profile differ")
     return finite_endpoint_bound(
         (Contribution("synthetic-exponential", first, second, Fraction(3, 4)),)
     )
@@ -90,6 +90,7 @@ def synthetic_report() -> dict[str, str]:
     return {
         "profile": "base-two-decay-on-unit-interval",
         "status": "synthetic_not_physical_qualification",
+        "profile_status": "caller_declared_not_inferred_from_endpoints",
         "speed_unit": "m/s",
         "speed_endpoints": "0,1",
         "coefficient_endpoints": "1,1/2",
