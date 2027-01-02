@@ -4,7 +4,8 @@ The following are synthetic controls, not a fitted Swedish chronology. Ages
 use an arbitrary common unit and samples are ordered from younger to older.
 Let two posterior regimes, each of weight `1/2`, assign ages `(0,4,10)` and
 `(0,6,10)` to the same three ordered samples. Their pointwise mean is the
-physically admissible strictly ordered chronology `(0,5,10)`. For the nonlinear
+physically admissible strictly ordered chronology `(0,5,10)`, which has posterior
+mass zero under this two-point posterior. For the nonlinear
 summary counting samples in `[9/2,11/2]`, each actual regime gives zero but
 the mean chronology gives one. The posterior expectation of the summary is
 zero. Averaging dates first therefore need not agree with averaging the actual
