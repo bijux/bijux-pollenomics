@@ -9,6 +9,8 @@ from bijux_pollenomics.analysis.uncertainty.regional.precision import (
     national_change,
     physical_change,
     radius_bounds,
+    scientific_metric,
+    supported_change,
     transport_response,
 )
 
@@ -47,3 +49,12 @@ def test_changing_evidence_or_nonnested_families_need_not_nest_bounds() -> None:
     assert physical_change(Q(101, 100)) < 0
     assert physical_change(Q(1001, 1000)) < 0
     assert abs(physical_change(Q(1001, 1000))) < abs(physical_change(Q(101, 100)))
+
+
+def test_four_axis_metric_and_fixed_chronology_geometry() -> None:
+    assert scientific_metric(Q(1, 10), Q(1, 5), Q(50), Q(1, 4)) == Q(1, 2)
+    assert supported_change(Q(1, 2), Q(1, 2), Q(0), Q(0)) == Q(1, 4)
+    with pytest.raises(ValueError, match="fixed"):
+        supported_change(Q(0), Q(0), Q(1), Q(0))
+    with pytest.raises(ValueError, match="fixed"):
+        supported_change(Q(0), Q(0), Q(0), Q(1, 10))

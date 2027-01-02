@@ -12,8 +12,13 @@ are fixed at zero perturbation, rather than being assumed negligible in an
 actual study. The toy domain, joint physical constraints and target scale define
 the estimand; no empirical Swedish national cover or PPE is qualified.
 
-Use the normalized sup metric `max(|δρ|/1 PPE-unit, |δe|/1 observation-unit)`
-from the nominal `(ρ,e)=(2,0)`. On the entire supported square q is twice
+Use the four-axis normalized sup metric
+`max(|δρ|/(1 PPE unit), |δe|/(1 observation fraction), |δage|/(100 years),
+|δgeometry|/(1 km))` from the declared nominal state. The toy feasible family
+imposes δage=0 years and δgeometry=0 km exactly; states violating those two
+constraints are refused. The scales define a model-specific distance and are
+not estimates of the actual precision of any source. On this feasible family
+the metric reduces to `max(|δρ|,|δe|)`. On the entire supported square q is twice
 continuously differentiable, has nominal gradient `(0,0)`, and Hessian `−I`.
 Taylor's quadratic term is exact, with zero higher-order remainder. Over the
 closed ball of radius `r∈[0,1]`, the sharp lower and upper bounds are

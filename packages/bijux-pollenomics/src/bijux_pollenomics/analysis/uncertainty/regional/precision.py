@@ -43,3 +43,30 @@ def physical_change(relative_departure: Q) -> Q:
     response = transport_response(relative_departure)
     represented_norm = 2 * (response - 1)
     return (1 - represented_norm**2) / 2
+
+
+def scientific_metric(
+    ppe_units: Q, observation_fraction: Q, chronology_years: Q, geometry_km: Q
+) -> Q:
+    """Return a four-axis scaled sup metric for this declared synthetic problem."""
+    if any(
+        type(v) is not Q
+        for v in (ppe_units, observation_fraction, chronology_years, geometry_km)
+    ):
+        raise ValueError("exact perturbations and declared units are required")
+    return max(
+        abs(ppe_units),
+        abs(observation_fraction),
+        abs(chronology_years) / 100,
+        abs(geometry_km),
+    )
+
+
+def supported_change(
+    ppe_units: Q, observation_fraction: Q, chronology_years: Q, geometry_km: Q
+) -> Q:
+    """Evaluate only states satisfying the explicit fixed-time and geometry constraints."""
+    scientific_metric(ppe_units, observation_fraction, chronology_years, geometry_km)
+    if chronology_years != 0 or geometry_km != 0:
+        raise ValueError("chronology and geometry are fixed by this synthetic family")
+    return national_change(ppe_units, observation_fraction)
