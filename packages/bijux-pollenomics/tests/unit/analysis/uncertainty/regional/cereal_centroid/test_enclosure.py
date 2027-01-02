@@ -126,19 +126,27 @@ def test_missing_unresolved_zero_and_geographic_coordinates_are_refused() -> Non
             scenario,
             replace(scenario, identity="other", after_period="different"),
         )
-    with pytest.raises(ValueError, match="projected CRS"):
-        enclose(
-            cells,
-            (scenario,),
-            crs="EPSG:4326",
-            distance_lower_factor=Q(1),
-            distance_upper_factor=Q(1),
-        )
+    for crs in ("EPSG:4326", "EPSG:4269", "OGC:CRS84", "EPSG:2263", "invalid"):
+        with pytest.raises(ValueError, match="projected CRS"):
+            enclose(
+                cells,
+                (scenario,),
+                crs=crs,
+                distance_lower_factor=Q(1),
+                distance_upper_factor=Q(1),
+            )
+    assert enclose(
+        cells,
+        (scenario,),
+        crs="EPSG:3006",
+        distance_lower_factor=Q(9, 10),
+        distance_upper_factor=Q(11, 10),
+    ).distance_squared_lower == Q(81)
     with pytest.raises(ValueError, match="distortion"):
         enclose(
             cells,
             (scenario,),
-            crs="metric",
+            crs="EPSG:3006",
             distance_lower_factor=Q(0),
             distance_upper_factor=Q(1),
         )

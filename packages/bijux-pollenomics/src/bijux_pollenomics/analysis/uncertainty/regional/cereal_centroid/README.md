@@ -28,10 +28,11 @@ declared family and location rectangles. Equal rectangle extrema of width zero
 identify an attained point when the represented state is feasible. The caller
 must independently establish positive lower and upper multiplicative bounds on
 physical distance divided by projected Euclidean distance on the relevant
-support. The reported **squared metre** bounds include their squares. A named
-CRS string and factors are declarations; this calculation does not certify
-the projection or identify its distortion. Longitude and latitude degrees are
-not physical distances and are explicitly rejected for known geographic labels.
+support. The reported **squared metre** bounds include their squares. For real
+CRS identifiers, the projection must resolve to a projected system with two
+metre axes; the two explicitly named synthetic grids are separate fixtures.
+The supplied distortion factors and validity over the support remain caller
+assumptions. Geographic degrees and projected feet are refused.
 
 The hand-checked tests use an invented planar metre grid, not Sweden:
 

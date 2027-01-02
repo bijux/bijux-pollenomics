@@ -7,6 +7,9 @@ The caller must qualify projection, areas, and the spatial support independently
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from pyproj import CRS
+from pyproj.exceptions import CRSError
+
 
 @dataclass(frozen=True, slots=True)
 class Cell:
@@ -77,6 +80,23 @@ def _fraction(value: object) -> bool:
     return type(value) is Q
 
 
+def _metric_projection(value: object) -> bool:
+    """Admit the declared toy grid or a projected CRS with metre axes."""
+    if not _name(value):
+        return False
+    if value in {"synthetic metre grid", "synthetic projected metres"}:
+        return True
+    try:
+        crs = CRS.from_user_input(value)
+    except CRSError:
+        return False
+    return bool(
+        crs.is_projected
+        and len(crs.axis_info) == 2
+        and all(axis.unit_conversion_factor == 1 for axis in crs.axis_info)
+    )
+
+
 def _centroid(cells: tuple[Cell, ...], records: tuple[Cover, ...]) -> Box:
     if type(records) is not tuple or len(records) != len(cells):
         raise ValueError("every fixed-support cell requires a land and cover record")
@@ -143,7 +163,7 @@ def enclose(
     distance between possible centroid points divided by planar coordinate distance.
     A zero-area admissible scenario invalidates the entire centroid query.
     """
-    if not _name(crs) or crs.lower() in {"epsg:4326", "latitude/longitude", "wgs84"}:
+    if not _metric_projection(crs):
         raise ValueError("a qualified metric projected CRS is required")
     if (
         not _fraction(distance_lower_factor)
