@@ -1,0 +1,4 @@
+source_identity,sample,probability,cover_a,cover_b,ht_total
+synthetic-two-cell-unequal-inclusion,a,1/2,1,0,4/3
+synthetic-two-cell-unequal-inclusion,b,1/4,1,0,0
+synthetic-two-cell-unequal-inclusion,a+b,1/4,1,0,4/3
