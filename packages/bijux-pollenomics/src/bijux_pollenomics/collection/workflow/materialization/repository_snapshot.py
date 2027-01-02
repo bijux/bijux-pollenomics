@@ -82,7 +82,18 @@ def _source_counts(
 def _read_count_object(path: Path) -> dict[str, object]:
     if not path.is_file():
         return {}
-    payload = json.loads(path.read_text(encoding="utf-8"))
+
+    def unique_members(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate source count member: {key}")
+            result[key] = value
+        return result
+
+    payload = json.loads(
+        path.read_text(encoding="utf-8"), object_pairs_hook=unique_members
+    )
     if not isinstance(payload, dict):
         raise ValueError(f"source count document must be an object: {path.name}")
     return payload
