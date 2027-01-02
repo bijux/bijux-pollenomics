@@ -11,7 +11,8 @@ A physical application needs source-owned receiver footprints, time windows,
 taxa, laboratory errors, a joint calibration law and geographic support.
 
 Let Cᵢ=α+βgᵢ+uᵢ, where the intercept α is unrestricted, each nuisance value
-lies in [−h,h], Cᵢ∈[0,1], and yᵢ is within e of sCᵢ. The same positive s is
+lies in [−h,h], Cᵢ∈[0,1], and the declared nonnegative response yᵢ is within e
+of sCᵢ. The same positive s is
 used at both receivers; it is chosen from a declared finite nonempty family.
 This deterministic common-scale dependence is not a confidence distribution.
 For each s, intersect [(yᵢ−e)/s,(yᵢ+e)/s] with [0,1]. If either intersection
