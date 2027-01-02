@@ -66,8 +66,8 @@ def test_real_animal_layers_keep_locality_hulls_and_sample_dates_distinct(
         )
         for feature in pig_features
     } == {
-        "Bundsø": (4700, 4700, "contextual_label_only"),
-        "Trelleborg": (1000, 1000, "contextual_label_only"),
+        "Bundsø": (None, None, "contextual_label_only"),
+        "Trelleborg": (None, None, "contextual_label_only"),
     }
 
     all_features = [
@@ -89,8 +89,14 @@ def test_real_animal_layers_keep_locality_hulls_and_sample_dates_distinct(
         sample = cast(list[dict[str, object]], feature["sample_chronologies"])
         assert len(sample) == 1
         chronology = cast(dict[str, object], sample[0]["chronology"])
-        assert chronology["time_start_bp"] == feature["time_start_bp"]
-        assert chronology["time_end_bp"] == feature["time_end_bp"]
+        assert (
+            chronology["time_start_bp"]
+            == {
+                "Bundsø": 4700,
+                "Trelleborg": 1000,
+            }[str(feature["title"])]
+        )
+        assert chronology["time_end_bp"] == chronology["time_start_bp"]
         assert chronology["evidence_class"] == "archaeological_context_date"
         assert chronology["precision_posture"] == "sample_approximate_or_modeled"
 

@@ -25,6 +25,19 @@ from bijux_pollenomics.reporting.adna.atlas_evidence_rows.validation import (
     _project_sample_animal_scope_for,
     _project_sample_animal_scope_resolution_for,
 )
+from bijux_pollenomics.reporting.adna.animal_localities.features import (
+    _build_point_feature,
+)
+from bijux_pollenomics.reporting.adna.animal_localities.assembly import (
+    _features_have_time_filter,
+)
+from bijux_pollenomics.reporting.adna.foundation_outputs.release import (
+    _unsupported_numeric_chronology_exposed,
+)
+from bijux_pollenomics.reporting.map_document.temporal_admission import (
+    feature_occurrence_intervals,
+    feature_temporal_admission,
+)
 from tests.support.repository import REPOSITORY_ROOT
 
 
@@ -643,6 +656,45 @@ def test_display_hull_mutations_never_supply_occurrence_or_a_child_date(
             ]
             == "contextual_label_only"
         )
+
+
+def test_published_hull_is_text_context_and_sample_dates_remain_owned(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _owned_locality(tmp_path, monkeypatch)
+    (row,) = service.build_tracked_animal_atlas_evidence_rows(tmp_path)
+    chronology = row.as_dict()["chronology"]
+    assert isinstance(chronology, dict)
+    assert chronology["original_text"].startswith(
+        "Sample coverage hull (display only):"
+    )
+    assert all(
+        chronology[field] is None
+        for field in ("time_start_bp", "time_end_bp", "time_mean_bp")
+    )
+    assert not _unsupported_numeric_chronology_exposed(chronology)
+    assert (row.chronology.time_start_bp, row.chronology.time_end_bp) == (100, 310)
+
+    feature = _build_point_feature(row=row, dataset_review={}, review_lookup={})
+    assert all(
+        feature[field] is None
+        for field in ("time_start_bp", "time_end_bp", "time_mean_bp", "time_year_bp")
+    )
+    assert feature_occurrence_intervals(feature) == ((100, 110), (300, 310))
+    assert feature_temporal_admission(feature) == ("admitted", (100, 310))
+    assert _features_have_time_filter([feature])
+    assert not any(
+        start <= 200 <= end for start, end in feature_occurrence_intervals(feature)
+    )
+    refused = deepcopy(feature)
+    refused["temporal_semantics"] = {
+        "comparability_posture": "refused",
+        "refusal_reason_code": "source_age_system_not_comparable",
+    }
+    assert feature_temporal_admission(refused) == ("refused", None)
+    assert feature_occurrence_intervals(refused) == ()
+    assert not _features_have_time_filter([refused])
 
 
 @pytest.mark.parametrize("state", ["undated", "refused", "contextual"])

@@ -25,6 +25,7 @@ def _build_point_feature(
     )
     scope = row.animal_scope
     temporal_semantics = _temporal_semantics_for(row)
+    public_chronology = row.public_chronology()
     temporal_window_label = str(
         temporal_semantics.get("temporal_window_label", "")
     ).strip()
@@ -53,7 +54,7 @@ def _build_point_feature(
         {"label": "Paper DOI", "value": row.paper_doi},
         {"label": "Publication year", "value": row.publication_year},
         {"label": "Journal", "value": row.journal_title},
-        {"label": "Chronology", "value": row.chronology.original_text},
+        {"label": "Chronology", "value": str(public_chronology["original_text"])},
         {
             "label": "Chronology evidence class",
             "value": row.chronology.evidence_class.replace("_", " "),
@@ -160,17 +161,17 @@ def _build_point_feature(
         "media_links": [],
         "time_start_bp": None
         if temporal_semantics["comparability_posture"] == "refused"
-        else row.chronology.time_start_bp,
+        else public_chronology["time_start_bp"],
         "time_end_bp": None
         if temporal_semantics["comparability_posture"] == "refused"
-        else row.chronology.time_end_bp,
+        else public_chronology["time_end_bp"],
         "time_mean_bp": None
         if temporal_semantics["comparability_posture"] == "refused"
-        else row.chronology.time_mean_bp,
+        else public_chronology["time_mean_bp"],
         "time_year_bp": None
         if temporal_semantics["comparability_posture"] == "refused"
-        else row.chronology.time_mean_bp,
-        "time_label": row.chronology.original_text,
+        else public_chronology["time_mean_bp"],
+        "time_label": public_chronology["original_text"],
     }
 
 

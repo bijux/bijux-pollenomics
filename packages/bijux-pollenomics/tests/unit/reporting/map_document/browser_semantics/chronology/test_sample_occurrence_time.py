@@ -19,6 +19,9 @@ from .support import _feature
 
 def test_browser_filter_preserves_gap_but_keeps_display_extent() -> None:
     feature = _feature()
+    # Published locality coverage is text context; samples own numeric intervals.
+    feature["time_start_bp"] = None
+    feature["time_end_bp"] = None
     feature["temporal_semantics"] = AdnaChronology(
         original_text="Sample coverage hull (display only)",
         time_start_bp=100,
