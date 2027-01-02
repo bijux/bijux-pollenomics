@@ -18,9 +18,12 @@ def install_sead_projection_fixture(
     monkeypatch: pytest.MonkeyPatch,
     *,
     observation_entity_id: str = "sead-analysis-entity:90",
+    value_owned_dimension: bool = False,
 ) -> None:
     manifest_sha256, admission_sha256 = write_sead_projection_fixture(
-        root, observation_entity_id=observation_entity_id
+        root,
+        observation_entity_id=observation_entity_id,
+        value_owned_dimension=value_owned_dimension,
     )
     monkeypatch.setattr(
         sead_projection,

@@ -393,3 +393,34 @@ def test_assembly_retains_exclusive_record_and_feature_coverage_refusals(
         )
 
     assert (records, layers, projected_layers) == before
+
+
+def test_value_owned_dimension_reaches_its_observation_site(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path.absolute()
+    _neotoma_fixture(root, monkeypatch)
+    install_sead_projection_fixture(root, monkeypatch, value_owned_dimension=True)
+    result = build_map_evidence_projection(root, sead_projection_layers())
+    details = {str(row["record_id"]): row for row in result.detail_records}
+    tabs = cast(dict[str, object], details["sead:site:2"]["tabs"])
+    pollen = cast(dict[str, object], tabs["pollen_composition"])
+    dimensions = cast(dict[str, object], pollen["dimensions"])
+    rows = [
+        dict(zip(cast(list[str], dimensions["fields"]), row, strict=True))
+        for row in cast(list[list[object]], dimensions["records"])
+    ]
+    assert len(rows) == 1
+    assert rows[0]["owner_kind"] == "analysis_value"
+    assert rows[0]["owner_id"] == 8
+    observations = _decode_dictionary_table(pollen)
+    by_id = {row["observation_id"]: row for row in observations}
+    assert by_id["sead-observation:null"]["dimension_relation_ids"] == [
+        "sead-dimension-relation:fixture"
+    ]
+    assert by_id["sead-observation:zero"]["dimension_relation_ids"] == []
+    sead = cast(
+        dict[str, object],
+        cast(dict[str, object], result.reconciliation["sources"])["sead"],
+    )
+    assert sead["projected_dimension_relation_count"] == 1
