@@ -10,7 +10,6 @@ from pathlib import Path
 import sys
 from typing import Any
 
-import bijux_pollenomics_lra
 import numpy as np
 import pandas as pd
 import scipy
@@ -20,6 +19,7 @@ from bijux_pollenomics.analysis.chronology.scenario_inversion import (
     CountSample,
     compare_chronology_orders,
 )
+import bijux_pollenomics_lra
 from bijux_pollenomics_lra.api import LoveConfig, run_love
 
 TAXA = ("herb", "tree")

@@ -15,6 +15,8 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.temporal_pool
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.temporal_pooling.synthetic import (
     TAXA as SUBWINDOW_TAXA,
+)
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.temporal_pooling.synthetic import (
     compare_synthetic,
 )
 
