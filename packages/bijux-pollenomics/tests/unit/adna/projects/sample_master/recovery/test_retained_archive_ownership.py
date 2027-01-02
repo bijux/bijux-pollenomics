@@ -27,8 +27,10 @@ pytestmark = pytest.mark.generated_artifacts
 
 
 def test_retained_horse_archive_and_public_roster_are_order_invariant(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from bijux_pollenomics.adna.projects.sample_master import archive
+
     data = REPOSITORY_ROOT / "data"
     project = "PRJEB44430"
     source = data / "adna/governance/source_library/projects" / project
@@ -94,6 +96,41 @@ def test_retained_horse_archive_and_public_roster_are_order_invariant(
         for row in rebuilt
         if not row.archive_native_sample_id
     ] == ["CAR05_Hun_m2458"]
+
+    original_reader = archive.read_source_artifact_text
+
+    def read_reordered_capture(path: Path, *, encoding: str = "utf-8") -> str:
+        if path == source / "archive_metadata.html.gz":
+            return "\n".join([lines[0], *reversed(lines[1:])]) + "\n"
+        return original_reader(path, encoding=encoding)
+
+    monkeypatch.setattr(archive, "read_source_artifact_text", read_reordered_capture)
+    assert (
+        Counter(
+            (
+                row.preferred_sample_label,
+                row.archive_native_sample_id,
+                row.repo_stable_sample_id,
+                row.sample_identity_resolution,
+            )
+            for row in build_project_sample_master_rows(data, project)
+        )
+        == retained
+    )
+
+    columns = lines[0].split("\t")
+    fields = lines[1].split("\t")
+    fields[columns.index("study_accession")] = "PRJEB999999"
+    altered = "\n".join([lines[0], "\t".join(fields), *lines[2:]]) + "\n"
+
+    def read_foreign_capture(path: Path, *, encoding: str = "utf-8") -> str:
+        if path == source / "archive_metadata.html.gz":
+            return altered
+        return original_reader(path, encoding=encoding)
+
+    monkeypatch.setattr(archive, "read_source_artifact_text", read_foreign_capture)
+    with pytest.raises(ValueError, match="unverified study ownership"):
+        build_project_sample_master_rows(data, project)
 
 
 def test_retained_foreign_studies_are_not_inferred_as_project_aliases() -> None:
