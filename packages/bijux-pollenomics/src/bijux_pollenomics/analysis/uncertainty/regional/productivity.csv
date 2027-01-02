@@ -1,0 +1,8 @@
+scenario,site,period,pollen_fraction,cereal_ppe,other_ppe,cover
+correlated-low,SYN-A,one,1/2,1,1,1/2
+correlated-high,SYN-A,one,1/2,2,2,1/2
+box-lower,SYN-A,one,1/2,2,1,1/3
+box-upper,SYN-A,one,1/2,1,2,2/3
+no-drift-old,SYN-A,old,1/2,1,1,1/2
+no-drift-new,SYN-A,new,2/3,1,1,2/3
+unit-drift-new,SYN-A,new,2/3,2,1,1/2
