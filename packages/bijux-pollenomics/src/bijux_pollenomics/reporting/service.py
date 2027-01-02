@@ -399,7 +399,6 @@ def generate_published_reports(
         neotoma_manifest_sha256,
         historical_chronology,
     )
-    verify_nordic_selection(context_root, nordic_point_inputs, historical_chronology)
     version_dir = Path(version_dir)
     output_root = Path(output_root)
     validate_animal_map_inputs(
@@ -479,7 +478,10 @@ def generate_published_reports(
             context_root, animal_point_inputs, animal_chronology_inputs
         )
         verify_nordic_selection(
-            context_root, nordic_point_inputs, historical_chronology
+            context_root,
+            nordic_point_inputs,
+            historical_chronology,
+            neotoma_manifest_sha256,
         )
         return result
 

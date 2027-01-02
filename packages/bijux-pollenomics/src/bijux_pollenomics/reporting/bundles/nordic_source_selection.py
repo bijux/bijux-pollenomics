@@ -59,8 +59,9 @@ def verify_nordic_selection(
     context_root: Path | None,
     points: NordicPointInputs | None,
     chronology: HistoricalChronologyRequest | None,
+    neotoma_manifest_sha256: str | None,
 ) -> None:
-    """Detect observable point and lineage drift; this is not an atomic snapshot."""
+    """Revalidate selected sources; sequential checks do not form an atomic snapshot."""
     if points is not None:
         assert context_root is not None
         current = capture_nordic_point_inputs(context_root, points.expected_sha256)
@@ -69,8 +70,28 @@ def verify_nordic_selection(
             or current.temporal_evidence_present != points.temporal_evidence_present
         ):
             raise ValueError("Nordic point source changed")
+    if neotoma_manifest_sha256 is not None:
+        assert context_root is not None
+        from ..map_document.evidence_projection.neotoma_site_binding import (
+            read_bound_neotoma_manifest,
+        )
+
+        read_bound_neotoma_manifest(
+            (Path(context_root) / "neotoma/relational").absolute(),
+            neotoma_manifest_sha256,
+        )
     if chronology is not None:
         assert context_root is not None
+        from bijux_pollenomics.collection.sources.sead.evidence.chronology_overlay import (
+            build_historical_chronology_overlay,
+        )
+
+        build_historical_chronology_overlay(
+            context_root,
+            chronology.country_authority_root,
+            lineage_sha256=chronology.lineage_sha256,
+            allow_marked_relative_source=chronology.allow_marked_relative_source,
+        )
         validate_staged_site_copy(
             context_root,
             Path(context_root) / "sead/normalized",

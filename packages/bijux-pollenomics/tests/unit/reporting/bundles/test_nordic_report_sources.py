@@ -59,6 +59,17 @@ def test_selected_inputs_reach_world_and_regional_maps(
     root = tmp_path / "data"
     held = capture(root)
     request = chronology_request(root, tmp_path / "authority")
+    from bijux_pollenomics.collection.sources.sead.evidence import chronology_overlay
+    from tests.unit.reporting.map_document.evidence_projection.test_neotoma_site_binding import (
+        fixture,
+    )
+
+    _, pin, _ = fixture(root / "neotoma")
+    monkeypatch.setattr(
+        chronology_overlay,
+        "build_historical_chronology_overlay",
+        lambda *args, **kwargs: {},
+    )
     calls: list[tuple[Any, Any, Any]] = []
 
     def map_report(**kwargs: Any) -> MultiCountryMapReport:
@@ -95,10 +106,10 @@ def test_selected_inputs_reach_world_and_regional_maps(
             tmp_path / "report",
             context_root=root,
             nordic_point_inputs=held,
-            neotoma_manifest_sha256="1" * 64,
+            neotoma_manifest_sha256=pin,
             historical_chronology=request,
         )
-    assert calls == [(held, "1" * 64, request)] * 2
+    assert calls == [(held, pin, request)] * 2
 
 
 def test_missing_capture_or_wrong_context_refuses_before_output(tmp_path: Path) -> None:
@@ -184,5 +195,80 @@ def test_change_during_publication_preserves_existing_output(
             output,
             context_root=root,
             nordic_point_inputs=held,
+        )
+    assert sentinel.read_bytes() == b"keep"
+
+
+def test_changed_relational_member_refuses_report_replacement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.unit.reporting.map_document.evidence_projection.test_neotoma_site_binding import (
+        fixture,
+    )
+
+    root = tmp_path / "data"
+    held = capture(root)
+    relational, pin, _ = fixture(root / "neotoma")
+    member = next((relational / "surfaces").rglob("*.json"))
+    output = tmp_path / "report"
+    output.mkdir()
+    sentinel = output / "keep"
+    sentinel.write_bytes(b"keep")
+
+    def publish(_staging: Path, **_kwargs: Any) -> object:
+        member.write_bytes(member.read_bytes() + b" ")
+        return object()
+
+    monkeypatch.setattr(service, "publish_published_reports_tree", publish)
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        service.generate_published_reports(
+            tmp_path / "v66",
+            ("Sweden",),
+            output,
+            context_root=root,
+            nordic_point_inputs=held,
+            neotoma_manifest_sha256=pin,
+        )
+    assert sentinel.read_bytes() == b"keep"
+
+
+def test_changed_authority_refuses_report_replacement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.collection.sources.sead.evidence import chronology_overlay
+
+    root = tmp_path / "data"
+    held = capture(root)
+    request = chronology_request(root, tmp_path / "authority")
+    marker = request.country_authority_root / "authority"
+    marker.write_bytes(b"selected")
+    output = tmp_path / "report"
+    output.mkdir()
+    sentinel = output / "keep"
+    sentinel.write_bytes(b"keep")
+
+    def owner(data: Path, authority: Path, **kwargs: Any) -> dict[str, Any]:
+        assert data == root and authority == request.country_authority_root
+        assert kwargs["lineage_sha256"] == request.lineage_sha256
+        if marker.read_bytes() != b"selected":
+            raise ValueError("historical authority changed")
+        return {}
+
+    def publish(_staging: Path, **_kwargs: Any) -> object:
+        marker.write_bytes(b"changed")
+        return object()
+
+    monkeypatch.setattr(
+        chronology_overlay, "build_historical_chronology_overlay", owner
+    )
+    monkeypatch.setattr(service, "publish_published_reports_tree", publish)
+    with pytest.raises(ValueError, match="historical authority changed"):
+        service.generate_published_reports(
+            tmp_path / "v66",
+            ("Sweden",),
+            output,
+            context_root=root,
+            nordic_point_inputs=held,
+            historical_chronology=request,
         )
     assert sentinel.read_bytes() == b"keep"
