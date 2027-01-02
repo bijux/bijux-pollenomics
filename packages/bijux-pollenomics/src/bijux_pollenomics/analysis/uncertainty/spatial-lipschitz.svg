@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-labelledby="title">
-<title id="title">Synthetic cover interval by finite metric site</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 140" role="img" aria-labelledby="title">
+<title id="title">Synthetic pointwise cover fraction bounds</title>
+<g transform="translate(30 15)">
+<path d="M0 0V100H120" fill="none" stroke="#333"/>
 <g stroke="#176" stroke-width="3" stroke-linecap="round"><line x1="15" y1="80" x2="15" y2="80"/><line x1="45" y1="50" x2="45" y2="50"/><line x1="75" y1="20" x2="75" y2="20"/><line x1="105" y1="0" x2="105" y2="100"/></g>
+<g font-size="8" fill="#222"><text x="-16" y="3">1.0</text><text x="-16" y="103">0.0</text><text x="12" y="112">A</text><text x="42" y="112">B</text><text x="72" y="112">C</text><text x="102" y="112">D</text></g>
+</g>
 </svg>
