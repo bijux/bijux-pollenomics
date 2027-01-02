@@ -57,40 +57,40 @@ def finite_endpoint_bound(terms: tuple[Contribution, ...]) -> FiniteSensitivity:
     )
 
 
-def verify_exponential_toy(
-    first: Fraction, second: Fraction, *, profile: str
-) -> FiniteSensitivity:
-    """Check endpoint consistency with a declared toy law ``K(v)=2**(-v)``.
+@dataclass(frozen=True, slots=True)
+class BaseTwoDecay:
+    """The fixed mathematical toy K(v)=2**(-v/u), u=1 m/s, 0<=v<=u.
 
-    The real parameter is the dimensionless ratio v/(1 m/s), on [0,1]. The
-    derivation in the companion document establishes the toy's logarithmic
-    slope and derivative bound. These endpoint checks do not qualify any
-    arbitrary function, empirical input, or physical parameter interval. The
-    profile selects an assumption; matching endpoints cannot establish it or
-    detect a different function with an interior zero.
+    This has no external callback, fitted coefficients or supplied derivative.
+    Selecting it does not assert that any physical coefficient follows it.
     """
-    if (
-        profile != "base-two-decay-on-unit-interval"
-        or type(first) is not Fraction
-        or type(second) is not Fraction
-        or first != 1
-        or second != Fraction(1, 2)
-    ):
-        raise ValueError("endpoints or declared exponential toy profile differ")
+
+
+def certify_toy_log_sensitivity(model: object) -> FiniteSensitivity:
+    """Evaluate the fixed toy's conditional certificate; refuse other models.
+
+    Its exact mathematical derivative bound is derived in the companion text.
+    Arbitrary coefficients and externally asserted derivative bounds are not
+    supported, even when their endpoints match this toy.
+    """
+    if type(model) is not BaseTwoDecay:
+        raise ValueError("coefficient or derivative bound is not supported")
     return finite_endpoint_bound(
-        (Contribution("synthetic-exponential", first, second, Fraction(3, 4)),)
+        (
+            Contribution(
+                "synthetic-exponential", Fraction(1), Fraction(1, 2), Fraction(3, 4)
+            ),
+        )
     )
 
 
 def synthetic_report() -> dict[str, str]:
     """Return an exact, reproducible report for the declared nonphysical toy."""
-    result = verify_exponential_toy(
-        Fraction(1), Fraction(1, 2), profile="base-two-decay-on-unit-interval"
-    )
+    result = certify_toy_log_sensitivity(BaseTwoDecay())
     return {
         "profile": "base-two-decay-on-unit-interval",
         "status": "synthetic_not_physical_qualification",
-        "profile_status": "caller_declared_not_inferred_from_endpoints",
+        "profile_status": "fixed_synthetic_model_not_inferred_from_endpoints",
         "speed_unit": "m/s",
         "speed_endpoints": "0,1",
         "coefficient_endpoints": "1,1/2",

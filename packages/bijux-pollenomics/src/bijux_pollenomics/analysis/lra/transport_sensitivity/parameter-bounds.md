@@ -34,10 +34,11 @@ law, not a fitted pollen kernel. Its exact endpoints are `1` and `1/2`.
 Since `ln 2=∫₀¹ (1+x)⁻¹dx` and the convex integrand lies below the chord
 `1-x/2`, `ln 2≤3/4`. Thus `|K′(v)|≤3/(4u)` on this interval and the
 endpoint difference `1/2` is bounded by `3/4`. The exact Python control
-checks consistency with these rational endpoint values and rejects a zero
-endpoint or a different profile. The profile is a caller-declared assumption:
-the checker cannot distinguish another function with the same endpoints and
-an interior zero, or establish a derivative from two observations. The Lean
+evaluates this one fixed mathematical toy and rejects arbitrary functions,
+including functions with an interior zero or an uncertified derivative. It
+does not accept a caller-supplied derivative as proof. The separate finite
+endpoint checker cannot distinguish another function with the same endpoints
+and an interior zero, or establish a derivative from two observations. The Lean
 theorem `finite_change_bound` separately proves
 the finite-sum triangle bound for supplied component enclosures in common
 integer units. A second Lean proposition proves the chord-margin numerator

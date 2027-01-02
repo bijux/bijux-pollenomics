@@ -5,9 +5,10 @@ from fractions import Fraction as Q
 import pytest
 
 from bijux_pollenomics.analysis.lra.transport_sensitivity.parameter_bounds import (
+    BaseTwoDecay,
     Contribution,
+    certify_toy_log_sensitivity,
     finite_endpoint_bound,
-    verify_exponential_toy,
 )
 
 
@@ -23,17 +24,11 @@ def test_finite_exact_sum_and_constant_family() -> None:
 
 
 def test_positive_exponential_toy_and_refusals() -> None:
-    result = verify_exponential_toy(
-        Q(1), Q(1, 2), profile="base-two-decay-on-unit-interval"
-    )
+    result = certify_toy_log_sensitivity(BaseTwoDecay())
     assert result.change == -Q(1, 2)
     assert result.absolute_change_bound == Q(3, 4)
     # The model's exact endpoint ratio is 2^-1, equal to exp(-ln 2).
     assert Q(1, 2) / Q(1) == Q(1, 2)
-    with pytest.raises(ValueError, match="profile"):
-        verify_exponential_toy(Q(1), Q(0), profile="base-two-decay-on-unit-interval")
-    with pytest.raises(ValueError, match="profile"):
-        verify_exponential_toy(Q(1), Q(1, 2), profile="uncertified")
 
     # Positive endpoints alone do not establish positivity between them.
     def interior_zero(v: Q) -> Q:
@@ -44,22 +39,12 @@ def test_positive_exponential_toy_and_refusals() -> None:
         Q(1, 2),
         Q(0),
     )
-    with pytest.raises(ValueError, match="profile"):
-        verify_exponential_toy(
-            interior_zero(Q(0)),
-            interior_zero(Q(1)),
-            profile="unqualified-interior-zero",
-        )
-    # The same endpoints with the declared toy tag yield the same conditional
-    # result: this endpoint API cannot detect the different interior function.
-    assert (
-        verify_exponential_toy(
-            interior_zero(Q(0)),
-            interior_zero(Q(1)),
-            profile="base-two-decay-on-unit-interval",
-        )
-        == result
-    )
+    with pytest.raises(ValueError, match="not supported"):
+        certify_toy_log_sensitivity(interior_zero)
+    # A positive arbitrary callable also lacks an independently certified
+    # interval derivative; the checker accepts no caller-supplied derivative.
+    with pytest.raises(ValueError, match="not supported"):
+        certify_toy_log_sensitivity(lambda v: 1 + v)
 
 
 def test_exact_reciprocal_chord_controls() -> None:
