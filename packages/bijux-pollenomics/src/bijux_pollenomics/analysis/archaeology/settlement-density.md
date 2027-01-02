@@ -33,8 +33,9 @@ interval hull is `[4,16]`; it is not a bound over all possible populations.
 If independently qualified measurements establish both `v=1/2` and `p=1/2`,
 only A remains in this family and the hull narrows to `[4,4]`. Separately,
 if active site intensity `λvo` is known and positive, the observed ratio
-`F/(λvo)` identifies only the product `hp`. An independent p measurement
-then identifies h in this model. Without that measurement `(h,p)=(4,1/2)`
+`F/(λvo)` identifies only the product `hp`. An independent strictly positive p measurement
+then identifies h in this model. At p=0 the product is zero for every h, so
+preservation calibration alone does not identify settlement size. Without that measurement `(h,p)=(4,1/2)`
 and `(8,1/4)` both yield product 2. Without occupancy or active-site
 information even that ratio is not identified. When visibility is zero,
 `R=F=0` regardless of λ and h; finite bounds then depend entirely on the
@@ -47,3 +48,12 @@ qualified combination of Swedish settlement counts, per-unit land demand and
 catchment overlap is supplied here, so a HYDE feasibility comparison or land
 requirement is not inferred. See #2749, #2750 and #2702 for the respective
 observation, occupation and source-support questions.
+
+## Source and support ledger
+
+| Identity | Observation and support | Status |
+|---|---|---|
+| A and B | Synthetic expected site and feature intensities per km² in one common named window | Exact controls; no individual sites or historical ages are asserted |
+| Zero-visibility control | Synthetic finite family on the same window and area units | No observed locations or features; population remains unresolved |
+| Swedish archaeological evidence | Physical-site identities, survey inclusion, dates, active occupancy and settlement-size measurements | Not qualified by these controls; no national population conclusion |
+| Land-use scenario | Matched per-settlement requirements and overlap/catchment constraints | Not supplied; no HYDE feasibility comparison |

@@ -69,3 +69,17 @@ def test_invalid_values_and_duplicate_identities_are_refused() -> None:
         )
     with pytest.raises(ValueError, match="nonempty"):
         density_bounds(())
+
+
+def test_zero_preservation_does_not_identify_size() -> None:
+    small = SettlementState("small", "window", F(2), F(1, 2), F(1, 2), F(4), F(0))
+    large = SettlementState("large", "window", F(2), F(1, 2), F(1, 2), F(8), F(0))
+    admitted = feasible_densities(
+        (small, large),
+        window="window",
+        recorded_intensity=F(1),
+        recorded_features=F(0),
+        visibility=F(1, 2),
+        preservation=F(0),
+    )
+    assert density_bounds(admitted) == (F(4), F(8))
