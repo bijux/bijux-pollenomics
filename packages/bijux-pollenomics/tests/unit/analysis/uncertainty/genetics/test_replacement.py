@@ -6,6 +6,7 @@ import pytest
 
 from bijux_pollenomics.analysis.uncertainty.genetics.replacement import (
     SamplingModel,
+    drift_transition,
     equal_prior_error,
     genotype_cluster_law,
     minimum_separation,
@@ -69,3 +70,17 @@ def test_unavailable_genotypes_and_unknown_cluster_design() -> None:
         minimum_separation((fully_missing,), (unmatched,), require_equal_time=True)
     with pytest.raises(ValueError, match="sampling law"):
         genotype_cluster_law(Q(1, 3), 3, independent_contexts=None)  # type: ignore[arg-type]
+
+
+def test_finite_population_and_neutral_drift_support() -> None:
+    invalid = SamplingModel("not-six", Q(1, 7), Q(1), Q(1), Q(0), 1)
+    with pytest.raises(ValueError, match="six-copy"):
+        observation_law(invalid)
+    with pytest.raises(ValueError, match="six-copy"):
+        genotype_cluster_law(Q(1, 7), 3, independent_contexts=True)
+    assert drift_transition(2, 3) == Q(160, 729)
+    assert drift_transition(2, 2) == Q(240, 729)
+    assert sum((drift_transition(2, k) for k in range(7)), Q()) == 1
+    assert sum((drift_transition(2, k) * Q(k, 6) for k in range(7)), Q()) == Q(1, 3)
+    with pytest.raises(ValueError, match="six-copy"):
+        drift_transition(2, 7)

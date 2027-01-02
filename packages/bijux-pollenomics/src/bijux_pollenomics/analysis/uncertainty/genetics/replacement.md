@@ -3,7 +3,8 @@
 This is a synthetic finite binary-marker experiment, not Swedish individual
 sequence data. A population of six haploid marker copies has one-frequency p;
 we sample a copy uniformly with replacement, then admit marker 0 or 1 with
-probabilities a₀ or a₁. The selection normalizer is
+probabilities a₀ or a₁. Admitted frequencies are exactly `k/6` for integer
+k∈{0,…,6}; an incompatible rational such as 1/7 is refused. The selection normalizer is
 `Z=(1−p)a₀+p a₁`; it must be positive. Conditional on admission, the marker is
 missing independently with probability m. The observed outcome law is
 
@@ -33,9 +34,17 @@ composite continuity and replacement families, minimizing total variation over
 their declared pairs gives a valid lower bound `(1−min TV)/2` on worst-case
 error: every test's maximum error is at least its average error for the
 least-separated pair. It is not, without a separate proof, an achievable
-minimax error for the full composite family. At the same time 2, allowing the stated drift state changes minimum variation to 2/15 and raises that lower bound to
-13/30. This is a finite sensitivity experiment, not a general detectable
-replacement threshold. Setting m=1 removes all observed marker information;
+minimax error for the full composite family. A concrete neutral Wright–Fisher
+step draws six offspring marker copies independently with replacement from the preceding six. Starting with k=2
+copies, `P(K′=3)=C(6,3)(1/3)³(2/3)³=160/729` and `P(K′=2)=240/729`;
+both the drift and no-drift realized frequencies are therefore possible.
+At time 2, conditioning separately on the realized allowed states k′=2 and
+k′=3, allowing the drift state changes minimum variation to 2/15 and raises
+that lower bound to 13/30. This is a worst-case conditional-state comparison,
+not the unconditional drift-mixture law. Marginalizing the entire transition
+gives expected next-generation frequency 1/3 for one random copy, as verified
+by summing all seven exact transition probabilities. This is a finite
+sensitivity experiment, not a general detectable replacement threshold. Setting m=1 removes all observed marker information;
 Z=0 is refused rather than conditioned on an impossible sample.
 
 For a separate fully observed cluster control, three related individuals in

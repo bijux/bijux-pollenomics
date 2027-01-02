@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import product
+from math import comb
 
 Q = Fraction
 
@@ -55,6 +56,8 @@ def observation_law(model: SamplingModel) -> tuple[Q, Q, Q]:
         model.select_one,
         model.missing,
     )
+    if (6 * p).denominator != 1:
+        raise ValueError("frequency must be attainable in the six-copy population")
     denominator = (1 - p) * a0 + p * a1
     if denominator == 0:
         raise ValueError("selection has zero support")
@@ -104,6 +107,8 @@ def genotype_cluster_law(
     """Enumerate repeated related-genotype or independent-context observations."""
     if type(p) is not Q or not 0 <= p <= 1 or type(n) is not int or not 1 <= n <= 12:
         raise ValueError("exact probability and one to twelve observations required")
+    if (6 * p).denominator != 1:
+        raise ValueError("frequency must be attainable in the six-copy population")
     if type(independent_contexts) is not bool:
         raise ValueError("cluster sampling law must be explicit")
     if not independent_contexts:
@@ -127,3 +132,16 @@ def equal_prior_error(
             raise ValueError("a normalized exact finite law is required")
     keys = left.keys() | right.keys()
     return sum((min(left.get(k, Q()), right.get(k, Q())) for k in keys), Q()) / 2
+
+
+def drift_transition(old_ones: int, new_ones: int) -> Q:
+    """Six-copy Wright–Fisher transition probability for a neutral marker."""
+    if (
+        type(old_ones) is not int
+        or type(new_ones) is not int
+        or not 0 <= old_ones <= 6
+        or not 0 <= new_ones <= 6
+    ):
+        raise ValueError("six-copy allele counts must be integers from zero to six")
+    p = Q(old_ones, 6)
+    return comb(6, new_ones) * p**new_ones * (1 - p) ** (6 - new_ones)
