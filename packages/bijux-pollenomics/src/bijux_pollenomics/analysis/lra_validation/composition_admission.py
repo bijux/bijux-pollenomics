@@ -19,7 +19,7 @@ def _refuse(message: str) -> None:
 
 
 @dataclass(frozen=True)
-class CompositionAdmission:
+class WeightedCountAdmission:
     """Represented values, an exact closed reference and their signed residual."""
 
     values: tuple[tuple[str, float], ...]
@@ -68,7 +68,7 @@ def admit_weighted_counts(
     *,
     counts: Mapping[str, Mapping[str, int]],
     weights: Mapping[str, float],
-) -> CompositionAdmission:
+) -> WeightedCountAdmission:
     """Verify a left-fold binary64 weighted mixture of exact count fractions.
 
     Each owner has one complete integer count vector. Represented, nonnegative
@@ -131,7 +131,7 @@ def admit_weighted_counts(
         errors.append(Fraction.from_float(actual) - ideal)
     if sum(reference.values(), Fraction()) != 1:
         _refuse("Weighted source reference does not close")
-    return CompositionAdmission(
+    return WeightedCountAdmission(
         tuple(values.items()),
         tuple(reference.items()),
         sum(errors, Fraction()),

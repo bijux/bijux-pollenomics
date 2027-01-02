@@ -10,11 +10,11 @@ from collections.abc import Mapping
 from typing import Any
 
 from bijux_pollenomics.analysis.lra_validation.baselines import predict_spatial_baseline
-from bijux_pollenomics.analysis.lra_validation.contracts import Fold
 from bijux_pollenomics.analysis.lra_validation.composition_admission import (
-    CompositionAdmission,
+    WeightedCountAdmission,
     admit_weighted_counts,
 )
+from bijux_pollenomics.analysis.lra_validation.contracts import Fold
 from bijux_pollenomics.analysis.lra_validation.spatial.configuration import distance_km
 
 from ..nordic_direct_pollen import _coordinate
@@ -26,7 +26,7 @@ def admit_current_nordic_mixture(
     row: Mapping[str, Any],
     target_site: Mapping[str, Any],
     training: Mapping[str, Any],
-) -> CompositionAdmission:
+) -> WeightedCountAdmission:
     """Replay the declared current fold before accessing held-out observations."""
     site = row["site_id"]
     native_bin = row["bin_id"]
