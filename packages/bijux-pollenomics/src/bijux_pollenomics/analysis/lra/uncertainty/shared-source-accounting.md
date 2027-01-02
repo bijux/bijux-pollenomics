@@ -2,7 +2,9 @@
 
 This is a synthetic accounting contract, not an authenticated Swedish
 uncertainty law. A source ID denotes one declared physical uncertainty and a
-realization ID denotes the same retained draw wherever it is shared. A stage
+realization ID denotes the same retained draw wherever it is shared. Each
+validation call represents one joint realization; separate draws require
+separate calls. A stage
 may use that draw more than once through the model, but a direct attribution
 of the same source variance as a new independent input may be recorded at most
 once. The ledger rejects duplicate source/stage rows and changed realization

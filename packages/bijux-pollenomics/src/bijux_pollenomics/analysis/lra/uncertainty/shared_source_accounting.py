@@ -16,6 +16,7 @@ class SourceUse:
 def validate_shared_sources(uses: tuple[SourceUse, ...]) -> None:
     """Reject duplicate direct attribution and inconsistent shared realization IDs.
 
+    Each call represents one joint realization, not a multi-draw ledger.
     This accounting contract does not infer physical independence, source
     authenticity, or the effect of the shared input on an output variance.
     """
