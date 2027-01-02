@@ -12,6 +12,7 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_exec
     write_checkpoint,
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution.observed_workers import (
+    ObservedJob,
     compute_observed_site,
     prepare_observed_jobs,
 )
@@ -20,7 +21,7 @@ from .test_observed_workers import ROOT, inputs
 from .test_product_requests import frame
 
 
-def _references(root: Path, jobs: tuple) -> dict[str, dict[str, str]]:
+def _references(root: Path, jobs: tuple[ObservedJob, ...]) -> dict[str, dict[str, str]]:
     result = {}
     for job in jobs:
         relative = f"site-{job.site_id}"
