@@ -37,7 +37,11 @@ cross-period covariance and cannot use this sum without qualification.
 
 Family structure and selection can be confounded: inclusion that depends on
 latent `P_j` changes both the selected family composition and its apparent
-allele frequencies, invalidating the independence assumption above. Unequal
+allele frequencies, invalidating the independence assumption above. For equally
+weighted clusters with `P_j∈{1/4,3/4}`, inclusion probabilities `1/4` and
+`3/4` respectively give observed mean `5/8` although the frame mean is `1/2`.
+Both inclusion probabilities are positive; positivity alone does not remove
+selection bias. Unequal
 cemetery inclusion, kinship, source rights and a representative historical
 sampling frame need independent evidence before applying the bounds. Exact
 rational controls check the stated family and unequal-inclusion example; they

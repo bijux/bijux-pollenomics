@@ -41,3 +41,31 @@ def independent_ht_variance(
     return (
         sum((mean / p - mean**2 for p in inclusion), Fraction()) / len(inclusion) ** 2
     )
+
+
+def selected_cluster_mean(
+    states: tuple[tuple[Fraction, Fraction, Fraction], ...],
+) -> Fraction:
+    """Mix cluster allele probabilities after state-dependent inclusion."""
+    if (
+        not isinstance(states, tuple)
+        or not states
+        or any(
+            not isinstance(row, tuple)
+            or len(row) != 3
+            or any(type(value) is not Fraction or not 0 <= value <= 1 for value in row)
+            for row in states
+        )
+        or sum((row[1] for row in states), Fraction()) != 1
+    ):
+        raise ValueError("exact probability states with normalized masses are required")
+    selected_mass = sum((mass * inclusion for _, mass, inclusion in states), Fraction())
+    if not selected_mass:
+        raise ValueError("selected cluster population has zero support")
+    return (
+        sum(
+            (allele * mass * inclusion for allele, mass, inclusion in states),
+            Fraction(),
+        )
+        / selected_mass
+    )
