@@ -26,7 +26,6 @@ def test_packaged_search_and_revisit_open_the_same_sample(
 ) -> None:
     feature = retained_feature()
     selected = "bos_taurus:sample:prjeb75467:samea115574419"
-    locator = "Supplementary Data 1!A26:Y26"
     if multiple:
         second = deepcopy(feature["sample_chronologies"][0])
         second["sample_id"] = "prjeb99999:samea115574419"
@@ -37,7 +36,6 @@ def test_packaged_search_and_revisit_open_the_same_sample(
         feature["sample_count"] = 2
         selected = "bos_taurus:sample:prjeb99999:samea115574419"
         feature["sample_record_ids"].append(selected)
-        locator = "controlled alternative source"
     feature.update(
         title="Hjørring, Tofte Bæk",
         latitude=57.2407065497517,
@@ -108,5 +106,4 @@ return {first,second:await evaluate(cdp,"({text:document.getElementById('focus-d
     assert "focus_sample=" in result["result"]["first"]["hash"]
     for view in (result["result"]["first"], result["result"]["second"]):
         assert selected in view["text"]
-        assert locator in view["text"]
-        assert "7976-8173 BP" in view["text"]
+        assert "Open archive sample SAMEA115574419" in view["text"]

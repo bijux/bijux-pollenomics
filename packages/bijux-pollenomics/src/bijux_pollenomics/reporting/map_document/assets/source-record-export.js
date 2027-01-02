@@ -59,6 +59,12 @@ function animalSampleDetail(feature, stableId) {
   return animalSampleLookup(feature).get(stableId) || null;
 }
 
+function animalArchiveSampleAccession(support) {
+  if (typeof support?.sample_id !== 'string' || typeof support?.source_release !== 'string') return null;
+  const match = /^(PRJ(?:EB|NA|DB)\d+):(SAMEA\d+)$/i.exec(support.sample_id);
+  return match && match[1].toUpperCase() === support.source_release.toUpperCase() ? match[2].toUpperCase() : null;
+}
+
 function animalMatchedSampleIds(feature, identifiers) {
   if (!Array.isArray(identifiers) || !Array.isArray(feature?.sample_record_ids)) return [];
   const values = new Set(identifiers.map(row => row?.value).filter(value => typeof value === 'string'));

@@ -5766,17 +5766,9 @@ __URL_STATE_CONTROLLER__
         }
         const support = animalSampleDetail(feature, focus.sampleRecordId);
         if (!support) return `${choiceHtml}<section aria-label="Selected animal sample"><h3>Selected animal sample</h3><p>Sample-owned detail is unavailable or ambiguous in this marker.</p></section>`;
-        const chronology = support.chronology && typeof support.chronology === 'object' ? support.chronology : {};
-        const rows = [
-          ['Sample identifier', focus.sampleRecordId], ['Source sample', support.sample_id],
-          ['Source release', support.source_release], ['Recorded chronology', chronology.original_text],
-          ['Chronology evidence class', chronology.evidence_class], ['Chronology precision', chronology.precision_posture],
-          ['Chronology refusal', chronology.refusal_reason_code], ['Reference epoch', support.reference_epoch],
-          ['Age type', support.age_type], ['Calibration status', support.calibration_status],
-          ['Chronology model', support.model], ['Source path', support.provenance_path],
-          ['Source locator', support.provenance_locator], ['Source evidence', support.provenance_excerpt],
-        ].filter(([, value]) => typeof value === 'string' && value.trim());
-        return `${choiceHtml}<section aria-label="Selected animal sample"><h3>Selected animal sample</h3><p>This is one source-owned member of the locality. The marker coordinate and locality coverage are not a separate sample findspot or a sample date.</p>${rows.map(([label, value]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`).join('')}</section>`;
+        const archive = animalArchiveSampleAccession(support);
+        const archiveLink = archive ? `<p><a href="https://www.ebi.ac.uk/ena/browser/view/${archive}" target="_blank" rel="noopener noreferrer">Open archive sample ${archive}</a></p>` : '';
+        return `${choiceHtml}<section aria-label="Selected animal sample"><h3>Selected animal sample</h3><p>This is one source-owned member of the locality. The marker coordinate and locality coverage are not a separate sample findspot or a sample date.</p><p><strong>Sample identifier:</strong> ${escapeHtml(focus.sampleRecordId)}</p>${archiveLink}<p>Sample-specific chronology and source transcription are not displayed here.</p></section>`;
       }
       function renderFocusDetail() {
         const focused = document.activeElement;

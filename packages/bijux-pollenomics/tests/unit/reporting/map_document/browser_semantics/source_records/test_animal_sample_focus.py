@@ -73,7 +73,12 @@ console.log(JSON.stringify({detail:animalSampleDetail(feature,id),
     assert observed["candidates"] == ["bos_taurus:sample:prjeb75467:samea115574419"]
     assert observed["detail"]["sample_id"] == "prjeb75467:samea115574419"
     assert observed["detail"]["chronology"]["original_text"] == "7976-8173 BP"
-    assert "Supplementary Data 1!A26:Y26" in observed["html"]
+    assert (
+        'href="https://www.ebi.ac.uk/ena/browser/view/SAMEA115574419"'
+        in observed["html"]
+    )
+    assert "Supplementary Data 1!A26:Y26" not in observed["html"]
+    assert "7976-8173 BP" not in observed["html"]
     assert "Selected animal sample" in observed["html"]
     assert observed["restored"]["sampleRecordId"] == observed["candidates"][0]
 
@@ -96,7 +101,7 @@ console.log(JSON.stringify({detail:animalSampleDetail(feature,id),
     assert "unavailable or ambiguous" in observed["html"]
 
 
-def test_casefold_collisions_refuse_detail_and_source_text_is_escaped() -> None:
+def test_casefold_collisions_refuse_detail_and_source_text_is_not_disclosed() -> None:
     feature = retained_feature()
     stable = "bos_taurus:sample:prjeb75467:samea115574419"
     feature["sample_chronologies"][0]["provenance_excerpt"] = (
@@ -108,8 +113,7 @@ def test_casefold_collisions_refuse_detail_and_source_text_is_escaped() -> None:
         + stable
         + "'})));",
     )
-    assert "&lt;img" in rendered
-    assert "<img" not in rendered
+    assert "img" not in rendered
     second = deepcopy(feature["sample_chronologies"][0])
     second["sample_id"] = second["sample_id"].upper()
     feature["sample_ids"].append(second["sample_id"])
@@ -123,6 +127,25 @@ def test_casefold_collisions_refuse_detail_and_source_text_is_escaped() -> None:
         )
         is None
     )
+
+
+def test_archive_link_requires_a_matching_project_and_valid_accession() -> None:
+    feature = retained_feature()
+    observed = evaluate(
+        feature,
+        """
+const support=feature.sample_chronologies[0];
+const valid=animalArchiveSampleAccession(support);
+const wrongProject=animalArchiveSampleAccession({...support,source_release:'PRJEB99999'});
+const injected=animalArchiveSampleAccession({...support,sample_id:'PRJEB75467:SAMEA115574419/extra'});
+console.log(JSON.stringify({valid,wrongProject,injected}));
+""",
+    )
+    assert observed == {
+        "valid": "SAMEA115574419",
+        "wrongProject": None,
+        "injected": None,
+    }
 
 
 def test_missing_sample_provenance_does_not_borrow_the_locality_source() -> None:
