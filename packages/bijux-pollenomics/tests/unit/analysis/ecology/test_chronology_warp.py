@@ -67,3 +67,34 @@ def test_coupled_cover_clock_and_endpoint_integrals() -> None:
     for invalid in ((), ((identity, F(1), F(2)),), ((identity, F(1), F(3)),)):
         with pytest.raises(ValueError):
             coupled_integral_bounds(invalid)
+
+
+def test_independent_integral_checker_accepts_reversed_depth_orientation() -> None:
+    from bijux_pollenomics.analysis.ecology.chronology_warp import (
+        coupled_integral_bounds,
+    )
+    from bijux_pollenomics.analysis.ecology.oriented_integral_verification import (
+        oriented_cover_integral,
+    )
+
+    identity = ((F(0), F(0)), (F(2), F(2)))
+    warp = ((F(0), F(0)), (F(1, 2), F(3, 4)), (F(1), F(1)), (F(2), F(2)))
+    result = coupled_integral_bounds(((identity, F(1, 2), F(1)), (warp, F(1, 4), F(2))))
+    # u = 2-z reverses the depth axis; traversal and BP age still advance together.
+    first = ((F(2), F(0), F(0)), (F(1), F(1), F(1, 2)))
+    second = (
+        (F(2), F(0), F(0)),
+        (F(3, 2), F(3, 4), F(1, 8)),
+        (F(1), F(1), F(1, 4)),
+        (F(0), F(2), F(1, 2)),
+    )
+    assert (oriented_cover_integral(first), oriented_cover_integral(second)) == result[
+        :2
+    ]
+    # A reversed sequence changes the integration direction and is not silently accepted.
+    with pytest.raises(ValueError, match="orientation"):
+        oriented_cover_integral(tuple(reversed(second)))
+    with pytest.raises(ValueError, match="orientation"):
+        oriented_cover_integral((second[0], second[1], second[0]))
+    with pytest.raises(ValueError, match="orientation"):
+        oriented_cover_integral(((F(0), F(0), F(0)), (F(1), F(0), F(1))))

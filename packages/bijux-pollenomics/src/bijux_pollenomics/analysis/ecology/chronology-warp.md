@@ -30,8 +30,8 @@ They do not preserve durations: the duration between z=1/2 and z=1 changes
 from 1/2 to 1/4 BP-year units. They also need not preserve the unweighted
 cover-time integral: ∫₀² x(t)dt=1, while ∫₀² x(h⁻¹(t))dt=15/16. This follows
 from substitution on each segment, `dt=h′(z)dz`; the joint cover/clock pairs
-must remain paired. A discontinuous hiatus, noninvertible segment, reversal or
-reworking is outside this simple continuous change-of-variable argument.
+must remain paired. A discontinuous hiatus, noninvertible segment, reversal of
+stratigraphic order or reworking is outside this continuous argument.
 Two independently dated cores with no shared age anchor can swap the relative
 BP order of their events even when each core's depth order is preserved.
 
@@ -56,3 +56,14 @@ marginals would admit 1/8 or 15/16, neither of which is in this two-scenario
 family. These are admissible controls, not a claim that a real core has either
 endpoint or rate. Empty families, nonphysical cover and endpoints outside the
 clock support are refused.
+
+The same histories can be expressed in the opposite depth coordinate u=2−z.
+To integrate toward increasing BP age, traverse u from 2 to 1 in the first
+scenario and from 2 to 0 in the second: both `du` and `dτ/du` are negative,
+so their product remains positive. An independent exact checker integrates
+linearly interpolated cover in BP-age coordinates by trapezoids on the retained
+knots; it reproduces 1/4 and 15/32 without calling the original integral
+routine. It refuses a depth-direction change, equal or decreasing BP ages in
+the supplied traversal, and nonphysical cover. Reversing a coordinate is not
+evidence that a physical core has reversed stratigraphy. A hiatus and a
+noninvertible segment require separate models and are not certified here.
