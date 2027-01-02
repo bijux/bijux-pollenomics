@@ -70,7 +70,11 @@ def finite_envelopes(
 def area_enclosure(
     envelopes: tuple[Interval, ...], areas: tuple[Fraction, ...]
 ) -> Interval:
-    """Aggregate exact lower and upper witness fields on a fixed finite mask."""
+    """Aggregate interval fields on a fixed finite mask.
+
+    Sharpness requires jointly feasible endpoint fields, as returned by
+    ``finite_envelopes`` for its declared metric and observations.
+    """
     if (
         not isinstance(envelopes, tuple)
         or not isinstance(areas, tuple)
