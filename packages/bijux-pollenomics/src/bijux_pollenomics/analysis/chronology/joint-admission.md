@@ -10,8 +10,9 @@ As an exact synthetic control, assign probability 1/4 to each joint pair in
 `{0,1}×{0,1}`. The two ages are initially independent and fair. Ordering
 excludes (1,0), leaving probability 3/4; for event `younger_BP=1`, the
 unconditioned probability is 1/2 while the joint-conditioned probability is
-1/3. Conditioning the two original marginals separately leaves 1/2 and does
-not implement the joint ordering constraint. The implementation retains draw
+1/3. Restricting each marginal separately to its projected admissible support
+leaves both supports {0,1} and the younger marginal at 1/2; it does not
+implement the joint ordering constraint. The implementation retains draw
 identities and excluded mass, refuses zero-probability admission, and requires
 an exactly normalized law. Permuting the complete pairs leaves the probability
 unchanged. A roster of feasible but unweighted chronology scenarios is not a
