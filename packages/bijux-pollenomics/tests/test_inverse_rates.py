@@ -2,6 +2,7 @@ from dataclasses import replace
 from fractions import Fraction as F
 
 import pytest
+
 from bijux_pollenomics.analysis.lra.inverse_rates.finite_tikhonov import (
     SpectralCase,
     evaluate,
