@@ -18,6 +18,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/FiniteSensitivityAudit.lean",
+        "Pollenomics.FiniteSensitivity.finite_change_bound",
+        "finite-sensitivity-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ReciprocalChordMarginAudit.lean",
+        "Pollenomics.FiniteSensitivity.reciprocal_chord_margin",
+        "reciprocal-chord-margin-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/ChronologyWarpAudit.lean",
         "Pollenomics.ChronologyWarp.depth_reading_invariant",
         "chronology-warp-invariance-axioms.txt",

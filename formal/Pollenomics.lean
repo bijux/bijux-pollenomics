@@ -4,6 +4,7 @@ import Pollenomics.Statistics.FiniteDesignControls
 import Pollenomics.Statistics.DirichletMultinomialControls
 import Pollenomics.Statistics.OwnerOmissionControls
 import Pollenomics.Statistics.FiniteMomentSeparation
+import Pollenomics.Statistics.FiniteSensitivity
 import Pollenomics.Statistics.GraphVariationUniqueness
 import Pollenomics.Statistics.SwedishFigureBounds
 import Pollenomics.Statistics.ConditionalMoment
