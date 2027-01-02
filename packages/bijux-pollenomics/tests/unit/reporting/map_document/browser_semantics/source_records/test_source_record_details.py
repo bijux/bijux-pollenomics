@@ -11,9 +11,6 @@ from xml.etree import ElementTree as ET
 import pytest
 
 from bijux_pollenomics.reporting.map_document.evidence_projection import neotoma
-from bijux_pollenomics.reporting.map_document.template import (
-    SOURCE_RECORD_EXPORT_CONTROLLER,
-)
 from tests.support.neotoma.relational_shapes import nested, rows
 
 from ...evidence_projection.neotoma_metadata.test_chronology_models import (
@@ -329,7 +326,6 @@ def test_actual_drawer_mounts_selected_overview_and_pages_sample_observations(
     table["record_count"] = len(table["records"])
     output = run_node_json(
         script()
-        + SOURCE_RECORD_EXPORT_CONTROLLER
         + "const tabs="
         + json.dumps(tabs)
         + ",feature="
