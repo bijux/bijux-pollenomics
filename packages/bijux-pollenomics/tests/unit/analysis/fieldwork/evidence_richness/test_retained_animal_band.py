@@ -24,11 +24,12 @@ from bijux_pollenomics.analysis.fieldwork.evidence_richness.temporal import (
 from bijux_pollenomics.reporting.adna.country_outputs.service import (
     build_selected_country_animal_output_bundle,
 )
-from tests.support.repository import REPOSITORY_ROOT
-
 from .test_report.support import _locality, _svar_polygon_feature
 
 pytestmark = pytest.mark.generated_artifacts
+RETAINED_POINT_IDENTITY_SHA256 = (
+    "83a24601af483def524b9da613adc7e9b187f515248bb5a19072e184926a4293"
+)
 
 
 def test_selected_animal_subset_and_foreign_ownership_reach_band(
@@ -40,10 +41,12 @@ def test_selected_animal_subset_and_foreign_ownership_reach_band(
     themselves qualify their source, reuse rights or scientific admission.
     """
     configured = os.environ.get("BIJUX_TEST_ANIMAL_SOURCE_ROOT")
-    root = Path(configured).absolute() if configured else REPOSITORY_ROOT / "data"
+    if not configured:
+        pytest.skip("BIJUX_TEST_ANIMAL_SOURCE_ROOT must identify the retained source")
+    root = Path(configured).absolute()
     species_root = root / "adna" / "species"
     if not species_root.is_dir():
-        pytest.skip("retained animal source root is not available")
+        raise ValueError("Declared retained animal source root is not available")
     pins: dict[str, dict[str, str | None] | None] = {}
     for species in build_species_support_matrix():
         if species.latin_name == "Homo sapiens":
@@ -60,6 +63,15 @@ def test_selected_animal_subset_and_foreign_ownership_reach_band(
             }
         )
     captured = capture_animal_point_inputs(root, pins)
+    identity = json.dumps(
+        captured.identity(),
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    ).encode("utf-8")
+    if sha256(identity).hexdigest() != RETAINED_POINT_IDENTITY_SHA256:
+        raise ValueError("Declared animal point source differs from retained witness")
     with use_animal_point_inputs(captured, root):
         bundle, _ = build_selected_country_animal_output_bundle(
             data_root=root,
