@@ -7,14 +7,19 @@ import pytest
 from bijux_pollenomics.analysis.uncertainty.regional.enrichment import (
     State,
     cover_fraction,
+    joint_response_state,
     paired_bounds,
 )
 
 
 def test_shared_calibration_does_not_mix_marginal_extrema() -> None:
     states = (
-        State("low", "ppe-low", Q(1, 5), Q(1, 10)),
-        State("high", "ppe-high", Q(4, 5), Q(2, 5)),
+        joint_response_state(
+            "low", "ppe-low", Q(1, 10), Q(1, 5), Q(1, 10), Q(2, 3), Q(1, 2)
+        ),
+        joint_response_state(
+            "high", "ppe-high", Q(2, 5), Q(4, 5), Q(2, 5), Q(2, 3), Q(1, 2)
+        ),
     )
     result = paired_bounds(states)
     assert result["ratio"] == ((Q(2), "high"), (Q(2), "low"))
@@ -42,8 +47,8 @@ def test_boundary_and_unresolved_ratio_classification() -> None:
         State("below", "a", Q(1, 4), Q(1, 2)),
         State("above", "b", Q(3, 4), Q(1, 2)),
     )
-    assert paired_bounds(equality)["classification"] == "boundary_or_crossing"
-    assert paired_bounds(crossing)["classification"] == "boundary_or_crossing"
+    assert paired_bounds(equality)["classification"] == "always_equal_one"
+    assert paired_bounds(crossing)["classification"] == "crossing_one"
     assert (
         paired_bounds((State("zero", "a", Q(1, 2), Q(0)),))["classification"]
         == "undefined"
@@ -52,3 +57,17 @@ def test_boundary_and_unresolved_ratio_classification() -> None:
         paired_bounds((State("above", "a", Q(1, 2), Q(1, 4)),))["classification"]
         == "always_above_one"
     )
+
+
+def test_shared_calibration_refuses_incompatible_observation() -> None:
+    with pytest.raises(ValueError, match="do not fit"):
+        joint_response_state(
+            "bad", "shared", Q(1, 10), Q(1, 5), Q(1, 10), Q(1, 2), Q(1, 2)
+        )
+    with pytest.raises(ValueError, match="positive exact calibration"):
+        joint_response_state("bad", "shared", Q(0), Q(1, 5), Q(1, 10), Q(2, 3), Q(1, 2))
+    boundary = (
+        State("equal", "a", Q(1, 2), Q(1, 2)),
+        State("above", "b", Q(3, 4), Q(1, 2)),
+    )
+    assert paired_bounds(boundary)["classification"] == "above_or_equal_one"

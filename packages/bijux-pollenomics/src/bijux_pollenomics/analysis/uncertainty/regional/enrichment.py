@@ -46,13 +46,18 @@ def paired_bounds(states: tuple[State, ...]) -> dict[str, object]:
         ordered_ratio = sorted((s.local / s.regional, s.identity) for s in states)
         ratio = (ordered_ratio[0], ordered_ratio[-1])
         low, high = ordered_ratio[0][0], ordered_ratio[-1][0]
-        classification = (
-            "always_above_one"
-            if low > 1
-            else "always_below_one"
-            if high < 1
-            else "boundary_or_crossing"
-        )
+        if low > 1:
+            classification = "always_above_one"
+        elif high < 1:
+            classification = "always_below_one"
+        elif low == high == 1:
+            classification = "always_equal_one"
+        elif low == 1:
+            classification = "above_or_equal_one"
+        elif high == 1:
+            classification = "below_or_equal_one"
+        else:
+            classification = "crossing_one"
     return {
         "difference": (ordered_difference[0], ordered_difference[-1]),
         "ratio": ratio,
@@ -72,3 +77,38 @@ def cover_fraction(vegetated_area: Q, terrestrial_area: Q) -> Q:
             "positive terrestrial area and feasible vegetated area required"
         )
     return vegetated_area / terrestrial_area
+
+
+def joint_response_state(
+    identity: str,
+    calibration_id: str,
+    baseline: Q,
+    local: Q,
+    regional: Q,
+    observed_local: Q,
+    observed_regional: Q,
+) -> State:
+    """Admit one synthetic paired state under a single positive baseline.
+
+    The declared binary response is F(c; t) = c/(c+t), not an assertion
+    about a physical pollen model. Both observation axes share the same t.
+    """
+    if (
+        type(baseline) is not Q
+        or baseline <= 0
+        or type(observed_local) is not Q
+        or type(observed_regional) is not Q
+        or not 0 <= observed_local <= 1
+        or not 0 <= observed_regional <= 1
+    ):
+        raise ValueError(
+            "positive exact calibration and normalized observations required"
+        )
+    state = State(identity, calibration_id, local, regional)
+    paired_bounds((state,))
+    if (
+        local / (local + baseline) != observed_local
+        or regional / (regional + baseline) != observed_regional
+    ):
+        raise ValueError("paired observations do not fit the shared calibration")
+    return state
