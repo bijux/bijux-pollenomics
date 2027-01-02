@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-import json
 from dataclasses import replace
 from itertools import combinations
+import json
 from pathlib import Path
 
 import pytest
+
 from bijux_pollenomics.adna import AdnaChronology, AdnaCoordinate, AdnaLocalityIdentity
 from bijux_pollenomics.adna.domain.models import AdnaLocalitySummary
 from bijux_pollenomics.adna.domain.models.occurrence_support import (
