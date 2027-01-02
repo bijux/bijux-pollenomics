@@ -24,6 +24,15 @@ a conservative construction whose guarantee is only for the stated family.
 | zero | 0 | 0 | 0 | 0 | zero |
 | loss | −1 | 0 | −1/10 | 0 | loss |
 
+| Synthetic receiver | Synthetic sample pair | Modeled support | Observation contract |
+|---|---|---|---|
+| site-0 | site-0-old, site-0-new | cell 0, common old/new periods | One component of the jointly reported outcome |
+| site-1 | site-1-old, site-1-new | cell 1, common old/new periods | One component of the same jointly reported outcome |
+
+These identifiers describe complete synthetic support, not retained pollen
+records. The modeled observation is coarsened to the joint outcome label in
+the table; it does not supply independently observed cell-level values.
+
 For `shared`, the inner set is empty, the outer set contains cell 0, and the
 joint region contains the three paired `(Q,A₊)` values above. Thus no claim
 that both Q and A₊ are strictly positive follows from that region. For `gain`,
