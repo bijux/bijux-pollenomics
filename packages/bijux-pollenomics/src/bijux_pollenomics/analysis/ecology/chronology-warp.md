@@ -45,8 +45,9 @@ hiatus duration are inferred from a source without independent evidence.
 See #2116 and #2554 for chronology-specific support and rate assumptions.
 
 For an explicit endpoint-uncertain joint family, use two complete scenarios:
-identity clock, cover x(t)=t/2 and depth endpoint 1; or the anchored warp above,
-cover x(t)=t/4 and depth endpoint 2. Their exact integrals are 1/4 and 15/32
+identity clock with depth profile y(z)=z/2 and depth endpoint 1; or the anchored
+warp above with depth profile y(z)=z/4 and depth endpoint 2. The second
+scenario has calendar trajectory x′(t)=h⁻¹(t)/4. Their exact integrals are 1/4 and 15/32
 cover-years, so the finite family's sharp range is [1/4,15/32], attained by
 the first and second scenarios respectively. Both cover and clock slopes are
 paired with their own endpoint; the actual elapsed BP endpoints are 1 and 2.
