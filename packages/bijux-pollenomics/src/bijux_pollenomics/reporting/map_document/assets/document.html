@@ -5753,6 +5753,31 @@ __URL_STATE_CONTROLLER__
           .map(row => `<p>${escapeHtml(row.label)}: ${escapeHtml(row.value)}</p>`).join('');
         return `<p>Sampling visit and media; no pollen observations or age-depth series.</p>${rows}${mediaLinksHtml(feature?.media_links)}`;
       }
+      function renderAnimalSampleDetail(focus) {
+        if (focus?.kind !== 'point') return '';
+        const feature = focus.sourceSignal;
+        const choices = animalMatchedSampleIds(feature, focus.matchedIdentifiers);
+        const choiceHtml = choices.length > 1
+          ? `<p>More than one sample identifier matches this marker. Select a member:</p><ul>${choices.map(id => `<li><button type="button" data-animal-sample="${escapeHtml(id)}">${escapeHtml(id)}</button></li>`).join('')}</ul>` : '';
+        if (!focus.sampleRecordId) {
+          const memberMatched = Array.isArray(feature?.sample_record_ids) && Array.isArray(focus.matchedIdentifiers)
+            && focus.matchedIdentifiers.some(row => feature.sample_record_ids.includes(row?.value));
+          return choiceHtml || (memberMatched ? '<section aria-label="Selected animal sample"><h3>Selected animal sample</h3><p>Sample-owned detail is unavailable or ambiguous in this marker.</p></section>' : '');
+        }
+        const support = animalSampleDetail(feature, focus.sampleRecordId);
+        if (!support) return `${choiceHtml}<section aria-label="Selected animal sample"><h3>Selected animal sample</h3><p>Sample-owned detail is unavailable or ambiguous in this marker.</p></section>`;
+        const chronology = support.chronology && typeof support.chronology === 'object' ? support.chronology : {};
+        const rows = [
+          ['Sample identifier', focus.sampleRecordId], ['Source sample', support.sample_id],
+          ['Source release', support.source_release], ['Recorded chronology', chronology.original_text],
+          ['Chronology evidence class', chronology.evidence_class], ['Chronology precision', chronology.precision_posture],
+          ['Chronology refusal', chronology.refusal_reason_code], ['Reference epoch', support.reference_epoch],
+          ['Age type', support.age_type], ['Calibration status', support.calibration_status],
+          ['Chronology model', support.model], ['Source path', support.provenance_path],
+          ['Source locator', support.provenance_locator], ['Source evidence', support.provenance_excerpt],
+        ].filter(([, value]) => typeof value === 'string' && value.trim());
+        return `${choiceHtml}<section aria-label="Selected animal sample"><h3>Selected animal sample</h3><p>This is one source-owned member of the locality. The marker coordinate and locality coverage are not a separate sample findspot or a sample date.</p>${rows.map(([label, value]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`).join('')}</section>`;
+      }
       function renderFocusDetail() {
         const focused = document.activeElement;
         const focusedTab = focusTabs.contains(focused) ? focused.dataset.focusTab : null;
@@ -5778,8 +5803,9 @@ __URL_STATE_CONTROLLER__
               : activeFocusTab === 'chronology' ? renderSourceDetailContext('chronology', tabs) : '' : '';
         const relationDetails = activeFocusTab === 'relation' ? renderRelationDetails(tabs.relation) : '';
         focusDetail.innerHTML = fieldwork ? renderFieldworkDetail(focusState.sourceSignal)
-          : sourceOverview + (activeFocusTab === 'chronology' ? sourceContext : '') + sourceDiagram + relationDetails + renderDetailValue(tabs[activeFocusTab], activeFocusTab) + sampleObservations + (activeFocusTab === 'chronology' ? '' : sourceContext);
-        focusDetail.dataset.detailStatus = !fieldwork && tabs[activeFocusTab] && tabs[activeFocusTab].status === 'unavailable' ? 'unavailable' : 'available';
+          : (activeFocusTab === 'overview' ? renderAnimalSampleDetail(focusState) : '') + sourceOverview + (activeFocusTab === 'chronology' ? sourceContext : '') + sourceDiagram + relationDetails + renderDetailValue(tabs[activeFocusTab], activeFocusTab) + sampleObservations + (activeFocusTab === 'chronology' ? '' : sourceContext);
+        const ownedAnimalSample = activeFocusTab === 'overview' && animalSampleDetail(focusState?.sourceSignal, focusState?.sampleRecordId);
+        focusDetail.dataset.detailStatus = !fieldwork && !ownedAnimalSample && tabs[activeFocusTab] && tabs[activeFocusTab].status === 'unavailable' ? 'unavailable' : 'available';
         focusExportButton.hidden = fieldwork;
         focusExportButton.disabled = !sourcePollenExportAvailable(focusState)
           || sourceInspectionPending(focusState);
@@ -5794,6 +5820,15 @@ __URL_STATE_CONTROLLER__
           button.addEventListener('click', () => {
             activeFocusTab = button.dataset.focusTab;
             renderFocusDetail();
+          });
+        });
+        focusDetail.querySelectorAll('[data-animal-sample]').forEach(button => {
+          button.addEventListener('click', () => {
+            const id = button.dataset.animalSample;
+            if (!animalSampleDetail(focusState?.sourceSignal, id)) return;
+            focusState = {...focusState, sampleRecordId:id};
+            renderFocusDetail();
+            ([...focusDetail.querySelectorAll('[data-animal-sample]')].find(item => item.dataset.animalSample === id) || focusDetail).focus({preventScroll:true});
           });
         });
         focusDetail.querySelectorAll('[data-detail-table-page]').forEach((button) => {
@@ -5926,7 +5961,7 @@ __URL_STATE_CONTROLLER__
         focusPreviousButton.disabled = !canStep;
         focusNextButton.disabled = !canStep;
       }
-      async function focusPointAtVisibleIndex(index, matchedIdentifiers = [], sourceInspection = null) {
+      async function focusPointAtVisibleIndex(index, matchedIdentifiers = [], sourceInspection = null, sampleRecordId = null) {
         const entry = visiblePointEntries[index];
         if (!entry) return;
         const coordinates = featureCoordinatePair(entry.feature);
@@ -5946,6 +5981,8 @@ __URL_STATE_CONTROLLER__
         const timeDescriptor = featureTimeDescriptor(entry.feature);
         if (timeDescriptor) meta.splice(2, 0, timeDescriptor);
         for (const {label, value} of matchedIdentifiers) meta.push({label: 'Matched ' + label.toLowerCase(), value});
+        const matchedSamples = animalMatchedSampleIds(entry.feature, matchedIdentifiers);
+        const selectedSample = sampleRecordId || (matchedSamples.length === 1 ? matchedSamples[0] : null);
         const nextFocus = {
           kind: 'point',
           ...identity,
@@ -5959,6 +5996,8 @@ __URL_STATE_CONTROLLER__
           latitude: coordinates.latitude,
           longitude: coordinates.longitude,
           sourceSignal: entry.feature,
+          ...(matchedIdentifiers.length ? {matchedIdentifiers} : {}),
+          ...(selectedSample ? {sampleRecordId:selectedSample} : {}),
           ...(sourceInspection ? {sourceInspection} : {}),
           detailTabs: entry.layer.key === 'fieldwork-documentation' ? {} : unavailableDetailTabs('detail_record_loading'),
         };
@@ -5997,7 +6036,7 @@ __URL_STATE_CONTROLLER__
           topbarStatePill.setAttribute('role', 'status');
           return;
         }
-        const loading = focusPointAtVisibleIndex(visiblePointEntries.indexOf(entry), [], request.sourceInspection);
+        const loading = focusPointAtVisibleIndex(visiblePointEntries.indexOf(entry), [], request.sourceInspection, request.sampleRecordId);
         activeFocusTab = request.tab;
         renderFocusDetail();
         await loading;
