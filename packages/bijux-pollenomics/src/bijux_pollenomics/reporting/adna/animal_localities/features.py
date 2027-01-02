@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from bijux_pollenomics.adna.domain.models.vocabularies import (
     ADNA_APPROXIMATE_COORDINATE_CONFIDENCE,
 )
@@ -219,7 +221,16 @@ def _warning_rows_for(
 
 
 def _temporal_semantics_for(row: AnimalAtlasEvidenceRow) -> dict[str, object]:
-    return row.chronology.as_temporal_semantics(
+    chronology = row.chronology
+    if chronology.precision_posture == "display_coverage_only":
+        chronology = replace(
+            chronology,
+            original_text=str(row.public_chronology()["original_text"]),
+            time_start_bp=None,
+            time_end_bp=None,
+            time_mean_bp=None,
+        )
+    return chronology.as_temporal_semantics(
         source_family="animal_adna",
         provenance_path=row.source_artifact_path,
         provenance_locator=row.source_locator,
