@@ -27,7 +27,8 @@ assumptions. For stochastic workflows the random state or exact supplied draws
 must also be bound. No stochastic equivalence is asserted for this worker.
 
 The executable synthetic two-site control calls the maintained preparation,
-checkpoint writer, resume admission and actual native-depth producer. It
+checkpoint writer, resume admission and the same batch scheduling and assembly
+used by the maintained run. It
 changes one source observation while preserving the sample/observation row
 counts: the affected site is recomputed, the unrelated site retains its pinned
 product, and a separate byte-and-peer comparison agrees with clean computation.

@@ -36,7 +36,7 @@ from ...swedish_source_use.neotoma_json import decode_neotoma_source, native_jso
 from .assessments import assess_requests
 from .checkpoints import Checkpoint, read_checkpoint
 from .execution import ObservationBatch, run_observed_batch
-from .observed_workers import ObservedProduct
+from .observed_workers import ObservedJob, ObservedProduct
 from .planning import plan_requests
 from .product_requests import depth_requests, receiver_preflight, scenario_requests
 from .receiver_inventory import load_receiver_inventory
@@ -185,6 +185,29 @@ def _resume(
     return cached, records
 
 
+def _assemble_observed_batch(
+    jobs: dict[int, ObservedJob],
+    order: Sequence[int],
+    cached: dict[int, ObservedProduct],
+    *,
+    max_workers: int,
+    stop_after: int | None,
+) -> tuple[ObservationBatch, ObservationBatch]:
+    """Run pending work and assemble cached and fresh products in site order."""
+    pending = tuple(jobs[site] for site in order if site not in cached)
+    computed = run_observed_batch(
+        pending, max_workers=max_workers, interrupt_after=stop_after
+    )
+    batch = ObservationBatch(
+        tuple(sorted((*cached.values(), *computed.products), key=lambda p: p.site_id)),
+        computed.failures,
+        computed.not_attempted,
+        computed.elapsed_seconds,
+        computed.max_in_flight,
+    )
+    return batch, computed
+
+
 def _states(prepared: PreparedObservations) -> tuple[ProductState, ...]:
     config = sha256(
         b"maintained_native_depth_defaults;no_model_configuration"
@@ -297,21 +320,8 @@ def build_run(
         for key in partition
         if key.identity in depth_keys
     ]
-    pending = tuple(jobs[site] for site in order if site not in cached)
-    computed = run_observed_batch(
-        pending, max_workers=max_workers, interrupt_after=stop_after
-    )
-    batch = ObservationBatch(
-        tuple(
-            sorted(
-                (*cached.values(), *computed.products),
-                key=lambda product: product.site_id,
-            )
-        ),
-        computed.failures,
-        computed.not_attempted,
-        computed.elapsed_seconds,
-        computed.max_in_flight,
+    batch, computed = _assemble_observed_batch(
+        jobs, order, cached, max_workers=max_workers, stop_after=stop_after
     )
     complete = not batch.failures and not batch.not_attempted
     rows, completeness = assess_requests(prepared, scenarios, batch, geometry=geometry)

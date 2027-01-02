@@ -54,11 +54,18 @@ def test_actual_replay_reuses_only_unchanged_site_and_matches_clean_bytes(
         "reused_after_fresh_source_assessment",
         "stale_or_invalid_recompute",
     ]
-    clean = tuple(compute_observed_site(job) for job in current)
-    replayed = tuple(
-        cached.get(job.site_id) or compute_observed_site(job) for job in current
+    jobs = {job.site_id: job for job in current}
+    order = [job.site_id for job in current]
+    clean, fresh = run._assemble_observed_batch(
+        jobs, order, {}, max_workers=1, stop_after=None
     )
-    for expected, actual in zip(clean, replayed, strict=True):
+    replayed, computed = run._assemble_observed_batch(
+        jobs, order, cached, max_workers=1, stop_after=None
+    )
+    assert len(fresh.products) == 2 and len(computed.products) == 1
+    assert not clean.failures and not replayed.failures
+    assert not clean.not_attempted and not replayed.not_attempted
+    for expected, actual in zip(clean.products, replayed.products, strict=True):
         # Compare the actual named peers and their bytes independently of the product identity property.
         assert expected.site_id == actual.site_id
         assert expected.native_owner_sha256 == actual.native_owner_sha256
