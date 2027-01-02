@@ -48,3 +48,13 @@ No Swedish site, ecological process, chronology, observation-error law or
 physical parameter has been qualified here. A real consumer needs those
 identities, units and independently justified source bounds. See #2600 and
 #2581; exclusion of this family does not rule out every historical explanation.
+
+The independent exact verifier checks the submitted partition, observation,
+and each outer interval without calling the enclosure producer. It evaluates
+all eight corners of the initial-value, source and time box, which contain the
+extrema for this multilinear solution on the stated nonnegative domain. An
+exclusion is accepted only if every verified enclosure is strictly disjoint
+from the observation. An overwide enclosure is allowed but cannot establish
+exclusion when it intersects; truncated or gapped coverage, underestimated
+bounds and altered observations are rejected. This verifies the stated ODE
+certificate, not an external ecological model or floating-point inputs.
