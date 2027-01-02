@@ -102,6 +102,9 @@ _PUBLICATION_COLLECTION_READS = {
             "validate_marked_relative_transition",
         ]
     ),
+    "sources.sead.evidence.source_relative_overlay": frozenset(
+        ["validate_relative_source"]
+    ),
     "sources.sead.evidence.normalization.site_context": frozenset(
         ["normalize_sead_rows"]
     ),
@@ -262,6 +265,21 @@ def test_local_reader_rejects_named_acquisition_forwarding() -> None:
     assert _static_acquisition_references(
         wrong_symbol, approved_owner, "normalize_sead_rows", is_package=False
     )
+
+
+def test_relative_overlay_validator_does_not_acquire_sources() -> None:
+    owner = "sources.sead.evidence.source_relative_overlay"
+    symbol = "validate_relative_source"
+    path = DATA_DOWNLOADER_SRC.joinpath(*owner.split(".")).with_suffix(".py")
+    text = path.read_text(encoding="utf-8")
+    assert _PUBLICATION_COLLECTION_READS[owner] == frozenset({symbol})
+    assert not _publication_origin_failures(text, owner, is_package=False)
+    assert not _static_acquisition_references(text, owner, symbol, is_package=False)
+    injected = (
+        "from urllib.request import urlopen\n"
+        "def validate_relative_source(*args): return urlopen('https://example.invalid')\n"
+    )
+    assert _static_acquisition_references(injected, owner, symbol, is_package=False)
 
 
 def test_qualified_collection_readers_keep_source_owned_origins() -> None:

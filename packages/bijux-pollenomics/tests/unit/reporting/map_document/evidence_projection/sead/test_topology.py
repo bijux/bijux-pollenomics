@@ -30,6 +30,7 @@ def test_projection_package_has_intent_named_bounded_modules() -> None:
         "relations.py",
         "sites.py",
         "site_custody.py",
+        "source_relative_overlay.py",
     }
     assert max(modules.values()) <= 260
     assert modules["__init__.py"] <= 45
@@ -47,6 +48,9 @@ def test_projection_workflow_has_one_coordinator_and_distinct_stage_owners() -> 
     assert function_owners["project_sead"] == ["projection.py"]
     assert function_owners["load_evidence_bundle"] == ["admission.py"]
     assert function_owners["apply_overlay"] == ["chronology_overlay.py"]
+    assert function_owners["apply_source_relative_overlay"] == [
+        "source_relative_overlay.py"
+    ]
     assert function_owners["validate_site_binding"] == ["site_custody.py"]
     assert function_owners["index_claims"] == ["chronology.py"]
     assert function_owners["index_relations"] == ["relations.py"]

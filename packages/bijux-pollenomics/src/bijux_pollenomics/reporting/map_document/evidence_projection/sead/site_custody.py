@@ -14,8 +14,12 @@ def validate_site_binding(
     lineage_sha256: str,
     site_rows: Mapping[str, Mapping[str, object]],
     layers: Sequence[Mapping[str, object]],
+    *,
+    allow_contextual_withholding: bool = False,
 ) -> None:
     """Bind the site rows and displayed identity/bounds to the selected lineage."""
+    if type(allow_contextual_withholding) is not bool:
+        raise ValueError("SEAD contextual withholding option differs")
     from bijux_pollenomics.core.filesystem import read_regular_file
     from bijux_pollenomics.reporting.context.points.external import (
         build_external_point_layer,
@@ -139,9 +143,47 @@ def validate_site_binding(
             raise ValueError("SEAD derived chronology site feature differs")
         if any(
             _canonical(feature.get(key)) != _canonical(rows[identifier].get(key))
-            for key in ("site_uuid", "country", "time_start_bp", "time_end_bp")
+            for key in ("site_uuid", "country")
         ):
             raise ValueError("SEAD derived chronology site feature differs")
+        row = rows[identifier]
+        if any(
+            _canonical(feature.get(key)) != _canonical(row.get(key))
+            for key in ("time_start_bp", "time_end_bp")
+        ):
+            source_semantics = row.get("temporal_semantics")
+            feature_semantics = feature.get("temporal_semantics")
+            source_start, source_end = row.get("time_start_bp"), row.get("time_end_bp")
+            if (
+                not allow_contextual_withholding
+                or not isinstance(source_semantics, dict)
+                or not isinstance(feature_semantics, dict)
+                or source_semantics.get("comparability_posture")
+                != "contextual_label_only"
+                or feature_semantics.get("comparability_posture")
+                != "contextual_label_only"
+                or type(source_start) is not int
+                or type(source_end) is not int
+                or not 0 <= source_start <= source_end
+                or source_semantics.get("time_start_bp") != source_start
+                or source_semantics.get("time_end_bp") != source_end
+                or any(
+                    feature.get(key) is not None
+                    for key in (
+                        "time_start_bp",
+                        "time_end_bp",
+                        "time_mean_bp",
+                        "time_year_bp",
+                    )
+                )
+                or any(
+                    feature_semantics.get(key) is not None
+                    for key in ("time_start_bp", "time_end_bp", "time_mean_bp")
+                )
+            ):
+                raise ValueError(
+                    "SEAD derived chronology contextual withholding differs"
+                )
     if seen != set(rows):
         raise ValueError("SEAD derived chronology site set differs")
 

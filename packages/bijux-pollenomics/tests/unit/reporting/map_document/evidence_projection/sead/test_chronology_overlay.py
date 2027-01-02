@@ -169,6 +169,89 @@ def test_site_binding_refuses_mismatched_layer_and_source(tmp_path: Path) -> Non
         validate_site_binding(tmp_path, pin, rows, layers)
 
 
+def test_site_binding_explicitly_accepts_only_contextual_bound_withholding(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.reporting.context.points.external import (
+        build_external_point_layer,
+    )
+    from bijux_pollenomics.reporting.map_document.evidence_projection.sead.site_custody import (
+        validate_site_binding,
+    )
+
+    source: dict[str, Any] = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [12.0, 55.0]},
+                "properties": {
+                    "record_id": "1",
+                    "layer_key": "sead-sites",
+                    "layer_label": "SEAD sites",
+                    "site_uuid": "uuid",
+                    "country": "Sweden",
+                    "time_start_bp": 4350,
+                    "time_end_bp": 5250,
+                    "time_mean_bp": 4800,
+                    "temporal_semantics": {
+                        "schema_version": "temporal-semantics.v1",
+                        "comparability_posture": "contextual_label_only",
+                        "time_start_bp": 4350,
+                        "time_end_bp": 5250,
+                        "time_mean_bp": 4800,
+                    },
+                },
+            }
+        ],
+    }
+    normalized = tmp_path / "sead/normalized"
+    normalized.mkdir(parents=True)
+    payload = json.dumps(source).encode()
+    (normalized / "nordic_environmental_sites.geojson").write_bytes(payload)
+    lineage = {
+        "normalized_surface_sha256": {
+            "normalized/nordic_environmental_sites.geojson": hashlib.sha256(
+                payload
+            ).hexdigest()
+        }
+    }
+    lineage_bytes = json.dumps(lineage).encode()
+    (normalized / "source_lineage.json").write_bytes(lineage_bytes)
+    rows = {"1": source["features"][0]["properties"]}
+    layers = [
+        build_external_point_layer(
+            source, source_path=Path("nordic_environmental_sites.geojson")
+        )
+    ]
+    pin = hashlib.sha256(lineage_bytes).hexdigest()
+    with pytest.raises(ValueError, match="withholding"):
+        validate_site_binding(tmp_path, pin, rows, layers)
+    validate_site_binding(
+        tmp_path, pin, rows, layers, allow_contextual_withholding=True
+    )
+    original = deepcopy(layers)
+    for field, value in (
+        ("time_start_bp", 4350),
+        ("time_end_bp", 5250),
+        ("site_uuid", "foreign"),
+        ("longitude", 40),
+    ):
+        candidate = deepcopy(original)
+        candidate[0]["features"][0][field] = value
+        with pytest.raises(ValueError, match="site"):
+            validate_site_binding(
+                tmp_path, pin, rows, candidate, allow_contextual_withholding=True
+            )
+    source["features"][0]["properties"]["temporal_semantics"]["time_end_bp"] = 5251
+    tampered = json.dumps(source).encode()
+    (normalized / "nordic_environmental_sites.geojson").write_bytes(tampered)
+    with pytest.raises(ValueError, match="site"):
+        validate_site_binding(
+            tmp_path, pin, rows, original, allow_contextual_withholding=True
+        )
+
+
 def test_opt_in_projects_copied_chronology_and_provenance(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

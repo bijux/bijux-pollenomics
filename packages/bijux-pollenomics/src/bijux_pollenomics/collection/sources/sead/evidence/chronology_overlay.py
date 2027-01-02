@@ -228,13 +228,18 @@ def build_historical_chronology_overlay(
     *,
     lineage_sha256: str,
     allow_marked_relative_source: bool = False,
+    allow_source_bound_relative: bool = False,
 ) -> dict[str, Any]:
     """Return an in-memory overlay; a persisting caller must bind executed code identity.
 
     The lineage checks cover chronology and its historical evidence, not the
     unrelated site or spatial-context surfaces referenced by that lineage.
     """
-    if type(allow_marked_relative_source) is not bool:
+    if (
+        type(allow_marked_relative_source) is not bool
+        or type(allow_source_bound_relative) is not bool
+        or (allow_marked_relative_source and allow_source_bound_relative)
+    ):
         raise ValueError("SEAD marked relative source option differs")
     import hashlib
 
@@ -316,15 +321,24 @@ def build_historical_chronology_overlay(
         or any(not isinstance(row, dict) for row in old_rows + new_rows)
     ):
         raise ValueError("SEAD chronology claim rows are invalid")
-    changes = reconcile_chronology_rows(
-        old_rows,
-        new_rows,
-        expected_count=25109,
-        allow_marked_relative_source=allow_marked_relative_source,
-    )
+    if allow_source_bound_relative:
+        from .source_relative_overlay import reconcile_source_relative_rows
+
+        changes = reconcile_source_relative_rows(
+            old_rows, new_rows, expected_count=25109
+        )
+    else:
+        changes = reconcile_chronology_rows(
+            old_rows,
+            new_rows,
+            expected_count=25109,
+            allow_marked_relative_source=allow_marked_relative_source,
+        )
     return {
         "schema_version": (
-            "sead-historical-derived-chronology-overlay.v2"
+            "sead-historical-derived-chronology-overlay.v3"
+            if allow_source_bound_relative
+            else "sead-historical-derived-chronology-overlay.v2"
             if allow_marked_relative_source is True
             else "sead-historical-derived-chronology-overlay.v1"
         ),
@@ -345,5 +359,9 @@ def build_historical_chronology_overlay(
         "claim_count": 25109,
         "changed_claim_count": len(changes),
         "changes": changes,
-        "posture": "derived chronology only; retained evidence and scientific eligibility are unchanged",
+        "posture": (
+            "source-bound relative interpretation; retained evidence and scientific eligibility are unchanged"
+            if allow_source_bound_relative
+            else "derived chronology only; retained evidence and scientific eligibility are unchanged"
+        ),
     }

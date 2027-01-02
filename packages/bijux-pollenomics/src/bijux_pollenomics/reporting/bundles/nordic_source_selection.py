@@ -91,6 +91,7 @@ def verify_nordic_selection(
             chronology.country_authority_root,
             lineage_sha256=chronology.lineage_sha256,
             allow_marked_relative_source=chronology.allow_marked_relative_source,
+            allow_source_bound_relative=chronology.allow_source_bound_relative,
         )
         validate_staged_site_copy(
             context_root,
