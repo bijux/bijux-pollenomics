@@ -35,6 +35,22 @@ def test_positive_exponential_toy_and_refusals() -> None:
     with pytest.raises(ValueError, match="profile"):
         verify_exponential_toy(Q(1), Q(1, 2), profile="uncertified")
 
+    # Positive endpoints alone do not establish positivity between them.
+    def interior_zero(v: Q) -> Q:
+        return (1 - 2 * v) ** 2 * (1 - v / 2)
+
+    assert (interior_zero(Q(0)), interior_zero(Q(1)), interior_zero(Q(1, 2))) == (
+        Q(1),
+        Q(1, 2),
+        Q(0),
+    )
+    with pytest.raises(ValueError, match="profile"):
+        verify_exponential_toy(
+            interior_zero(Q(0)),
+            interior_zero(Q(1)),
+            profile="unqualified-interior-zero",
+        )
+
 
 def test_exact_reciprocal_chord_controls() -> None:
     for x in (Q(0), Q(1, 4), Q(1, 2), Q(3, 4), Q(1)):
