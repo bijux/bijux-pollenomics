@@ -44,9 +44,7 @@ def read_archive_project_samples(
     Cross-namespace aliases and capture provenance are not inferred from a path.
     The NCBI HTML fallback identifies experiments and does not validate study ownership.
     """
-    archive_text = read_source_artifact_text(
-        Path(archive_path), encoding="utf-8", errors="ignore"
-    )
+    archive_text = read_source_artifact_text(Path(archive_path), encoding="utf-8")
     tsv_rows = _read_ena_tsv_samples(archive_text, expected_project=expected_project)
     if tsv_rows:
         return tsv_rows

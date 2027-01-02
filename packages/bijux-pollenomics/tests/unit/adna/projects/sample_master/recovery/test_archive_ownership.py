@@ -150,3 +150,35 @@ def test_ncbi_duplicate_experiment_label_conflicts_never_choose_by_order(
         _archive(tmp_path, project, source)
         with pytest.raises(ValueError, match="SRX123.*conflicting source labels"):
             build_project_sample_master_rows(tmp_path, project)
+
+
+def test_archive_owner_and_filename_lookup_refuse_invalid_utf8(tmp_path: Path) -> None:
+    project = "PRJEB44430"
+    header = b"study_accession\tsample_accession\tsubmitted_ftp\n"
+    source = (
+        tmp_path
+        / "adna/governance/source_library/projects"
+        / project
+        / "archive_metadata.html"
+    )
+    source.parent.mkdir(parents=True)
+    from bijux_pollenomics.adna.projects.registry.archive_samples import (
+        read_archive_project_samples,
+    )
+
+    for row in (
+        b"PRJEB44430\xff\tSAMEA1\tftp://example.org/Alpha_E1.fastq.gz\n",
+        b"PRJEB44430\tSAMEA1\xff\tftp://example.org/Alpha_E1.fastq.gz\n",
+        b"PRJEB44430\tSAMEA1\tftp://example.org/Al\xffpha_E1.fastq.gz\n",
+    ):
+        source.write_bytes(header + row)
+        with pytest.raises(UnicodeDecodeError):
+            read_archive_project_samples(source, expected_project=project)
+        with pytest.raises(UnicodeDecodeError):
+            _build_archive_sample_accession_lookup(tmp_path, project)
+    source.write_bytes(
+        header + b"PRJEB44430\tSAMEA1\tftp://example.org/Alpha_E1.fastq.gz\n"
+    )
+    assert _build_archive_sample_accession_lookup(tmp_path, project) == {
+        "alpha": "SAMEA1"
+    }

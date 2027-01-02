@@ -278,11 +278,7 @@ def _build_archive_sample_accession_lookup(
     )
     if not archive_path.is_file():
         return {}
-    archive_text = read_source_artifact_text(
-        archive_path,
-        encoding="utf-8",
-        errors="ignore",
-    )
+    archive_text = read_source_artifact_text(archive_path, encoding="utf-8")
     _read_ena_tsv_samples(archive_text, expected_project=project_accession)
     rows = archive_text.splitlines()
     if not rows:
