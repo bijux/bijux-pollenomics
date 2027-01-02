@@ -241,3 +241,33 @@ def test_valid_below_limit_retains_the_supplied_numeric_value(value: object) -> 
     )
     assert row["status"] == "below_limit"
     assert row["reported_value"] == (str(value) if value is not None else None)
+
+
+@pytest.mark.parametrize("value", [0, 4, "malformed"])
+def test_absent_cell_cannot_discard_a_supplied_value(value: object) -> None:
+    """A contradictory presence flag must not turn a supplied count into zero."""
+    convention = ReportingConvention(
+        "protocol",
+        "group",
+        complete_target_list=True,
+        implicit_zeros=True,
+        independent_trials=100,
+    )
+    result = reporting_state(present=False, value=value, convention=convention)
+    assert result["status"] == "ambiguous"
+    assert result["reason"] == "value_conflicts_with_absent_cell"
+
+
+def test_single_pass_endpoint_states_preserve_positive_and_unknown() -> None:
+    from bijux_pollenomics_dev.source_completion.neotoma.cereal_observability.reporting import (
+        endpoint_state,
+    )
+
+    assert (
+        endpoint_state(iter(("recorded_zero", "recorded_positive")))
+        == "reported_detection"
+    )
+    assert (
+        endpoint_state(iter(("recorded_zero", "unreported"))) == "unresolved_reporting"
+    )
+    assert endpoint_state(iter(())) == "unavailable_no_dated_samples"

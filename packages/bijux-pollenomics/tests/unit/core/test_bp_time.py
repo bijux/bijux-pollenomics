@@ -101,3 +101,27 @@ def test_window_labels_have_an_explicit_range_only_grammar(
     assert parse_bp_window_label(label) == expected
     if expected is not None and expected[0] != expected[1]:
         assert parse_bp_window_label(build_bp_interval_label(*expected)) == expected
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "expected"),
+    [
+        (0, 1, 0),
+        (1, 2, 2),
+        (-2, -1, -2),
+        (-1, 0, 0),
+        (10**308, 10**308, 10**308),
+        (10**20 + 1, 10**20 + 3, 10**20 + 2),
+    ],
+)
+def test_midpoint_is_exact_without_float_overflow(
+    start: int, end: int, expected: int
+) -> None:
+    from bijux_pollenomics.core.bp_time import (
+        mean_bp_year_from_interval,
+        midpoint_bp_year,
+    )
+
+    assert midpoint_bp_year(start, end) == expected
+    assert midpoint_bp_year(end, start) == expected
+    assert mean_bp_year_from_interval((start, end)) == expected

@@ -79,3 +79,41 @@ def test_compatibility_facade_reuses_the_same_callback_owner(tmp_path: Path) -> 
     final = tmp_path / "facade-output"
     assert alias.collect_into_staging_dir(final, collect) is result
     assert (final / "generated.txt").read_text() == "GENERATED"
+
+
+@pytest.mark.parametrize("invalid", [True, 1.5, -1, "3", None])
+def test_invalid_source_count_does_not_replace_staged_output(
+    tmp_path: Path, invalid: object
+) -> None:
+    spec = CONTEXT_SOURCE_SPECS["svar"]
+    final = tmp_path / spec.output_dir_name
+    final.mkdir()
+    (final / "prior.txt").write_text("preserved", encoding="utf-8")
+
+    def collect(*, output_root: Path, **_: object) -> object:
+        (output_root / "new.txt").write_text("candidate", encoding="utf-8")
+        return SimpleNamespace(lake_count=invalid)
+
+    with pytest.raises(ValueError, match="svar_lake_count"):
+        collect_context_source(
+            collect_function=collect,
+            spec=spec,
+            output_root=tmp_path,
+            country_boundaries={},
+        )
+    assert (final / "prior.txt").read_text(encoding="utf-8") == "preserved"
+    assert not (final / "new.txt").exists()
+
+
+def test_zero_is_a_valid_source_count(tmp_path: Path) -> None:
+    spec = CONTEXT_SOURCE_SPECS["svar"]
+
+    def collect(*, output_root: Path, **_: object) -> object:
+        return SimpleNamespace(lake_count=0)
+
+    assert collect_context_source(
+        collect_function=collect,
+        spec=spec,
+        output_root=tmp_path,
+        country_boundaries={},
+    ) == {"svar_lake_count": 0}

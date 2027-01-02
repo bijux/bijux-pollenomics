@@ -1,3 +1,7 @@
+import Pollenomics.Statistics.DirichletMultinomialControls
+import Pollenomics.Statistics.OwnerOmissionControls
+import Pollenomics.Statistics.FiniteMomentSeparation
+import Pollenomics.Statistics.GraphVariationUniqueness
 import Pollenomics.Statistics.SwedishFigureBounds
 import Pollenomics.Statistics.ConditionalMoment
 import Pollenomics.Statistics.BinaryGrouping

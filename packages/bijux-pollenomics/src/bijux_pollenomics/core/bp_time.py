@@ -104,7 +104,9 @@ def midpoint_bp_year(start_bp: int | None, end_bp: int | None) -> int | None:
     interval = normalize_bp_interval(start_bp, end_bp)
     if interval is None:
         return None
-    return int(round((interval[0] + interval[1]) / 2))
+    # Integer division retains the exact endpoints and avoids float overflow.
+    quotient, remainder = divmod(interval[0] + interval[1], 2)
+    return quotient + (remainder if quotient % 2 else 0)
 
 
 def merge_bp_intervals(*intervals: tuple[int, int] | None) -> tuple[int, int] | None:

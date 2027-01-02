@@ -2,6 +2,29 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2917](https://github.com/bijux/bijux-pollenomics/pull/2917) — Certify conditional scientific models and evidence boundaries
+
+- [#2578](https://github.com/bijux/bijux-pollenomics/issues/2578) Check finite composition moments and declared-identity separation certificates.
+- [#2623](https://github.com/bijux/bijux-pollenomics/issues/2623) Characterize uniqueness and regularization effects in conditional graph-variation models.
+- [#2814](https://github.com/bijux/bijux-pollenomics/issues/2814) Certify sufficient extinction and sustained-transmission controls for a habitat barrier.
+- [#2644](https://github.com/bijux/bijux-pollenomics/issues/2644) Bound sampler, coupling and Wasserstein approximation error for declared models.
+- [#2568](https://github.com/bijux/bijux-pollenomics/issues/2568) Derive conditional Dirichlet–multinomial covariance and count-law identifiability.
+- [#2616](https://github.com/bijux/bijux-pollenomics/issues/2616) Separate inverse feasible-set width, enclosure excess and penalty selection.
+- [#2706](https://github.com/bijux/bijux-pollenomics/issues/2706) Check atlas enclosures and certify a common-field conflict for a finite synthetic mask.
+- [#2712](https://github.com/bijux/bijux-pollenomics/issues/2712) Quantify conditional marker-ratio uncertainty and fixed-sample concentration precision.
+- [#2653](https://github.com/bijux/bijux-pollenomics/issues/2653) Bound synthetic chronology discrimination and exhibit misspecified posterior concentration.
+- [#2656](https://github.com/bijux/bijux-pollenomics/issues/2656) Specify conditional pollen-transport balance, positivity and stationary coercivity.
+- [#1588](https://github.com/bijux/bijux-pollenomics/issues/1588) Account for explicit sheet-level recovery findings and cost; qualified source sheets remain open.
+- [#2341](https://github.com/bijux/bijux-pollenomics/issues/2341) Use UTF-8 for example replay JSON; other replay paths and Linux/R validation remain open.
+- [#2119](https://github.com/bijux/bijux-pollenomics/issues/2119) Preserve contradictory source cells and streamed reporting states; Swedish protocol evidence remains open.
+- [#1910](https://github.com/bijux/bijux-pollenomics/issues/1910) Calculate integer BP midpoints exactly; source-specific chronology qualification remains open.
+- [#1589](https://github.com/bijux/bijux-pollenomics/issues/1589) Retain graph inputs across accounting passes; source-qualified propagation remains open.
+- [#1225](https://github.com/bijux/bijux-pollenomics/issues/1225) Check finite bootstrap omission laws; authenticated owner draws remain open.
+- [#1224](https://github.com/bijux/bijux-pollenomics/issues/1224) Check exact Gram-factor contrast variance; source-bound covariance qualification remains open.
+- [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Reject duplicate summary members and invalid source counts; source-population reconciliation remains open.
+- [#2150](https://github.com/bijux/bijux-pollenomics/issues/2150) Retain donor rosters during alias exclusion; physical donor qualification remains open.
+- [#2178](https://github.com/bijux/bijux-pollenomics/issues/2178) Bind finite kernel overlap to ordered atoms and receiver identities; Swedish geometry remains open.
+
 ### [#2916](https://github.com/bijux/bijux-pollenomics/pull/2916) — Qualify scientific support and numerical boundaries
 
 - [#2658](https://github.com/bijux/bijux-pollenomics/issues/2658) Bound wind and canopy confounding over stated joint response states.

@@ -1,5 +1,6 @@
 """Disposition of one declared finite regional donor candidate roster."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction
 
@@ -15,9 +16,10 @@ class Donor:
 
 
 def dispositions(
-    donors: tuple[Donor, ...], target: str, max_distance: Fraction, cap: int
+    donors: Iterable[Donor], target: str, max_distance: Fraction, cap: int
 ) -> tuple[tuple[str, str], ...]:
     """Return one disposition per supplied source, using stable distance ties."""
+    donors = tuple(donors)
     if (
         not isinstance(target, str)
         or not target.strip()

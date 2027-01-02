@@ -39,6 +39,51 @@ def marginal_sd_bounds(terms: list[tuple[Fraction, str]]) -> tuple[Fraction, Fra
     return max(Fraction(), 2 * max(lengths) - total), total
 
 
+def gram_contrast_variance(
+    terms: list[tuple[Fraction, str]], factors: list[tuple[Fraction, ...]]
+) -> Fraction:
+    """Check marginal SDs and calculate a represented Gram covariance contrast.
+
+    Factor vectors define covariance by dot products, so its contrast variance
+    is the squared norm of their signed weighted sum and is nonnegative. The
+    declared marginal standard deviations must equal the factor norms. No
+    dependence of unavailable source inputs is inferred by this calculation.
+    """
+    if (
+        not terms
+        or len(terms) != len(factors)
+        or not isinstance(factors[0], tuple)
+        or not factors[0]
+    ):
+        raise ValueError("matching nonempty terms and factor vectors required")
+    dimension = len(factors[0])
+    for (coefficient, token), factor in zip(terms, factors, strict=True):
+        if (
+            type(coefficient) is not Fraction
+            or not isinstance(factor, tuple)
+            or len(factor) != dimension
+            or any(type(value) is not Fraction for value in factor)
+        ):
+            raise ValueError("exact signed coefficients and aligned factors required")
+        try:
+            sd = Fraction(token)
+        except (ValueError, ZeroDivisionError, TypeError) as exc:
+            raise ValueError("invalid standard error") from exc
+        if sd < 0 or sum((value * value for value in factor), Fraction()) != sd * sd:
+            raise ValueError("factor norm differs from declared standard error")
+    combined = tuple(
+        sum(
+            (
+                coefficient * factor[j]
+                for (coefficient, _), factor in zip(terms, factors, strict=True)
+            ),
+            Fraction(),
+        )
+        for j in range(dimension)
+    )
+    return sum((value * value for value in combined), Fraction())
+
+
 def _outward_six(value: Fraction, *, upper: bool) -> str:
     scaled = value * 1_000_000
     integer = scaled.numerator // scaled.denominator

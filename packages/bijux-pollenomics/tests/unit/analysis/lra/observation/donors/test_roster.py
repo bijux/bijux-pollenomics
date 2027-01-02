@@ -45,3 +45,19 @@ def test_physical_aliases_do_not_inflate_the_selected_pool():
         "b": "duplicate-physical",
         "c": "selected",
     }
+
+
+def test_single_pass_roster_retains_alias_and_last_independent_donor():
+    rows = (
+        Donor("alias", "target", Q(0), True),
+        Donor("other", "independent-basin", Q(1), True),
+    )
+    assert dict(dispositions(iter(rows), "target", Q(3), 2)) == {
+        "alias": "target-alias",
+        "other": "selected",
+    }
+    assert dict(dispositions(iter(rows[:1]), "target", Q(3), 2)) == {
+        "alias": "target-alias"
+    }
+    with pytest.raises(ValueError):
+        dispositions(iter((rows[0], rows[0])), "target", Q(3), 2)

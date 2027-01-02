@@ -370,3 +370,18 @@ def test_source_family_rows_require_unambiguous_owners_and_stage_values(
         row["coverage_metrics"] = {"": 0}
     with pytest.raises(ValueError):
         validate_collection_summary_payload(payload)
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        '{"generated_on":"first","generated_on":"second"}',
+        '{"source_hashes":{"owner":{"snapshot_sha256":"a","snapshot_sha256":"b"}}}',
+        '{"source_provenance":{"owner":{"source":"a","source":"b"}}}',
+    ],
+)
+def test_file_refuses_duplicate_source_members(tmp_path: Path, payload: str) -> None:
+    path = tmp_path / "collection_summary.json"
+    path.write_text(payload, encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate JSON member"):
+        validate_collection_summary_file(path)

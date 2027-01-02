@@ -20,8 +20,17 @@ common pollen fraction, a covariance or an allocation of source land.
 
 `coverage` and `kernel_overlap` calculate these quantities exactly for the
 supplied atoms and densities; a missing kernel cannot be inferred from polygon
-geometry. The caller must qualify alignment with the footprint supports: the
-kernel comparison does not receive or verify a support mask. Synthetic disjoint, duplicate, partial and triple-overlap controls
+geometry. The lower-level kernel comparison does not receive a support mask.
+The support-bound consumer requires matching declared receiver, geometry
+revision and time support; a common ordered atom-identity axis; a kernel
+version and density in km⁻²; unit mass; and zero density outside its declared
+support. Areas are supplied in the same declared atom order. The in-memory
+result retains the axis, receiver and geometry identities, period, kernel
+versions and density unit; unit normalization is checked before it is returned. If either kernel is missing,
+the response overlap is unresolved. These checks bind declarations and do not
+authenticate source geometry or make a hard cutoff valid for an actual
+continuous kernel. Synthetic disjoint, duplicate, partial and triple-overlap
+controls
 are included. Actual continuous kernels, geometry versions, support, units,
 qualified coordinates and time-specific Swedish receivers remain required for
 #2178; this fixture does not establish independence or national coverage.

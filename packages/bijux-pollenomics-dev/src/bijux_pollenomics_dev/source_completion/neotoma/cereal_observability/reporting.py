@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -113,6 +114,8 @@ def reporting_state(
 
     if not source_permitted:
         return result("unavailable", "source_count_use_refused")
+    if not present and value is not None:
+        return result("ambiguous", "value_conflicts_with_absent_cell", _number(value))
     if not panel_present:
         return (
             result(
@@ -176,8 +179,9 @@ def reporting_state(
     )
 
 
-def endpoint_state(states: list[str]) -> str:
+def endpoint_state(states: Iterable[str]) -> str:
     """Describe the recorded literal channel; a nondetection is not absence."""
+    states = tuple(states)
     if any(state not in STATUSES for state in states):
         raise ValueError("Unknown source reporting state")
     if not states:

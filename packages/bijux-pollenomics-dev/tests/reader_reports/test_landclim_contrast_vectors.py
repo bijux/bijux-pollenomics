@@ -87,6 +87,30 @@ def test_centered_alignment_cancellation_and_invalid_sd() -> None:
     assert evidence._outward_six(Fraction(1), upper=True) == "1.000000"
 
 
+def test_exact_gram_contrast_preserves_signed_weights_and_marginals() -> None:
+    terms = [(Fraction(1), "3"), (Fraction(-1), "2"), (Fraction(1), "1")]
+    aligned: list[tuple[Fraction, ...]] = [
+        (Fraction(3), Fraction(0)),
+        (Fraction(2), Fraction(0)),
+        (Fraction(1), Fraction(0)),
+    ]
+    assert evidence.gram_contrast_variance(terms, aligned) == Fraction(4)
+    orthogonal: list[tuple[Fraction, ...]] = [
+        (Fraction(3), Fraction(0)),
+        (Fraction(0), Fraction(2)),
+        (Fraction(1), Fraction(0)),
+    ]
+    assert evidence.gram_contrast_variance(terms, orthogonal) == Fraction(20)
+    lower, upper = evidence.marginal_sd_bounds(terms)
+    assert lower**2 <= Fraction(20) <= upper**2
+    with pytest.raises(ValueError, match="factor norm"):
+        evidence.gram_contrast_variance(
+            terms, [(Fraction(4), Fraction(0)), *aligned[1:]]
+        )
+    with pytest.raises(ValueError, match="aligned"):
+        evidence.gram_contrast_variance(terms, [aligned[0], (Fraction(2),), aligned[2]])
+
+
 def test_source_keyed_coefficients_and_outward_bounds(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -1,0 +1,3 @@
+import Pollenomics.Statistics.FiniteMomentSeparation
+
+#print axioms Pollenomics.FiniteMomentSeparation.two_vertex_positive_cross_excluded

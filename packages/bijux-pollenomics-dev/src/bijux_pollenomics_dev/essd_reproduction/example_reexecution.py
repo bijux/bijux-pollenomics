@@ -159,7 +159,7 @@ def _native_output_closure(raw_output: Path) -> dict[str, dict[str, object]]:
     for grid in GRID_IDS:
         directory = raw_output / "comparison" / grid
         manifest = directory / "checksums.json"
-        declared = json.loads(manifest.read_text())
+        declared = json.loads(manifest.read_text(encoding="utf-8"))
         if not isinstance(declared, dict) or not declared:
             raise ValueError("Native output checksum manifest is empty")
         listed = set(declared)
@@ -266,10 +266,14 @@ def execute(
     reference_path = output / "reference/receipt.json"
     comparison_path = output / "comparison/report.json"
     reference = (
-        json.loads(reference_path.read_text()) if reference_path.is_file() else None
+        json.loads(reference_path.read_text(encoding="utf-8"))
+        if reference_path.is_file()
+        else None
     )
     comparison = (
-        json.loads(comparison_path.read_text()) if comparison_path.is_file() else None
+        json.loads(comparison_path.read_text(encoding="utf-8"))
+        if comparison_path.is_file()
+        else None
     )
     if comparison is not None:
         _verify_comparison(comparison)
@@ -315,7 +319,9 @@ def execute(
         },
     }
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
+    report_path.write_text(
+        json.dumps(report, sort_keys=True, indent=2) + "\n", encoding="utf-8"
+    )
     return report
 
 
@@ -323,7 +329,7 @@ def verify_report(
     report_path: Path, raw_output: Path | None = None
 ) -> dict[str, object]:
     """Check retained claims and, when available, original raw output hashes."""
-    report = json.loads(report_path.read_text())
+    report = json.loads(report_path.read_text(encoding="utf-8"))
     if report.get("schema_version") != "landclim-example-reexecution.v1":
         raise ValueError("Unexpected example reexecution report schema")
     if (

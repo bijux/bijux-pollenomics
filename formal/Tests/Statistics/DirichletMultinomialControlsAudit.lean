@@ -1,0 +1,3 @@
+import Pollenomics.Statistics.DirichletMultinomialControls
+
+#print axioms Pollenomics.DirichletMultinomialControls.symmetric_variance
