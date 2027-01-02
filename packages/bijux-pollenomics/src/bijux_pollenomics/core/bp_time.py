@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 import math
 import re
 
@@ -40,8 +40,13 @@ def parse_numeric_bp_year(value: object) -> int | None:
     nearest-integer, ties-to-even rule. This parser does not establish whether
     a signed value is admissible for a particular source or temporal profile.
     """
-    number = _parse_finite_number(value)
-    return None if number is None else int(round(number))
+    text = str(value).strip()
+    if _parse_finite_number(text) is None:
+        return None
+    # Round the admitted source spelling, not a binary64 approximation of it.
+    return int(
+        Decimal(text.replace(",", "")).to_integral_value(rounding=ROUND_HALF_EVEN)
+    )
 
 
 def clamp_bp_year(value: int | None, *, minimum: int = 0) -> int | None:
