@@ -5,6 +5,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 from pathlib import Path
 import stat
 
@@ -54,9 +55,31 @@ def _path_has_content(path: Path, repository_path: str) -> bool:
 
 
 def _valid_json_evidence(path: Path, repository_path: str) -> bool:
+    def unique_members(items: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError("duplicate JSON evidence member")
+            result[key] = value
+        return result
+
+    def finite_float(text: str) -> float:
+        value = float(text)
+        if not math.isfinite(value):
+            raise ValueError("nonfinite JSON evidence number")
+        return value
+
+    def invalid_constant(_text: str) -> None:
+        raise ValueError("nonfinite JSON evidence constant")
+
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        payload = json.loads(
+            path.read_text(encoding="utf-8"),
+            object_pairs_hook=unique_members,
+            parse_float=finite_float,
+            parse_constant=invalid_constant,
+        )
+    except (OSError, UnicodeError, ValueError, RecursionError):
         return False
     if not isinstance(payload, dict):
         return False
