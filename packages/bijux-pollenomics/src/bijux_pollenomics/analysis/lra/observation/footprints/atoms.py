@@ -54,11 +54,21 @@ def coverage(
     areas: tuple[Fraction, ...], supports: tuple[tuple[bool, ...], ...]
 ) -> Coverage:
     """Count each disjoint atom once for union and once per containing support."""
-    if not areas or any(type(a) is not Fraction or a <= 0 for a in areas):
-        raise ValueError("positive exact atom areas are required")
-    if not supports or any(
-        len(row) != len(areas) or any(type(v) is not bool for v in row)
-        for row in supports
+    if (
+        not isinstance(areas, tuple)
+        or not areas
+        or any(type(a) is not Fraction or a <= 0 for a in areas)
+    ):
+        raise ValueError("positive retained exact atom areas are required")
+    if (
+        not isinstance(supports, tuple)
+        or not supports
+        or any(
+            not isinstance(row, tuple)
+            or len(row) != len(areas)
+            or any(type(v) is not bool for v in row)
+            for row in supports
+        )
     ):
         raise ValueError("nonempty supports must align with the atom areas")
     multiplicities = tuple(sum(row[j] for row in supports) for j in range(len(areas)))

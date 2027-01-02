@@ -123,3 +123,15 @@ def test_kernel_overlap_binds_receiver_support_units_and_period():
             left,
             right,
         )
+
+
+def test_coverage_refuses_one_pass_or_mutable_support_axes():
+    areas = (Q(1), Q(1))
+    rows = ((True, False), (False, True))
+    assert coverage(areas, rows).union == 2
+    with pytest.raises(ValueError, match="supports"):
+        coverage(areas, iter(rows))  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="supports"):
+        coverage(areas, ([True, False], [False, True]))  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="atom areas"):
+        coverage(iter(areas), rows)  # type: ignore[arg-type]
