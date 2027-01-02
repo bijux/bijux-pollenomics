@@ -310,7 +310,11 @@ def prepare(repository: Path, author_source_root: Path, output: Path) -> None:
 
 
 def predict(
-    prepared: Path, output: Path, countries: tuple[str, ...] = COUNTRIES
+    prepared: Path,
+    output: Path,
+    countries: tuple[str, ...] = COUNTRIES,
+    *,
+    fixed_binary64_reduction: bool = False,
 ) -> None:
     """Publish country-held-out predictions before target pollen is opened."""
     manifest = json.loads((prepared / "input-manifest.json").read_text())
@@ -383,6 +387,11 @@ def predict(
                         dependency_graph=dict.fromkeys(record_ids, ()),
                         distances_km=distances if method != "training_mean" else None,
                         predictor_group_ids=group_ids,
+                        reduction_profile=(
+                            "left-fold-binary64-v1"
+                            if fixed_binary64_reduction
+                            else "runtime-python-sum-v1"
+                        ),
                     )
                     fractions = dict(estimated.fractions)
                     if set(fractions) != set(axis):
@@ -429,8 +438,15 @@ def score(
     *,
     expected_freeze_sha256: str | None = None,
     retained_hellinger: bool = False,
+    weighted_count_admission: bool = False,
 ) -> None:
-    """Score frozen country predictions against exact target pollen counts."""
+    """Score country predictions against exact target pollen counts.
+
+    Weighted admission replays current count operands; it does not authenticate
+    historical execution or source provenance.
+    """
+    if weighted_count_admission and (retained_hellinger or expected_freeze_sha256):
+        raise ValueError("Current weighted admission cannot relabel a retained freeze")
     if retained_hellinger and expected_freeze_sha256 not in RETAINED_HELLINGER_FREEZES:
         raise ValueError(
             "retained Hellinger profile requires a recognized historical freeze"
@@ -466,6 +482,50 @@ def score(
         if payload["country"] != country or payload["axis"] != axis:
             raise ValueError("country prediction identity changed")
         prediction_hashes[country] = prediction_digest
+        admissions = {}
+        if weighted_count_admission:
+            from .nordic.weighted_count_scoring import admit_current_nordic_mixture
+
+            metadata_path = prepared / "inputs" / f"metadata-{country}.json.gz"
+            training_path = prepared / "inputs" / f"training-{country}.json.gz"
+            source_inputs = {}
+            for source_path in (metadata_path, training_path):
+                source_bytes = source_path.read_bytes()
+                if (
+                    hashlib.sha256(source_bytes).hexdigest()
+                    != manifest["produced_file_sha256"][
+                        str(source_path.relative_to(prepared))
+                    ]
+                ):
+                    raise ValueError("weighted admission input changed")
+                source_inputs[source_path.name] = json.loads(
+                    gzip.decompress(source_bytes)
+                )
+            current_metadata = source_inputs[metadata_path.name]
+            if current_metadata.get("country") != country:
+                raise ValueError("weighted admission metadata country differs")
+            training = source_inputs[training_path.name]
+            for prediction_row in payload["predictions"]:
+                key = (
+                    prediction_row["site_id"],
+                    prediction_row["bin_id"],
+                    prediction_row["method"],
+                )
+                target_sites = [
+                    site
+                    for site in current_metadata["sites"]
+                    if site["site_id"] == key[0]
+                ]
+                if key in admissions or len(target_sites) != 1:
+                    raise ValueError(
+                        "weighted admission target or prediction identity differs"
+                    )
+                admissions[key] = admit_current_nordic_mixture(
+                    country=country,
+                    row=prediction_row,
+                    target_site=target_sites[0],
+                    training=training,
+                )
         outcome_path = prepared / "sealed-outcomes" / f"outcomes-{country}.json.gz"
         outcome_bytes = outcome_path.read_bytes()
         if (
@@ -522,6 +582,9 @@ def score(
             estimate = row["fractions"]
             if set(estimate) != set(axis) or set(target["counts"]) != set(axis):
                 raise ValueError("author target score axis changed")
+            admission = admissions.get((row["site_id"], row["bin_id"], row["method"]))
+            if weighted_count_admission and admission is None:
+                raise ValueError("weighted admission evidence is missing")
             result = score_pollen(estimate, target["counts"])
             observed = {
                 name: count / target["closed_nisp"]
@@ -552,6 +615,19 @@ def score(
                     "target_assigned_nisp": target["closed_nisp"],
                     "target_native_nisp": target["all_pollen_nisp"],
                     "prediction_sha256": prediction_hashes[country],
+                    **(
+                        {
+                            "admission_profile": admission.profile,
+                            "prediction_mass_residual": str(
+                                admission.signed_mass_residual
+                            ),
+                            "prediction_component_error_bound": str(
+                                admission.absolute_component_error
+                            ),
+                        }
+                        if admission is not None
+                        else {}
+                    ),
                 }
             )
         if set(methods_by_bin) != predicted or any(
@@ -663,9 +739,26 @@ def score(
     _json_write(
         output / "report.json",
         {
-            "schema_version": "nordic-author-target-pollen-study.v1",
+            "schema_version": (
+                "nordic-author-target-pollen-study.v2"
+                if weighted_count_admission
+                else "nordic-author-target-pollen-study.v1"
+            ),
             "axis": axis,
             "methods": BASELINE_METHODS,
+            **(
+                {
+                    "numerical_admission": {
+                        "profile": "weighted-counts-left-fold-binary64.v1",
+                        "source_authenticity": "not_established_by_numerical_replay",
+                        "historical_prediction_execution": "not_asserted",
+                        "prediction_admission": "before_this_score_call_reads_target_outcomes",
+                        "scoring_source_sha256": _sha(Path(__file__)),
+                    }
+                }
+                if weighted_count_admission
+                else {}
+            ),
             "input_manifest_sha256": manifest_digest,
             "prediction_sha256": prediction_hashes,
             "scores_sha256": _sha(score_path),

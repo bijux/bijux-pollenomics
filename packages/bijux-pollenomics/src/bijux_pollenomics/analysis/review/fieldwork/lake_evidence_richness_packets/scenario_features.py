@@ -135,8 +135,39 @@ def _build_scenario_feature_collection(
     rows = scenario["rows"]
     rank_getter = scenario["rank_getter"]
     score_getter = scenario["score_getter"]
+    selected_radius = next(
+        (
+            radius
+            for radius in report.radii_km
+            if scenario["key"] == f"lake-evidence-{radius}km"
+        ),
+        None,
+    )
     for assessment in rows:
         candidate = assessment.candidate
+        band = (
+            _band_score(assessment, selected_radius)
+            if selected_radius is not None
+            else None
+        )
+        pollen_counts = (
+            (
+                ("Nearby pollen context records", band.nearby_pollen_record_count),
+                ("Nearby pollen lake candidates", band.nearby_pollen_lake_count),
+                ("Dated pollen context records", band.time_aware_pollen_record_count),
+                ("Dated pollen lake candidates", band.time_aware_pollen_lake_count),
+                (
+                    "Pollen context records overlapping human chronology",
+                    band.human_overlap_pollen_record_count,
+                ),
+                (
+                    "Pollen lake candidates overlapping human chronology",
+                    band.human_overlap_pollen_lake_count,
+                ),
+            )
+            if band is not None
+            else ()
+        )
         temporal_sources = _candidate_temporal_sources(candidate)
         for source_point in temporal_sources or (None,):
             features.append(
@@ -171,6 +202,11 @@ def _build_scenario_feature_collection(
                         ]["scenario_top20_presence_count"],
                         "media_links": _candidate_media_links(candidate),
                         "popup_rows": [
+                            *(
+                                {"label": label, "value": str(value)}
+                                for label, value in pollen_counts
+                                if value is not None
+                            ),
                             {
                                 "label": "Scenario",
                                 "value": str(scenario["scenario_label"]),

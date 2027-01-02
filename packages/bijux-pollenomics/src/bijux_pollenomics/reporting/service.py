@@ -39,7 +39,12 @@ from .bundles.country_bundle import publish_country_report_bundle
 from .bundles.country_selection import normalize_requested_countries
 from .bundles.map_inputs import load_multi_country_map_inputs
 from .bundles.paths import build_atlas_bundle_paths
-from .bundles.published_reports import publish_published_reports_tree
+from .bundles.published_reports import (
+    publish_published_reports_tree,
+    validate_animal_map_inputs,
+    validate_animal_map_output,
+    verify_animal_map_source,
+)
 from .bundles.staging import (
     publish_into_staging_dir,
     retain_existing_report_files,
@@ -87,6 +92,14 @@ from .review.sustainability_outputs import (
 
 class _SourceResourceOptions(TypedDict, total=False):
     source_resource_catalogue: AtlasResourceCatalogueInput
+
+
+class _PublishedReportOptions(_SourceResourceOptions, total=False):
+    nordic_point_inputs: NordicPointInputs
+    neotoma_manifest_sha256: str
+    historical_chronology: HistoricalChronologyRequest
+    animal_point_inputs: AnimalPointInputs
+    animal_chronology_inputs: AnimalChronologyInputs
 
 
 class _MapSourceOptions(_SourceResourceOptions, total=False):
@@ -367,21 +380,54 @@ def generate_published_reports(
     published_output_root: Path | None = None,
     *,
     source_resource_catalogue: AtlasResourceCatalogueInput | None = None,
+    animal_point_inputs: AnimalPointInputs | None = None,
+    animal_chronology_inputs: AnimalChronologyInputs | None = None,
+    nordic_point_inputs: NordicPointInputs | None = None,
+    neotoma_manifest_sha256: str | None = None,
+    historical_chronology: HistoricalChronologyRequest | None = None,
 ) -> PublishedReportsReport:
-    """Generate the current published report set: one shared map and one bundle per country."""
+    """Generate reports with optional, caller-selected map source inputs."""
+    from .bundles.nordic_source_selection import (
+        validate_nordic_selection,
+        verify_nordic_selection,
+    )
+
+    validate_nordic_selection(
+        context_root,
+        output_root,
+        nordic_point_inputs,
+        neotoma_manifest_sha256,
+        historical_chronology,
+    )
     version_dir = Path(version_dir)
     output_root = Path(output_root)
+    validate_animal_map_inputs(
+        context_root, animal_point_inputs, animal_chronology_inputs
+    )
+    validate_animal_map_output(
+        context_root, output_root, animal_point_inputs, animal_chronology_inputs
+    )
     published_output_root = (
         Path(published_output_root)
         if published_output_root is not None
         else output_root
     )
 
-    source_resource_options: _SourceResourceOptions = (
+    source_resource_options: _PublishedReportOptions = (
         {"source_resource_catalogue": source_resource_catalogue}
         if source_resource_catalogue is not None
         else {}
     )
+    if animal_point_inputs is not None:
+        source_resource_options["animal_point_inputs"] = animal_point_inputs
+    if animal_chronology_inputs is not None:
+        source_resource_options["animal_chronology_inputs"] = animal_chronology_inputs
+    if nordic_point_inputs is not None:
+        source_resource_options["nordic_point_inputs"] = nordic_point_inputs
+    if neotoma_manifest_sha256 is not None:
+        source_resource_options["neotoma_manifest_sha256"] = neotoma_manifest_sha256
+    if historical_chronology is not None:
+        source_resource_options["historical_chronology"] = historical_chronology
     normalized_countries = normalize_requested_countries(countries)
     if not normalized_countries:
         raise ValueError("At least one country is required to publish reports")
@@ -428,6 +474,15 @@ def generate_published_reports(
                 docs_root=published_output_root.parent,
             )
             publish_report_portal(staging_output_root)
+        verify_animal_map_source(
+            context_root, animal_point_inputs, animal_chronology_inputs
+        )
+        verify_nordic_selection(
+            context_root,
+            nordic_point_inputs,
+            historical_chronology,
+            neotoma_manifest_sha256,
+        )
         return result
 
     return publish_into_staging_dir(output_root, publish)

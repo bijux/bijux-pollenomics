@@ -82,6 +82,7 @@ def test_absent_unit_and_dataset_are_not_invented() -> None:
         source_unit_id=None,
         unit_status="not_exposed_by_relation",
     )
+    relations["dataset_semantic_by_id"].clear()
     observation["source_value"] = None
     observation["source_value_state"] = "source_null"
     _compact_sead_observation(observation, **relations)
@@ -131,3 +132,116 @@ def test_existing_dimension_relation_must_belong_to_observation(
     relation["owner_id"] = 30
     with pytest.raises(ValueError, match="dimension relation owner"):
         _compact_sead_observation(observation, **relations)
+
+
+@pytest.mark.parametrize(
+    ("source_table", "source_id", "owner_kind"),
+    [
+        ("tbl_analysis_values", 24, "analysis_value"),
+        ("tbl_measured_values", 25, "measured_value"),
+    ],
+)
+def test_value_dimension_rejects_foreign_owner(
+    source_table: str, source_id: int, owner_kind: str
+) -> None:
+    observation, relations = inputs()
+    observation.update(
+        source_table=source_table,
+        source_record_id=str(source_id),
+        dimension_relation_ids=["dim"],
+    )
+    relations["entity_by_id"]["e"].update(
+        analysis_entity_id=21, physical_sample_id=22, sample_group_id=23
+    )
+    relations["dimension_by_id"]["dim"] = {
+        "owner_kind": owner_kind,
+        "owner_id": source_id,
+    }
+    _, _, refs = _compact_sead_observation(observation, **relations)
+    assert refs[1] == ("dim",)
+    relations["dimension_by_id"]["dim"]["owner_id"] = source_id + 1
+    with pytest.raises(ValueError, match="dimension relation owner"):
+        _compact_sead_observation(observation, **relations)
+
+
+@pytest.mark.parametrize("owner_kind", ["analysis_value", "measured_value"])
+@pytest.mark.parametrize("sites", [{}, {"2": {"d"}, "3": {"d"}}])
+def test_value_dimension_requires_unique_referenced_site(owner_kind, sites) -> None:
+    from types import SimpleNamespace
+    from typing import cast
+
+    from bijux_pollenomics.reporting.map_document.evidence_projection.sead.models import (
+        RelationIndex,
+    )
+    from bijux_pollenomics.reporting.map_document.evidence_projection.sead.observations import (
+        _assign_owned_dimensions,
+    )
+
+    relations = cast(
+        RelationIndex,
+        SimpleNamespace(
+            site_by_owner={
+                "analysis_entity_id": {},
+                "physical_sample_id": {},
+                "sample_group_id": {},
+            },
+            dimension_by_id={
+                "d": {
+                    "owner_kind": owner_kind,
+                    "owner_id": 8,
+                    "source_table": f"tbl_{owner_kind}_dimensions",
+                    "source_row": {f"{owner_kind}_id": 8},
+                }
+            },
+        ),
+    )
+    with pytest.raises(ValueError, match="unique governed observation site"):
+        _assign_owned_dimensions(relations, sites, set())
+
+
+def test_value_dimension_refuses_foreign_native_source_and_cross_site_owner() -> None:
+    from types import SimpleNamespace
+    from typing import cast
+
+    from bijux_pollenomics.reporting.map_document.evidence_projection.sead.models import (
+        RelationIndex,
+    )
+    from bijux_pollenomics.reporting.map_document.evidence_projection.sead.observations import (
+        _assign_owned_dimensions,
+    )
+
+    original = {
+        "owner_kind": "analysis_value",
+        "owner_id": 8,
+        "source_table": "tbl_analysis_value_dimensions",
+        "source_row": {"analysis_value_id": 8},
+    }
+    relations = cast(
+        RelationIndex,
+        SimpleNamespace(
+            site_by_owner={
+                "analysis_entity_id": {},
+                "physical_sample_id": {},
+                "sample_group_id": {},
+            },
+            dimension_by_id={"d": deepcopy(original)},
+        ),
+    )
+    relations.dimension_by_id["d"]["source_row"]["analysis_value_id"] = 9
+    with pytest.raises(ValueError, match="source owner differs"):
+        _assign_owned_dimensions(relations, {"2": {"d"}}, set())
+    relations.dimension_by_id["d"] = deepcopy(original)
+    relations.dimension_by_id["other"] = deepcopy(original)
+    with pytest.raises(ValueError, match="owner crosses governed sites"):
+        _assign_owned_dimensions(relations, {"2": {"d"}, "3": {"other"}}, set())
+
+
+def test_available_entity_dataset_cannot_be_silently_withheld() -> None:
+    observation, relations = inputs()
+    observation["source_semantics"].update(
+        dataset_semantics_id=None, dataset_semantics_status="not_exposed_by_relation"
+    )
+    with pytest.raises(ValueError, match="available entity dataset semantics"):
+        _compact_sead_observation(observation, **relations)
+    relations["dataset_semantic_by_id"].clear()
+    _compact_sead_observation(observation, **relations)

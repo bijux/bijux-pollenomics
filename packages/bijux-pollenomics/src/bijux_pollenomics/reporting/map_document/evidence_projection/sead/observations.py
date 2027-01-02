@@ -166,10 +166,47 @@ def _assign_owned_dimensions(
         "physical_sample": relations.site_by_owner["physical_sample_id"],
         "sample_group": relations.site_by_owner["sample_group_id"],
     }
+    sites_by_dimension: dict[str, set[str]] = defaultdict(set)
+    for dimension_site, dimension_ids in dimension_ids_by_site.items():
+        for dimension_id in dimension_ids:
+            sites_by_dimension[dimension_id].add(dimension_site)
+    value_owner_sites: dict[tuple[str, str], str] = {}
     for dimension_id, dimension in relations.dimension_by_id.items():
         owner_kind = _required_text(
             dimension.get("owner_kind"), "SEAD dimension owner kind"
         )
+        if owner_kind in {"analysis_value", "measured_value"}:
+            # These owners reach a site only through observations, which have
+            # already been checked against both their source row and entity.
+            owner_id = _identifier_text(
+                dimension.get("owner_id"), "SEAD dimension owner ID"
+            )
+            source_field = f"{owner_kind}_id"
+            if dimension.get("source_table") != f"tbl_{owner_kind}_dimensions":
+                raise ValueError("SEAD value dimension source table differs")
+            source_row = _mapping(
+                dimension.get("source_row"), "SEAD dimension source row"
+            )
+            if (
+                _identifier_text(
+                    source_row.get(source_field), "SEAD source value owner ID"
+                )
+                != owner_id
+            ):
+                raise ValueError("SEAD value dimension source owner differs")
+            observation_sites = sites_by_dimension.get(dimension_id, set())
+            if len(observation_sites) != 1:
+                raise ValueError(
+                    "SEAD value dimension lacks a unique governed observation site"
+                )
+            value_site = next(iter(observation_sites))
+            previous_site = value_owner_sites.setdefault(
+                (owner_kind, owner_id), value_site
+            )
+            if previous_site != value_site:
+                raise ValueError("SEAD value dimension owner crosses governed sites")
+            referenced_dimension_ids.add(dimension_id)
+            continue
         sites = owner_sites.get(owner_kind)
         if sites is None:
             raise ValueError(f"SEAD dimension owner kind is unsupported: {owner_kind}")

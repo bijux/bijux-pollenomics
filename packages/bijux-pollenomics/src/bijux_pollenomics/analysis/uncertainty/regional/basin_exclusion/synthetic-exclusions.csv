@@ -1,0 +1,5 @@
+excluded_basin,retained_basins,retained_records,fixed_target_cells,fixed_target_area,status,compatible_states,minimum_national_change,witness
+none,3,4,2,1,supported,increase,1/5,increase
+A,2,2,2,1,supported,decrease;increase,-1/5,decrease
+B,2,3,2,1,supported,increase,1/5,increase
+C,2,3,2,1,supported,increase,1/5,increase

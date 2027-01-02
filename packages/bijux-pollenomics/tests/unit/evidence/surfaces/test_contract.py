@@ -293,3 +293,87 @@ def test_sample_only_evidence_remains_direct_without_mapped_support() -> None:
         "Mapped locality counts describe the supplied locality rows"
         in surface.north_star_boundary
     )
+
+
+def test_animal_layers_distinguish_sample_only_and_mapped_species() -> None:
+    from types import SimpleNamespace
+    from typing import Any, cast
+
+    from bijux_pollenomics.evidence.surfaces.layers import _build_atlas_layers
+
+    # A direct species row may be supported solely by samples without any
+    # supplied mapped locality; it must not make the layer itself mapped.
+    sample_only = cast(
+        Any,
+        SimpleNamespace(
+            species_latin_name="Ovis aries",
+            contribution_role="direct",
+            product_role="domesticated_core",
+        ),
+    )
+    comparator = cast(
+        Any,
+        SimpleNamespace(
+            species_latin_name="Equus ferus",
+            contribution_role="direct",
+            product_role="comparator",
+        ),
+    )
+    empty = _build_atlas_layers(
+        human_localities=(),
+        animal_localities=(),
+        context_points=(),
+        nonhuman_rows=(sample_only, comparator),
+    )
+    layers = {layer.layer_key: layer for layer in empty}
+    for key in ("animal_domesticated_direct", "animal_comparator_direct"):
+        assert layers[key].feature_count == 0
+        assert not layers[key].mapped
+        assert layers[key].layer_role == "unavailable"
+        assert layers[key].species_scope == ()
+        assert layers[key].evidence_posture == "no_mapped_locality_evidence"
+        assert "No " in layers[key].rationale[0]
+        assert layers[key].as_dict()["mapped"] is False
+
+    unmapped_goat = cast(
+        Any,
+        SimpleNamespace(
+            species_latin_name="Capra hircus",
+            contribution_role="direct",
+            product_role="domesticated_core",
+        ),
+    )
+    sheep = build_animal_locality(country="Sweden")
+    horse = replace(sheep, species_latin_name="Equus ferus")
+    populated = _build_atlas_layers(
+        human_localities=(),
+        animal_localities=(sheep, horse),
+        context_points=(),
+        nonhuman_rows=(sample_only, comparator, unmapped_goat),
+    )
+    layers = {layer.layer_key: layer for layer in populated}
+    assert layers["animal_domesticated_direct"].mapped
+    assert layers["animal_domesticated_direct"].feature_count == 1
+    assert layers["animal_domesticated_direct"].species_scope == ("Ovis aries",)
+    assert layers["animal_comparator_direct"].mapped
+    assert layers["animal_comparator_direct"].feature_count == 1
+    assert layers["animal_comparator_direct"].species_scope == ("Equus ferus",)
+
+
+def test_empty_animal_layers_are_unmapped_in_public_json(tmp_path: Path) -> None:
+    surface = build_atlas_evidence_surface(
+        countries=("Sweden",),
+        human_localities=(),
+        animal_localities=(),
+        context_points=(),
+        include_tracked_nonhuman_review=False,
+    )
+    output = tmp_path / "surface.json"
+    write_atlas_evidence_surface_json(output, surface)
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    layers = {layer["layer_key"]: layer for layer in payload["layers"]}
+    for key in ("animal_domesticated_direct", "animal_comparator_direct"):
+        assert layers[key]["feature_count"] == 0
+        assert layers[key]["mapped"] is False
+        assert layers[key]["evidence_posture"] == "no_mapped_locality_evidence"
+        assert layers[key]["species_scope"] == []

@@ -97,6 +97,79 @@ def test_csv_and_map_publish_the_same_scenario_counts(tmp_path) -> None:
             assert properties[key] == expected[candidate.lake_token][key]
 
 
+def test_radius_csv_and_overlay_preserve_distinct_pollen_units(tmp_path) -> None:
+    import csv
+    from dataclasses import replace
+
+    from bijux_pollenomics.analysis.review.fieldwork.lake_evidence_richness_packets.candidate_features import (
+        _candidate_popup_rows,
+    )
+    from bijux_pollenomics.analysis.review.fieldwork.lake_evidence_richness_packets.csv_exports import (
+        write_lake_evidence_richness_band_csv,
+        write_lake_evidence_richness_scenario_csv,
+    )
+    from bijux_pollenomics.analysis.review.fieldwork.lake_evidence_richness_packets.scenario_features import (
+        _build_scenario_feature_collection,
+        _map_scenarios,
+    )
+    from tests.unit.analysis.fieldwork.lake_fieldwork_preparation.support import _report
+
+    report = _report()
+    first = report.assessments[0]
+    bands = tuple(
+        replace(
+            band,
+            nearby_pollen_record_count=3,
+            time_aware_pollen_record_count=2,
+            time_aware_pollen_lake_count=1,
+            human_overlap_pollen_record_count=2,
+            human_overlap_pollen_lake_count=1,
+        )
+        for band in first.band_scores
+    )
+    first = replace(first, band_scores=bands)
+    report = replace(report, assessments=(first, *report.assessments[1:]))
+    for name, writer in (
+        ("band", write_lake_evidence_richness_band_csv),
+        ("scenario", write_lake_evidence_richness_scenario_csv),
+    ):
+        path = tmp_path / f"{name}.csv"
+        writer(path, report)
+        with path.open(newline="", encoding="utf-8") as stream:
+            rows = list(csv.DictReader(stream))
+        row = next(
+            item
+            for item in rows
+            if item["lake_token"] == first.candidate.lake_token
+            and item.get("radius_km", item.get("band_radius_km")) == "20"
+        )
+        assert row["time_aware_pollen_record_count"] == "2"
+        assert row["time_aware_pollen_lake_count"] == "1"
+        assert row["human_overlap_pollen_record_count"] == "2"
+        assert row["human_overlap_pollen_lake_count"] == "1"
+        if name == "scenario":
+            aggregate = next(
+                item for item in rows if item["scenario_key"] == "aggregate"
+            )
+            assert aggregate["time_aware_pollen_record_count"] == ""
+
+    popup = {row["label"]: row["value"] for row in _candidate_popup_rows(first)}
+    assert popup["20 km pollen context records with numeric chronology"] == "2"
+    assert popup["20 km pollen lake candidates with numeric chronology"] == "1"
+    scenario = next(
+        row for row in _map_scenarios(report) if row["key"] == "lake-evidence-20km"
+    )
+    features = _build_scenario_feature_collection(report, scenario)["features"]
+    feature = next(
+        item
+        for item in features
+        if item["properties"]["name"] == first.candidate.lake_label
+    )
+    rows = {row["label"]: row["value"] for row in feature["properties"]["popup_rows"]}
+    assert rows["Dated pollen context records"] == "2"
+    assert rows["Dated pollen lake candidates"] == "1"
+
+
 def test_sparse_bands_preserve_requested_exports_without_a_shortlist(tmp_path) -> None:
     import csv
     from dataclasses import replace
@@ -136,7 +209,7 @@ def test_sparse_bands_preserve_requested_exports_without_a_shortlist(tmp_path) -
     for feature in json.loads(geojson.read_text())["features"]:
         popup = feature["properties"]["popup_rows"]
         fixed_band = [row["value"] for row in popup if row["label"].startswith("20 km")]
-        assert fixed_band == ["Unavailable for requested radii"] * 4
+        assert fixed_band == ["Unavailable for requested radii"] * 6
     assert "lake-evidence-fieldwork" not in {
         row["key"] for row in _map_scenarios(report)
     }

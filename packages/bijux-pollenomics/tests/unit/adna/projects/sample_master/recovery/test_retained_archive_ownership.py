@@ -27,8 +27,10 @@ pytestmark = pytest.mark.generated_artifacts
 
 
 def test_retained_horse_archive_and_public_roster_are_order_invariant(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from bijux_pollenomics.adna.projects.sample_master import archive
+
     data = REPOSITORY_ROOT / "data"
     project = "PRJEB44430"
     source = data / "adna/governance/source_library/projects" / project
@@ -95,6 +97,41 @@ def test_retained_horse_archive_and_public_roster_are_order_invariant(
         if not row.archive_native_sample_id
     ] == ["CAR05_Hun_m2458"]
 
+    original_reader = archive.read_source_artifact_text
+
+    def read_reordered_capture(path: Path, *, encoding: str = "utf-8") -> str:
+        if path == source / "archive_metadata.html.gz":
+            return "\n".join([lines[0], *reversed(lines[1:])]) + "\n"
+        return original_reader(path, encoding=encoding)
+
+    monkeypatch.setattr(archive, "read_source_artifact_text", read_reordered_capture)
+    assert (
+        Counter(
+            (
+                row.preferred_sample_label,
+                row.archive_native_sample_id,
+                row.repo_stable_sample_id,
+                row.sample_identity_resolution,
+            )
+            for row in build_project_sample_master_rows(data, project)
+        )
+        == retained
+    )
+
+    columns = lines[0].split("\t")
+    fields = lines[1].split("\t")
+    fields[columns.index("study_accession")] = "PRJEB999999"
+    altered = "\n".join([lines[0], "\t".join(fields), *lines[2:]]) + "\n"
+
+    def read_foreign_capture(path: Path, *, encoding: str = "utf-8") -> str:
+        if path == source / "archive_metadata.html.gz":
+            return altered
+        return original_reader(path, encoding=encoding)
+
+    monkeypatch.setattr(archive, "read_source_artifact_text", read_foreign_capture)
+    with pytest.raises(ValueError, match="unverified study ownership"):
+        build_project_sample_master_rows(data, project)
+
 
 def test_retained_foreign_studies_are_not_inferred_as_project_aliases() -> None:
     source = (
@@ -103,3 +140,55 @@ def test_retained_foreign_studies_are_not_inferred_as_project_aliases() -> None:
     )
     with pytest.raises(ValueError, match="unverified study ownership"):
         read_archive_project_samples(source, expected_project="PRJEB90141")
+
+
+def test_retained_world_horse_members_preserve_archive_and_citation_ownership() -> None:
+    """Trace represented horse members without inferring specimen equivalence."""
+    data = REPOSITORY_ROOT / "data"
+    project = "PRJEB44430"
+    source = data / "adna/governance/source_library/projects" / project
+    archive_samples = {
+        sample.archive_native_sample_id
+        for sample in read_archive_project_samples(
+            source / "archive_metadata.html.gz", expected_project=project
+        )
+    }
+    master = {
+        row.repo_stable_sample_id: row
+        for row in build_project_sample_master_rows(data, project)
+    }
+    layer = json.loads(
+        (
+            REPOSITORY_ROOT / "docs/report/world/world_animal_localities.geojson"
+        ).read_text(encoding="utf-8")
+    )
+    represented: set[str] = set()
+    for feature in layer["features"]:
+        properties = feature["properties"]
+        members = {
+            member
+            for member in properties.get("sample_ids", [])
+            if member.startswith("prjeb44430:")
+        }
+        if not members:
+            continue
+        assert project in properties["project_accessions"]
+        if set(properties["project_accessions"]) == {project}:
+            assert properties["paper_doi"] == "10.1038/s41586-021-04018-9"
+        assert properties["species_latin_name"] == "Equus caballus"
+        assert {f"equus_caballus:sample:{member}" for member in members} <= set(
+            properties["sample_record_ids"]
+        )
+        assert {
+            (support["sample_id"], support["source_release"])
+            for support in properties["sample_chronologies"]
+            if support["sample_id"] in members
+        } == {(member, project) for member in members}
+        assert represented.isdisjoint(members)
+        represented.update(members)
+        for member in members:
+            row = master[member]
+            assert row.project_accession == project
+            assert row.archive_native_sample_id in archive_samples
+            assert row.sample_identity_resolution == "final"
+    assert represented

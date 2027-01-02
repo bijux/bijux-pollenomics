@@ -34,6 +34,16 @@ def _build_atlas_layers(
         for row in nonhuman_rows
         if row.contribution_role == "too_weak"
     )
+    mapped_domesticated = tuple(
+        locality
+        for locality in animal_localities
+        if locality.species_latin_name in direct_domesticated_species
+    )
+    mapped_comparators = tuple(
+        locality
+        for locality in animal_localities
+        if locality.species_latin_name in direct_comparator_species
+    )
     return (
         AtlasEvidenceLayer(
             layer_key="homo_sapiens_direct",
@@ -66,15 +76,17 @@ def _build_atlas_layers(
         AtlasEvidenceLayer(
             layer_key="animal_domesticated_direct",
             label="Domesticated-core animal direct evidence",
-            species_scope=direct_domesticated_species,
-            layer_role="mapped_direct",
-            mapped=True,
-            feature_count=sum(
-                1
-                for locality in animal_localities
-                if locality.species_latin_name in direct_domesticated_species
+            species_scope=tuple(
+                sorted({row.species_latin_name for row in mapped_domesticated})
             ),
-            evidence_posture="mapped_species_owned_locality_evidence",
+            layer_role="mapped_direct" if mapped_domesticated else "unavailable",
+            mapped=bool(mapped_domesticated),
+            feature_count=len(mapped_domesticated),
+            evidence_posture=(
+                "mapped_species_owned_locality_evidence"
+                if mapped_domesticated
+                else "no_mapped_locality_evidence"
+            ),
             provenance_posture="tracked_species_locality_summaries",
             popup_contract=(
                 "Species",
@@ -89,21 +101,27 @@ def _build_atlas_layers(
                 "Warning",
             ),
             rationale=(
-                "Domesticated-core animal species now ship mapped locality leads in the atlas bundle.",
+                "Domesticated-core animal species have mapped locality leads in the supplied evidence."
+                if mapped_domesticated
+                else "No domesticated-core animal locality rows are admitted to this layer.",
             ),
         ),
         AtlasEvidenceLayer(
             layer_key="animal_comparator_direct",
             label="Comparator animal direct evidence",
-            species_scope=direct_comparator_species,
-            layer_role="mapped_direct_comparator",
-            mapped=True,
-            feature_count=sum(
-                1
-                for locality in animal_localities
-                if locality.species_latin_name in direct_comparator_species
+            species_scope=tuple(
+                sorted({row.species_latin_name for row in mapped_comparators})
             ),
-            evidence_posture="mapped_comparator_locality_evidence",
+            layer_role="mapped_direct_comparator"
+            if mapped_comparators
+            else "unavailable",
+            mapped=bool(mapped_comparators),
+            feature_count=len(mapped_comparators),
+            evidence_posture=(
+                "mapped_comparator_locality_evidence"
+                if mapped_comparators
+                else "no_mapped_locality_evidence"
+            ),
             provenance_posture="tracked_species_locality_summaries",
             popup_contract=(
                 "Species",
@@ -118,7 +136,9 @@ def _build_atlas_layers(
                 "Warning",
             ),
             rationale=(
-                "Comparator species remain distinct from domesticated-core support even when mapped as localities.",
+                "Comparator species remain distinct from domesticated-core support when mapped as localities."
+                if mapped_comparators
+                else "No comparator locality rows are admitted to this layer.",
             ),
         ),
         AtlasEvidenceLayer(

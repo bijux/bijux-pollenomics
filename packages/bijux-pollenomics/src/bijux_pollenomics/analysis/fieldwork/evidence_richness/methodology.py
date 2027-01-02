@@ -139,8 +139,13 @@ def _build_methodology(
             "pollen_counting_rule": (
                 "Nearby pollen lake counts use distinct SVAR IDs with unique direct-proximity matches, "
                 "exclude the candidate lake itself and omit unmatched or ambiguous ownership; "
-                "direct pollen records remain separate. Direct and nearby pollen form one "
-                "evidence family."
+                "record and distinct owner counts are reported separately for dated and "
+                "human-overlapping pollen. A record is a projected pollen context point, "
+                "identified by source, record ID and coordinates; it may represent multiple "
+                "underlying datasets or windows. The existing "
+                "score uses the legacy record-based "
+                "chronology and overlap fields; reporting the distinct lake counts does not "
+                "change its weights. Direct and nearby pollen form one evidence family."
             ),
             "temporal_alignment_rule": (
                 "Neotoma pollen and SEAD archaeology remain lake-anchored context "
@@ -214,6 +219,15 @@ def _build_methodology(
             "a display anchor without establishing lake or core identity."
         ),
         **score_declaration,
+        "pollen_counting_rule": (
+            "Nearby record counts refer to projected pollen context records associated with "
+            "neighboring lake candidates. Lake counts refer to those candidates, "
+            "not independently qualified SVAR water bodies. The existing score "
+            "uses candidate counts for chronology and human overlap. A context record "
+            "is a projected source, record ID and coordinate and can represent multiple "
+            "datasets or windows; the separately "
+            "reported record counts do not change its weights."
+        ),
         "identity_diagnostics": {
             "source_position_note_rule": _SOURCE_POSITION_NOTE_RULE,
             "coordinate_spread_flag_km": _COORDINATE_SPREAD_FLAG_KM,

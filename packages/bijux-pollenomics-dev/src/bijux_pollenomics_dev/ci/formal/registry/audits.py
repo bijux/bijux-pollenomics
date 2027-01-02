@@ -18,6 +18,36 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/FiniteSensitivityAudit.lean",
+        "Pollenomics.FiniteSensitivity.finite_change_bound",
+        "finite-sensitivity-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/ReciprocalChordMarginAudit.lean",
+        "Pollenomics.FiniteSensitivity.reciprocal_chord_margin",
+        "reciprocal-chord-margin-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/SharedCalibrationAudit.lean",
+        "Pollenomics.SharedCalibration.equal_shared_error_cancels",
+        "shared-calibration-cancellation-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/Validation/TrainingReuseAudit.lean",
+        "Pollenomics.Validation.Reuse.training_error_zero",
+        "training-reuse-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/Validation/IndependentReuseAudit.lean",
+        "Pollenomics.Validation.Reuse.independent_fair_error_count",
+        "independent-reuse-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/Validation/BinarySquaredErrorAudit.lean",
+        "Pollenomics.Validation.Reuse.binary_squared_error",
+        "binary-squared-error-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/ChronologyWarpAudit.lean",
         "Pollenomics.ChronologyWarp.depth_reading_invariant",
         "chronology-warp-invariance-axioms.txt",
@@ -826,6 +856,11 @@ AUDITS = (
         "Tests/Time/FiniteMomentAudit.lean",
         "Pollenomics.FiniteMoment.checked_finite_below_95",
         "finite-moment-checked-axioms.txt",
+    ),
+    Audit(
+        "Tests/Time/FiniteAffinePoolingAudit.lean",
+        "Pollenomics.FiniteAffinePooling.weighted_affine",
+        "finite-affine-pooling-axioms.txt",
     ),
     Audit(
         "Tests/Time/FiniteMomentCenteredAudit.lean",

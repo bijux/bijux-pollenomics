@@ -75,6 +75,7 @@ async function detailTabsForFeature(feature){
 function renderLoadedMapState(){visiblePointEntries=selectedEntries.map(row=>({...row,feature:{...row.feature}}));renderFocusCard();syncHashState()}
 function renderFocusCard(){focusCard.hidden=!focusState||!visiblePointEntryForFocus()}
 function renderFocusDetail(){syncHashState()}
+function sourceInspectionPending(){return false}
 function atlasSelectionHashParams(){const params=new URLSearchParams({basemap:'none'});const selected=pointFocusHashState();writeSourceRecordFocusHash(params,selected.focus,selected.tab);return params}
 function featureCoordinatePair(feature){return feature}
 function coordinateLabel(){return '55, 13'}

@@ -13,7 +13,11 @@ from .materialization import _write_json, _write_sead_evidence_fixture
 
 
 def write_sead_projection_fixture(
-    root: Path, *, observation_entity_id: str = "sead-analysis-entity:90"
+    root: Path,
+    *,
+    observation_entity_id: str = "sead-analysis-entity:90",
+    value_owned_dimension: bool = False,
+    omit_available_dataset: bool = False,
 ) -> tuple[str, str]:
     run_id = SEAD_GOVERNED_EVIDENCE_RUN_ID
     build_id = "sha256:" + "c" * 64
@@ -189,6 +193,8 @@ def write_sead_projection_fixture(
         parent_admission_sha256=parent_admission_sha256,
         claim=claim,
         observation_entity_id=observation_entity_id,
+        value_owned_dimension=value_owned_dimension,
+        omit_available_dataset=omit_available_dataset,
     )
     features = []
     for site_id, country in countries:

@@ -59,11 +59,11 @@ def _group_rows_by_species_and_scope(
 
 
 def _features_have_time_filter(features: Iterable[dict[str, object]]) -> bool:
+    # Sample-owned intervals, not the contextual locality hull, enable filtering.
+    from ...map_document.temporal_admission import feature_temporal_admission
+
     return any(
-        feature.get("time_start_bp") is not None
-        or feature.get("time_end_bp") is not None
-        or feature.get("time_mean_bp") is not None
-        for feature in features
+        feature_temporal_admission(feature)[0] == "admitted" for feature in features
     )
 
 

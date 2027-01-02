@@ -13,6 +13,7 @@ from .models import (
     _SVAR_AGGREGATE_RADIUS_WEIGHTS,
     LakeEvidenceBandScore,
     LakeEvidenceCandidate,
+    LakeEvidenceSourceAnchor,
     _DensityCell,
     _PointEvidence,
 )
@@ -22,6 +23,58 @@ from .temporal import (
 )
 
 __all__ = []
+
+
+def _distinct_owned_pollen_records(
+    points: Sequence[tuple[str, ContextPointRecord | LakeEvidenceSourceAnchor]],
+) -> tuple[tuple[str, ContextPointRecord | LakeEvidenceSourceAnchor], ...]:
+    """Count projected source points once, refusing conflicting copies or owners.
+
+    A source identifier can occur at multiple coordinates in the supplied
+    projection. The coordinate distinguishes those point representations; it
+    does not establish that they are distinct physical samples or basins.
+    """
+    records: dict[
+        tuple[str, str, float, float],
+        tuple[str, ContextPointRecord | LakeEvidenceSourceAnchor],
+    ] = {}
+    for owner, point in points:
+        if isinstance(point, ContextPointRecord):
+            identity = (point.layer_key, point.record_id)
+        else:
+            identity = (point.source_layer_key, point.source_record)
+        if any(
+            not isinstance(value, str) or not value.strip()
+            for value in (owner, *identity)
+        ):
+            raise ValueError("Pollen record and lake ownership require identities")
+        key = (*identity, point.latitude, point.longitude)
+        previous = records.get(key)
+        if previous is not None and previous != (owner, point):
+            raise ValueError("Conflicting source record or pollen lake ownership")
+        records[key] = (owner, point)
+    return tuple(records.values())
+
+
+def _validate_pollen_ownership(
+    candidates: Sequence[LakeEvidenceCandidate],
+    pollen_points: Sequence[ContextPointRecord] | None,
+    pollen_lake_owners: Sequence[tuple[str, ContextPointRecord]] | None,
+) -> None:
+    if pollen_points is None:
+        _distinct_owned_pollen_records(
+            tuple(
+                (other.lake_token, point)
+                for other in candidates
+                for point in other.supporting_source_points
+            )
+        )
+    else:
+        if pollen_points and pollen_lake_owners is None:
+            raise ValueError(
+                "Qualified pollen lake ownership is required for SVAR scoring"
+            )
+        _distinct_owned_pollen_records(pollen_lake_owners or ())
 
 
 def _build_raw_band_metrics(
@@ -35,7 +88,10 @@ def _build_raw_band_metrics(
     radius_km: int,
     pollen_points: Sequence[ContextPointRecord] | None = None,
     pollen_lake_owners: Sequence[tuple[str, ContextPointRecord]] | None = None,
+    ownership_validated: bool = False,
 ) -> dict[str, int]:
+    if not ownership_validated:
+        _validate_pollen_ownership(candidates, pollen_points, pollen_lake_owners)
     nearby_human_points = tuple(
         point
         for point in human_points
@@ -55,6 +111,13 @@ def _build_raw_band_metrics(
             and _distance_between_candidates(candidate, other) <= radius_km
         )
         nearby_pollen_lake_count = len(nearby_candidates)
+        owned_pollen_points: tuple[
+            tuple[str, ContextPointRecord | LakeEvidenceSourceAnchor], ...
+        ] = tuple(
+            (other.lake_token, point)
+            for other in nearby_candidates
+            for point in other.supporting_source_points
+        )
         time_aware_pollen_site_count = sum(
             other.time_aware_direct_pollen_records > 0 for other in nearby_candidates
         )
@@ -66,11 +129,7 @@ def _build_raw_band_metrics(
             for other in nearby_candidates
         )
     else:
-        if pollen_points and pollen_lake_owners is None:
-            raise ValueError(
-                "Qualified pollen lake ownership is required for SVAR scoring"
-            )
-        nearby_owned_points = tuple(
+        owned_pollen_points = tuple(
             (owner, point)
             for owner, point in (pollen_lake_owners or ())
             if owner != candidate.lake_registry_id
@@ -82,8 +141,8 @@ def _build_raw_band_metrics(
             )
             <= radius_km
         )
-        nearby_pollen_points = tuple(point for _, point in nearby_owned_points)
-        nearby_pollen_lake_count = len({owner for owner, _ in nearby_owned_points})
+        nearby_pollen_points = tuple(point for _, point in owned_pollen_points)
+        nearby_pollen_lake_count = len({owner for owner, _ in owned_pollen_points})
         time_aware_pollen_site_count = sum(
             1
             for point in nearby_pollen_points
@@ -94,6 +153,17 @@ def _build_raw_band_metrics(
             for point in nearby_pollen_points
             if _context_point_overlaps_any_human(point, nearby_human_points)
         )
+    distinct_points = _distinct_owned_pollen_records(owned_pollen_points)
+    dated_points = tuple(
+        (owner, point)
+        for owner, point in distinct_points
+        if _context_point_has_numeric_interval(point)
+    )
+    overlapping_points = tuple(
+        (owner, point)
+        for owner, point in distinct_points
+        if _context_point_overlaps_any_human(point, nearby_human_points)
+    )
     human_localities: set[tuple[str, str] | int] = set()
     human_sample_count = 0
     for point in nearby_human_points:
@@ -152,6 +222,13 @@ def _build_raw_band_metrics(
     )
     return {
         "nearby_pollen_lake_count": nearby_pollen_lake_count,
+        "nearby_pollen_record_count": len(distinct_points),
+        "time_aware_pollen_record_count": len(dated_points),
+        "time_aware_pollen_lake_count": len({owner for owner, _ in dated_points}),
+        "human_overlap_pollen_record_count": len(overlapping_points),
+        "human_overlap_pollen_lake_count": len(
+            {owner for owner, _ in overlapping_points}
+        ),
         "time_aware_pollen_site_count": time_aware_pollen_site_count,
         "human_overlap_pollen_site_count": human_overlap_pollen_site_count,
         "human_adna_locality_count": human_locality_count,

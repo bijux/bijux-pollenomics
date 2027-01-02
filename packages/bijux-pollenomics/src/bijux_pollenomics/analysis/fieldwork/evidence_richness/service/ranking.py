@@ -20,6 +20,7 @@ from ..scoring import (
     _band_score_for_radius,
     _build_band_maxima,
     _build_raw_band_metrics,
+    _validate_pollen_ownership,
 )
 from .signals import _build_band_score, _TotalScorePolicy
 
@@ -63,6 +64,7 @@ def _build_candidate_score_rows(
     tokens = [candidate.lake_token for candidate in candidates]
     if len(tokens) != len(set(tokens)):
         raise ValueError("Lake candidate owner tokens are duplicated")
+    _validate_pollen_ownership(candidates, pollen_points, pollen_lake_owners)
     raw_scores = {
         candidate.lake_token: {
             radius: _build_raw_band_metrics(
@@ -75,6 +77,7 @@ def _build_candidate_score_rows(
                 radius_km=radius,
                 pollen_points=pollen_points,
                 pollen_lake_owners=pollen_lake_owners,
+                ownership_validated=True,
             )
             for radius in radii_km
         }

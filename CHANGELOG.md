@@ -2,6 +2,29 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2920](https://github.com/bijux/bijux-pollenomics/pull/2920) — Preserve Nordic evidence and bound scientific uncertainty
+
+- [#2543](https://github.com/bijux/bijux-pollenomics/issues/2543) Compare nonlinear inversion before and after averaging complete chronology scenarios.
+- [#2572](https://github.com/bijux/bijux-pollenomics/issues/2572) Detect declared held-out outcome exposure through site aliases, ancestry and chronology.
+- [#2576](https://github.com/bijux/bijux-pollenomics/issues/2576) Bound sensitivity for a specified positive response and refuse unqualified parameter intervals.
+- [#2603](https://github.com/bijux/bijux-pollenomics/issues/2603) Derive conditional inverse rates and verify finite regularization controls.
+- [#2618](https://github.com/bijux/bijux-pollenomics/issues/2618) Quantify shared-calibration covariance and prior sensitivity under declared synthetic laws.
+- [#2629](https://github.com/bijux/bijux-pollenomics/issues/2629) Certify finite cultivation-front histories, introduction counts and newly occupied area.
+- [#2689](https://github.com/bijux/bijux-pollenomics/issues/2689) Check rotation identifiability and finite soil and climate histories under aggregate observations.
+- [#2791](https://github.com/bijux/bijux-pollenomics/issues/2791) Bound a fixed modeled target over whole-basin exclusions and joint states.
+- [#2874](https://github.com/bijux/bijux-pollenomics/issues/2874) Enclose modeled cover centroids and displacement under qualified metric coordinate assumptions.
+- [#2561](https://github.com/bijux/bijux-pollenomics/issues/2561) Bound geometry and receiver discrepancies for an exact finite transport fixture.
+- [#1201](https://github.com/bijux/bijux-pollenomics/issues/1201) Carry selected source-owned Nordic inputs through report generation; source selection and live verification remain.
+- [#1246](https://github.com/bijux/bijux-pollenomics/issues/1246) Admit compositions independently of summation order and check weighted-count operands; producer qualification remains.
+- [#1360](https://github.com/bijux/bijux-pollenomics/issues/1360) Keep locality coverage hulls separate from sample dates; historical source reconciliation remains.
+- [#1402](https://github.com/bijux/bijux-pollenomics/issues/1402) Bind value dimensions to observation sites and preserve available dataset semantics; source and endpoint reconciliation remain.
+- [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481) Withhold numeric bounds for source-owned relative periods; qualified publication remains.
+- [#1487](https://github.com/bijux/bijux-pollenomics/issues/1487) Carry held animal inputs into report trees with drift checks; full root-to-publication verification remains.
+- [#1496](https://github.com/bijux/bijux-pollenomics/issues/1496) Check retained archive roster ownership and a horse atlas witness; cross-project qualification remains.
+- [#1499](https://github.com/bijux/bijux-pollenomics/issues/1499) Preserve sample focus in atlas links and reject foreign sample IDs; search and source qualification remain.
+- [#1527](https://github.com/bijux/bijux-pollenomics/issues/1527) Report animal map layers only when mapped localities are present; retained-source and publication checks remain.
+- [#1530](https://github.com/bijux/bijux-pollenomics/issues/1530) Distinguish projected pollen records from lake candidates; retained-population and reader reconciliation remain.
+
 ### [#2919](https://github.com/bijux/bijux-pollenomics/pull/2919) — Qualify joint scientific observation and source support
 
 - [#2803](https://github.com/bijux/bijux-pollenomics/issues/2803) Bound settlement density under joint visibility, occupancy, size and preservation assumptions.

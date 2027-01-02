@@ -67,6 +67,22 @@ class AnimalAtlasEvidenceRow:
     sample_chronologies: tuple[AdnaSampleChronologySupport, ...] = ()
     sample_ids: tuple[str, ...] = ()
 
+    def public_chronology(self) -> dict[str, object]:
+        """Keep a locality hull as labeled context, not an analytical date."""
+        chronology: dict[str, object] = self.chronology.as_dict()
+        if self.chronology.precision_posture == "display_coverage_only":
+            label = self.chronology.original_text.strip()
+            if label and not label.casefold().startswith(
+                "sample coverage hull (display only):"
+            ):
+                chronology["original_text"] = (
+                    f"Sample coverage hull (display only): {label}"
+                )
+            chronology["time_start_bp"] = None
+            chronology["time_end_bp"] = None
+            chronology["time_mean_bp"] = None
+        return chronology
+
     def as_dict(self) -> dict[str, object]:
         return {
             "feature_id": self.feature_id,
@@ -94,7 +110,7 @@ class AnimalAtlasEvidenceRow:
             "coordinate_source_locator": self.coordinate_source_locator,
             "coordinate_supplementary_source": self.coordinate_supplementary_source,
             "coordinate_support_gap_note": self.coordinate_support_gap_note,
-            "chronology": self.chronology.as_dict(),
+            "chronology": self.public_chronology(),
             "sample_ids": list(self.sample_ids),
             "chronology_role": "locality_sample_coverage_hull",
             "sample_chronologies": [

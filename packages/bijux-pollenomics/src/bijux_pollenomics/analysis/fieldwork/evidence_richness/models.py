@@ -229,6 +229,11 @@ class LakeEvidenceBandScore:
     animal_signal: float
     archaeology_signal: float
     diversity_signal: float
+    nearby_pollen_record_count: int | None = None
+    time_aware_pollen_record_count: int | None = None
+    time_aware_pollen_lake_count: int | None = None
+    human_overlap_pollen_record_count: int | None = None
+    human_overlap_pollen_lake_count: int | None = None
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -236,6 +241,11 @@ class LakeEvidenceBandScore:
             "band_rank": self.band_rank,
             "total_score": self.total_score,
             "nearby_pollen_lake_count": self.nearby_pollen_lake_count,
+            "nearby_pollen_record_count": self.nearby_pollen_record_count,
+            "time_aware_pollen_record_count": self.time_aware_pollen_record_count,
+            "time_aware_pollen_lake_count": self.time_aware_pollen_lake_count,
+            "human_overlap_pollen_record_count": self.human_overlap_pollen_record_count,
+            "human_overlap_pollen_lake_count": self.human_overlap_pollen_lake_count,
             "time_aware_pollen_site_count": self.time_aware_pollen_site_count,
             "human_overlap_pollen_site_count": self.human_overlap_pollen_site_count,
             "human_adna_locality_count": self.human_adna_locality_count,

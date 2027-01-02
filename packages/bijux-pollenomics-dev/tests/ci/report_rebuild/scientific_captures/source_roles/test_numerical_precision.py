@@ -240,3 +240,37 @@ def test_pollen_deviance_basis_reconstructs_only_the_reviewed_metrics_source() -
     ):
         assert damaged != current
         assert source.pollen_deviance_profile_basis(damaged) is None
+
+
+def test_composition_admission_lineage_reconstructs_the_exact_predecessor() -> None:
+    """Only the pinned composition transition can cross the source boundary."""
+    from bijux_pollenomics.analysis.lra_validation import metrics
+
+    assert metrics.__file__ is not None
+    current = Path(metrics.__file__).read_bytes()
+    assert hashlib.sha256(current).hexdigest() == source._COMPOSITION_ADMISSION_SHA256
+    predecessor = current
+    for inserted, original in source._COMPOSITION_ADMISSION_SPANS:
+        assert predecessor.count(inserted) == 1
+        predecessor = predecessor.replace(inserted, original, 1)
+    assert (
+        hashlib.sha256(predecessor).hexdigest() == source._UNIT_DISTANCE_METRICS_SHA256
+    )
+    assert source.pollen_deviance_profile_basis(
+        current
+    ) == source.pollen_deviance_profile_basis(predecessor)
+    assert source.pollen_deviance_profile_basis(current) is not None
+    for inserted, _ in source._COMPOSITION_ADMISSION_SPANS:
+        damaged = current.replace(inserted, inserted + b"# altered\n", 1)
+        assert damaged != current
+        assert source.pollen_deviance_profile_basis(damaged) is None
+    assert source.pollen_deviance_profile_basis(current + b"\n") is None
+    marker = b"class CompositionAdmission:"
+    assert current.count(marker) == 1
+    assert (
+        source.pollen_deviance_profile_basis(
+            current.replace(marker, b"class CompositionAdmissionAltered:", 1)
+        )
+        is None
+    )
+    assert source.pollen_deviance_profile_basis(current.replace(marker, b"", 1)) is None

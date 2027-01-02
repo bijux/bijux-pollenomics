@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from bijux_pollenomics.adna.domain.models.vocabularies import (
     ADNA_APPROXIMATE_COORDINATE_CONFIDENCE,
 )
@@ -25,6 +27,7 @@ def _build_point_feature(
     )
     scope = row.animal_scope
     temporal_semantics = _temporal_semantics_for(row)
+    public_chronology = row.public_chronology()
     temporal_window_label = str(
         temporal_semantics.get("temporal_window_label", "")
     ).strip()
@@ -53,7 +56,7 @@ def _build_point_feature(
         {"label": "Paper DOI", "value": row.paper_doi},
         {"label": "Publication year", "value": row.publication_year},
         {"label": "Journal", "value": row.journal_title},
-        {"label": "Chronology", "value": row.chronology.original_text},
+        {"label": "Chronology", "value": str(public_chronology["original_text"])},
         {
             "label": "Chronology evidence class",
             "value": row.chronology.evidence_class.replace("_", " "),
@@ -160,17 +163,17 @@ def _build_point_feature(
         "media_links": [],
         "time_start_bp": None
         if temporal_semantics["comparability_posture"] == "refused"
-        else row.chronology.time_start_bp,
+        else public_chronology["time_start_bp"],
         "time_end_bp": None
         if temporal_semantics["comparability_posture"] == "refused"
-        else row.chronology.time_end_bp,
+        else public_chronology["time_end_bp"],
         "time_mean_bp": None
         if temporal_semantics["comparability_posture"] == "refused"
-        else row.chronology.time_mean_bp,
+        else public_chronology["time_mean_bp"],
         "time_year_bp": None
         if temporal_semantics["comparability_posture"] == "refused"
-        else row.chronology.time_mean_bp,
-        "time_label": row.chronology.original_text,
+        else public_chronology["time_mean_bp"],
+        "time_label": public_chronology["original_text"],
     }
 
 
@@ -218,7 +221,16 @@ def _warning_rows_for(
 
 
 def _temporal_semantics_for(row: AnimalAtlasEvidenceRow) -> dict[str, object]:
-    return row.chronology.as_temporal_semantics(
+    chronology = row.chronology
+    if chronology.precision_posture == "display_coverage_only":
+        chronology = replace(
+            chronology,
+            original_text=str(row.public_chronology()["original_text"]),
+            time_start_bp=None,
+            time_end_bp=None,
+            time_mean_bp=None,
+        )
+    return chronology.as_temporal_semantics(
         source_family="animal_adna",
         provenance_path=row.source_artifact_path,
         provenance_locator=row.source_locator,

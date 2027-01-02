@@ -127,15 +127,30 @@ def _candidate_popup_rows(
             "value": str(candidate.time_aware_direct_pollen_records),
         },
         {
-            "label": "20 km pollen with numeric chronology",
-            "value": str(band_20.time_aware_pollen_site_count)
+            "label": "20 km pollen context records with numeric chronology",
+            "value": str(band_20.time_aware_pollen_record_count)
             if band_20 is not None
+            and band_20.time_aware_pollen_record_count is not None
             else unavailable,
         },
         {
-            "label": "20 km pollen overlapping nearby human chronology",
-            "value": str(band_20.human_overlap_pollen_site_count)
+            "label": "20 km pollen lake candidates with numeric chronology",
+            "value": str(band_20.time_aware_pollen_lake_count)
+            if band_20 is not None and band_20.time_aware_pollen_lake_count is not None
+            else unavailable,
+        },
+        {
+            "label": "20 km pollen context records overlapping nearby human chronology",
+            "value": str(band_20.human_overlap_pollen_record_count)
             if band_20 is not None
+            and band_20.human_overlap_pollen_record_count is not None
+            else unavailable,
+        },
+        {
+            "label": "20 km pollen lake candidates overlapping nearby human chronology",
+            "value": str(band_20.human_overlap_pollen_lake_count)
+            if band_20 is not None
+            and band_20.human_overlap_pollen_lake_count is not None
             else unavailable,
         },
         {

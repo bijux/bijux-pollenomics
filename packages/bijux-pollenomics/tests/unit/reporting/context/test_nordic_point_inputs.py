@@ -310,7 +310,11 @@ def test_real_map_path_builds_and_records_held_point_layers(
             "properties": {
                 "layer_key": role,
                 "layer_label": role,
-                "record_id": role,
+                "record_id": (
+                    "1:synthetic"
+                    if role == "sweden-archaeology-site-discovery"
+                    else role
+                ),
                 "name": role,
                 "country": "Sweden",
                 "source_url": "https://example.invalid/source",

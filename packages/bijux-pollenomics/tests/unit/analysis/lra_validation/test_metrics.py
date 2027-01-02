@@ -2,7 +2,7 @@
 
 from decimal import Decimal, localcontext
 import json
-from math import inf, log, nextafter, sqrt
+from math import fsum, inf, isclose, log, nextafter, sqrt
 from typing import Any
 
 import pytest
@@ -14,8 +14,65 @@ from bijux_pollenomics.analysis.lra_validation import (
     score_vegetation,
 )
 from bijux_pollenomics.analysis.lra_validation.metrics import (
+    admit_composition,
+    hellinger_distance,
+)
+from bijux_pollenomics.analysis.lra_validation.metrics import (
     score_pollen as direct_score_pollen,
 )
+
+
+@pytest.mark.parametrize("large", [0.999999989, 0.999999991])
+def test_composition_admission_reports_signed_mass_independent_of_order(
+    large: float,
+) -> None:
+    values = [(f"small-{index}", 1e-9) for index in range(10)] + [("large", large)]
+    expected = fsum([*(value for _, value in values), -1.0])
+    for ordered in (values, values[::-1], values[::2] + values[1::2]):
+        with pytest.raises(ValidationRefusal, match="Signed mass residual") as exc:
+            admit_composition(dict(ordered))
+        assert exc.value.reason_code == "unclosed_composition"
+        assert float(str(exc.value).split("Signed mass residual: ")[1]) == expected
+    assert (expected > 0) == (large > 0.99999999)
+
+
+def test_composition_admission_exposes_residual_without_normalizing() -> None:
+    values = {"a": 0.5, "b": nextafter(0.5, inf)}
+    admitted = admit_composition(values)
+    assert admitted.fractions == values
+    assert admitted.mass_residual == fsum([*values.values(), -1.0])
+    assert admitted.mass_residual > 0
+
+
+def test_partial_observation_mass_refusal_is_order_independent() -> None:
+    observations = [(f"small-{index}", 1e-9) for index in range(10)]
+    observations += [("large", 0.999999991), ("unknown", None)]
+    predicted = {name: (1.0 if name == "large" else 0.0) for name, _ in observations}
+    for ordered in (observations, observations[::-1]):
+        with pytest.raises(ValidationRefusal) as exc:
+            score_vegetation(predicted, dict(ordered))
+        assert exc.value.reason_code == "invalid_composition"
+
+
+def test_historical_hellinger_keeps_source_admission_order() -> None:
+    values = [(f"small-{index}", 1e-9) for index in range(10)]
+    values.append(("large", 0.999999991))
+    for ordered in (values, values[::-1]):
+        supplied = dict(ordered)
+        if isclose(sum(supplied.values()), 1.0, rel_tol=0, abs_tol=1e-9):
+            assert (
+                hellinger_distance(
+                    supplied, supplied, arithmetic_profile="source-compatible-22c6e480"
+                )
+                == 0.0
+            )
+        else:
+            with pytest.raises(ValidationRefusal):
+                hellinger_distance(
+                    supplied, supplied, arithmetic_profile="source-compatible-22c6e480"
+                )
+        with pytest.raises(ValidationRefusal, match="Signed mass residual"):
+            hellinger_distance(supplied, supplied)
 
 
 def test_current_vegetation_and_pollen_scores_refuse_superunit_distances() -> None:

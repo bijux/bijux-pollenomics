@@ -12,15 +12,24 @@ from .models import ClaimIndex
 
 @dataclass(frozen=True)
 class HistoricalChronologyRequest:
-    """Select a historical boundary authority and pinned corrected lineage."""
+    """Select a pinned lineage and an explicit historical transition policy.
+
+    Source-bound relative transitions require the owner to recompute every
+    corrected claim from the governed acquisition using the historical calendar
+    policy. This does not establish permission to redistribute source fields or
+    qualify a release.
+    """
 
     country_authority_root: Path
     lineage_sha256: str
     allow_marked_relative_source: bool = False
+    allow_source_bound_relative: bool = False
 
     def __post_init__(self) -> None:
         if (
             type(self.allow_marked_relative_source) is not bool
+            or type(self.allow_source_bound_relative) is not bool
+            or (self.allow_marked_relative_source and self.allow_source_bound_relative)
             or not self.country_authority_root.is_absolute()
             or len(self.lineage_sha256) != 64
             or any(c not in "0123456789abcdef" for c in self.lineage_sha256)
