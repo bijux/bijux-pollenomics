@@ -6,13 +6,13 @@ import os
 from pathlib import Path
 from typing import TypedDict
 
-from ...adna.governance.audit_catalogs import (
-    build_public_animal_output_audit,
-    render_public_animal_output_audit_markdown,
-)
 from ...adna.governance.atlas_candidates.point_inputs import (
     AnimalPointInputs,
     capture_animal_point_inputs,
+)
+from ...adna.governance.audit_catalogs import (
+    build_public_animal_output_audit,
+    render_public_animal_output_audit_markdown,
 )
 from ..adna.foundation_outputs import publish_animal_foundation_outputs
 from ..adna.public_outputs import publish_public_animal_reporting_outputs
