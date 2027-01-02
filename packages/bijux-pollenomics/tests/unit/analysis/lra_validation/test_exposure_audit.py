@@ -3,6 +3,8 @@
 from fractions import Fraction
 from itertools import product
 
+import pytest
+
 from bijux_pollenomics.analysis.lra_validation.contracts import Fold
 from bijux_pollenomics.analysis.lra_validation.exposure_audit import (
     assessment_status,
@@ -30,6 +32,22 @@ def test_incomplete_physical_identity_refuses_independence() -> None:
     assert assessment_status(
         fold, ("train",), {"train": ()}, outcome_exposed=False, identity_complete=False
     ) == ("unresolved", "incomplete_identity_authority")
+
+
+@pytest.mark.parametrize("invalid", ["false", "true", 0, 1, [], {}])
+def test_invalid_exposure_and_identity_declarations_refuse(invalid: object) -> None:
+    fold = Fold("f", ("train",), ("test",), ("group:train",), ("group:test",))
+    arguments = (fold, ("train",), {"train": ()})
+    assert assessment_status(
+        *arguments,
+        outcome_exposed=invalid,
+        identity_complete=True,  # type: ignore[arg-type]
+    ) == ("unresolved", "invalid_outcome_exposure")
+    assert assessment_status(
+        *arguments,
+        outcome_exposed=False,
+        identity_complete=invalid,  # type: ignore[arg-type]
+    ) == ("unresolved", "invalid_identity_authority")
 
 
 def test_binary_training_and_independent_heldout_errors() -> None:

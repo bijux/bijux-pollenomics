@@ -28,6 +28,10 @@ def assessment_status(
     crosswalk, lineage graph and outcome-exposure assessment. It is not a test
     of statistical independence or proof that any source history is complete.
     """
+    if outcome_exposed is not None and type(outcome_exposed) is not bool:
+        return "unresolved", "invalid_outcome_exposure"
+    if type(identity_complete) is not bool:
+        return "unresolved", "invalid_identity_authority"
     if outcome_exposed is True:
         return "development-only", "prior_outcome_exposure"
     try:

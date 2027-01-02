@@ -33,6 +33,21 @@ AUDITS = (
         "shared-calibration-cancellation-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/Validation/TrainingReuseAudit.lean",
+        "Pollenomics.Validation.Reuse.training_error_zero",
+        "training-reuse-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/Validation/IndependentReuseAudit.lean",
+        "Pollenomics.Validation.Reuse.independent_fair_error_count",
+        "independent-reuse-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/Validation/BinarySquaredErrorAudit.lean",
+        "Pollenomics.Validation.Reuse.binary_squared_error",
+        "binary-squared-error-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/ChronologyWarpAudit.lean",
         "Pollenomics.ChronologyWarp.depth_reading_invariant",
         "chronology-warp-invariance-axioms.txt",
