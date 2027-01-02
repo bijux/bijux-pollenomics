@@ -18,6 +18,11 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/ChronologyWarpAudit.lean",
+        "Pollenomics.ChronologyWarp.depth_reading_invariant",
+        "chronology-warp-invariance-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/FusionWeightsAudit.lean",
         "Pollenomics.FusionWeights.shared_scale_lower",
         "fusion-weights-axioms.txt",
