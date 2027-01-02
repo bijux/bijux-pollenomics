@@ -79,3 +79,37 @@ def transformed_ramp_integral(points: tuple[Point, ...]) -> Q:
         ),
         Q(0),
     )
+
+
+def coupled_integral_bounds(
+    scenarios: tuple[tuple[tuple[Point, ...], Q, Q], ...],
+) -> tuple[Q, Q, int, int]:
+    """Optimize exact cover-time integrals over a retained paired scenario family."""
+    if not isinstance(scenarios, tuple) or not scenarios:
+        raise ValueError("a retained nonempty joint scenario family is required")
+    results: list[Q] = []
+    for scenario in scenarios:
+        if not isinstance(scenario, tuple) or len(scenario) != 3:
+            raise ValueError(
+                "each scenario must retain a clock, cover slope and endpoint"
+            )
+        points, slope, endpoint = scenario
+        validate_warp(points)
+        if (
+            type(slope) is not Q
+            or type(endpoint) is not Q
+            or slope < 0
+            or points[0] != (Q(0), Q(0))
+            or not 0 <= endpoint <= points[-1][0]
+            or slope * endpoint > 1
+        ):
+            raise ValueError("the paired physical ramp and endpoint are unsupported")
+        integral = Q(0)
+        for (x0, y0), (x1, y1) in zip(points, points[1:], strict=False):
+            if endpoint <= x0:
+                break
+            stop = min(endpoint, x1)
+            integral += slope * (stop * stop - x0 * x0) / 2 * (y1 - y0) / (x1 - x0)
+        results.append(integral)
+    low, high = min(results), max(results)
+    return low, high, results.index(low), results.index(high)

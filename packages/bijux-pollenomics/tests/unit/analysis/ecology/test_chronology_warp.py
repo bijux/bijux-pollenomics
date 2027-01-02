@@ -49,3 +49,21 @@ def test_refuses_unqualified_clocks_and_zero_age_derivative() -> None:
         calendar_rate_bounds(((F(1), F(0)),))
     with pytest.raises(ValueError):
         map_time(((F(0), F(0)), (F(2), F(2))), F(3))
+
+
+def test_coupled_cover_clock_and_endpoint_integrals() -> None:
+    from bijux_pollenomics.analysis.ecology.chronology_warp import (
+        coupled_integral_bounds,
+    )
+
+    identity = ((F(0), F(0)), (F(2), F(2)))
+    warp = ((F(0), F(0)), (F(1, 2), F(3, 4)), (F(1), F(1)), (F(2), F(2)))
+    scenarios = ((identity, F(1, 2), F(1)), (warp, F(1, 4), F(2)))
+    assert coupled_integral_bounds(scenarios) == (F(1, 4), F(15, 32), 0, 1)
+    # Cross-combining fields and endpoints would admit unsupported bounds.
+    assert coupled_integral_bounds(((identity, F(1, 4), F(1)),))[0] == F(1, 8)
+    assert coupled_integral_bounds(((warp, F(1, 2), F(2)),))[1] == F(15, 16)
+    assert coupled_integral_bounds(((identity, F(1, 2), F(1, 2)),))[0] == F(1, 16)
+    for invalid in ((), ((identity, F(1), F(2)),), ((identity, F(1), F(3)),)):
+        with pytest.raises(ValueError):
+            coupled_integral_bounds(invalid)

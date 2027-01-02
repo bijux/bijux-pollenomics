@@ -43,3 +43,15 @@ extrema independently would incorrectly enlarge it to [1/4,2]. Missing,
 zero or reversed age-depth derivatives are refused; neither those rates nor a
 hiatus duration are inferred from a source without independent evidence.
 See #2116 and #2554 for chronology-specific support and rate assumptions.
+
+For an explicit endpoint-uncertain joint family, use two complete scenarios:
+identity clock, cover x(t)=t/2 and depth endpoint 1; or the anchored warp above,
+cover x(t)=t/4 and depth endpoint 2. Their exact integrals are 1/4 and 15/32
+cover-years, so the finite family's sharp range is [1/4,15/32], attained by
+the first and second scenarios respectively. Both cover and clock slopes are
+paired with their own endpoint; the actual elapsed BP endpoints are 1 and 2.
+The checker integrates each segment only up to its scenario endpoint. Mixing
+marginals would admit 1/8 or 15/16, neither of which is in this two-scenario
+family. These are admissible controls, not a claim that a real core has either
+endpoint or rate. Empty families, nonphysical cover and endpoints outside the
+clock support are refused.
