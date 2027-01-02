@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 180" role="img" aria-labelledby="title desc">
+<title id="title">Synthetic finite frontier witnesses</title>
+<desc id="desc">Abstract cells, not a historical map. The objectives have different optimal witnesses.</desc>
+<rect width="480" height="180" fill="white"/>
+<g font-family="sans-serif" font-size="13" fill="#172b42">
+<text x="12" y="20">Synthetic cells; no historical inference</text>
+<text x="12" y="45">Minimum introductions: 0</text>
+<path d="M 100 65 H 380" fill="none" stroke="#788a9b"/>
+<circle cx="100" cy="65" r="17" fill="#366a91" stroke="#172b42"/>
+<text x="100" y="70" text-anchor="middle" fill="#ffffff">A</text>
+<circle cx="240" cy="65" r="17" fill="#366a91" stroke="#172b42"/>
+<text x="240" y="70" text-anchor="middle" fill="#ffffff">B</text>
+<circle cx="380" cy="65" r="17" fill="#366a91" stroke="#172b42"/>
+<text x="380" y="70" text-anchor="middle" fill="#ffffff">C</text>
+<text x="405" y="70">events: 0</text>
+<text x="12" y="115">Minimum new area: 1</text>
+<path d="M 100 135 H 380" fill="none" stroke="#788a9b"/>
+<circle cx="100" cy="135" r="17" fill="#366a91" stroke="#172b42"/>
+<text x="100" y="140" text-anchor="middle" fill="#ffffff">A</text>
+<circle cx="240" cy="135" r="17" fill="#ffffff" stroke="#172b42"/>
+<text x="240" y="140" text-anchor="middle" fill="#172b42">B</text>
+<circle cx="380" cy="135" r="17" fill="#366a91" stroke="#172b42"/>
+<text x="380" y="140" text-anchor="middle" fill="#ffffff">C</text>
+<text x="405" y="140">events: 1</text>
+</g>
+</svg>
