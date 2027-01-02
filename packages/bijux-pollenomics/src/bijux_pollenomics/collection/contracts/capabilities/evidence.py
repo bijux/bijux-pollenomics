@@ -142,8 +142,12 @@ def _valid_versioned_json(payload: Mapping[str, object]) -> bool:
     ):
         if count_key in payload and collection_key in payload:
             collection = payload[collection_key]
-            if not isinstance(collection, list) or payload[count_key] != len(
-                collection
+            count = payload[count_key]
+            if (
+                not isinstance(collection, list)
+                or type(count) is not int
+                or count < 0
+                or count != len(collection)
             ):
                 return False
     return True
