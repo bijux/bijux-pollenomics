@@ -1,6 +1,8 @@
 """Complete chronology realizations, source axes and probability accounting."""
 
+from collections.abc import Callable
 from fractions import Fraction as Q
+from typing import Any, cast
 
 import pytest
 
@@ -17,14 +19,21 @@ STATES = (
 )
 
 
-def compare(samples=SAMPLES, states=STATES, inverse=lambda x: (x[0] ** 2,)):
-    return compare_chronology_orders(
-        samples,
-        states,
-        taxon_axis=("x", "y"),
-        source="site",
-        window="target",
-        inverse=inverse,
+def compare(
+    samples: tuple[CountSample, ...] = SAMPLES,
+    states: tuple[ChronologyScenario, ...] = STATES,
+    inverse: Callable[[tuple[float, ...]], tuple[float, ...]] = lambda x: (x[0] ** 2,),
+) -> dict[str, Any]:
+    return cast(
+        dict[str, Any],
+        compare_chronology_orders(
+            samples,
+            states,
+            taxon_axis=("x", "y"),
+            source="site",
+            window="target",
+            inverse=inverse,
+        ),
     )
 
 
@@ -64,7 +73,7 @@ def test_missing_scenario_keeps_probability_and_never_renormalizes() -> None:
 
 
 def test_failed_inverse_keeps_the_scenario_mass() -> None:
-    def inverse(x):
+    def inverse(x: tuple[float, ...]) -> tuple[float, ...]:
         if x[0] == 1:
             raise ValueError("outside declared model domain")
         return (0.0,)
