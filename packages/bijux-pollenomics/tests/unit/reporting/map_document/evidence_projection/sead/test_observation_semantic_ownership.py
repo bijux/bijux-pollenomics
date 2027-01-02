@@ -82,6 +82,7 @@ def test_absent_unit_and_dataset_are_not_invented() -> None:
         source_unit_id=None,
         unit_status="not_exposed_by_relation",
     )
+    relations["dataset_semantic_by_id"].clear()
     observation["source_value"] = None
     observation["source_value_state"] = "source_null"
     _compact_sead_observation(observation, **relations)
@@ -233,3 +234,14 @@ def test_value_dimension_refuses_foreign_native_source_and_cross_site_owner() ->
     relations.dimension_by_id["other"] = deepcopy(original)
     with pytest.raises(ValueError, match="owner crosses governed sites"):
         _assign_owned_dimensions(relations, {"2": {"d"}, "3": {"other"}}, set())
+
+
+def test_available_entity_dataset_cannot_be_silently_withheld() -> None:
+    observation, relations = inputs()
+    observation["source_semantics"].update(
+        dataset_semantics_id=None, dataset_semantics_status="not_exposed_by_relation"
+    )
+    with pytest.raises(ValueError, match="available entity dataset semantics"):
+        _compact_sead_observation(observation, **relations)
+    relations["dataset_semantic_by_id"].clear()
+    _compact_sead_observation(observation, **relations)

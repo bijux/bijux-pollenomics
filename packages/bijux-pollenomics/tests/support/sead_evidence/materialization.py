@@ -184,6 +184,7 @@ def _write_sead_evidence_fixture(
     claim: dict[str, object],
     observation_entity_id: str,
     value_owned_dimension: bool = False,
+    omit_available_dataset: bool = False,
 ) -> str:
     claim_id = cast(str, claim["chronology_claim_id"])
     dimension_relation_id = "sead-dimension-relation:fixture"
@@ -262,6 +263,11 @@ def _write_sead_evidence_fixture(
             "build_id": build_id,
         },
     ]
+    if omit_available_dataset:
+        cast(dict[str, object], observations[0]["source_semantics"]).update(
+            dataset_semantics_id=None,
+            dataset_semantics_status="not_exposed_by_relation",
+        )
     entity_relations = [
         {
             "entity_relation_id": "sead-analysis-entity:90",

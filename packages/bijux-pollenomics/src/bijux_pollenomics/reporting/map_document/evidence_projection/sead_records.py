@@ -107,6 +107,14 @@ def _compact_sead_observation(
         raise ValueError("SEAD dataset semantics identity and status disagree")
     if dataset_id is not None and dataset_id not in dataset_semantic_by_id:
         raise ValueError("SEAD observation references unknown dataset semantics")
+    if dataset_id is None and entity.get("dataset_id") is not None:
+        entity_dataset = _identifier_text(
+            entity.get("dataset_id"), "SEAD entity dataset ID"
+        )
+        if f"sead-dataset:{entity_dataset}" in dataset_semantic_by_id:
+            raise ValueError(
+                "SEAD observation omits available entity dataset semantics"
+            )
     if dataset_id is not None:
         dataset_semantics = dataset_semantic_by_id[dataset_id]
         dataset = _mapping(dataset_semantics.get("dataset"), "SEAD source dataset")

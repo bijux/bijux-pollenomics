@@ -17,6 +17,7 @@ def write_sead_projection_fixture(
     *,
     observation_entity_id: str = "sead-analysis-entity:90",
     value_owned_dimension: bool = False,
+    omit_available_dataset: bool = False,
 ) -> tuple[str, str]:
     run_id = SEAD_GOVERNED_EVIDENCE_RUN_ID
     build_id = "sha256:" + "c" * 64
@@ -193,6 +194,7 @@ def write_sead_projection_fixture(
         claim=claim,
         observation_entity_id=observation_entity_id,
         value_owned_dimension=value_owned_dimension,
+        omit_available_dataset=omit_available_dataset,
     )
     features = []
     for site_id, country in countries:

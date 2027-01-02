@@ -424,3 +424,13 @@ def test_value_owned_dimension_reaches_its_observation_site(
         cast(dict[str, object], result.reconciliation["sources"])["sead"],
     )
     assert sead["projected_dimension_relation_count"] == 1
+
+
+def test_projection_rejects_withheld_available_dataset_relation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path.absolute()
+    _neotoma_fixture(root, monkeypatch)
+    install_sead_projection_fixture(root, monkeypatch, omit_available_dataset=True)
+    with pytest.raises(ValueError, match="available entity dataset semantics"):
+        build_map_evidence_projection(root, sead_projection_layers())
