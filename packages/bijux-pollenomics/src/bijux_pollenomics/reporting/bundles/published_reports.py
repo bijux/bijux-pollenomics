@@ -20,6 +20,7 @@ from ..adna.sample_chronology_context.captured_inputs import (
     AnimalChronologyInputs,
     capture_animal_chronology_inputs,
 )
+from ..context.nordic_point_inputs import NordicPointInputs
 from ..geography import (
     GeographicScope,
     PublishedGeographyPlan,
@@ -28,6 +29,7 @@ from ..geography import (
     render_geography_scope_registry_markdown,
     render_geography_subset_validation_markdown,
 )
+from ..map_document.evidence_projection import HistoricalChronologyRequest
 from ..map_document.source_resources import AtlasResourceCatalogueInput
 from ..models import CountryReport, MultiCountryMapReport, PublishedReportsReport
 from ..presentation import publish_report_portal
@@ -35,6 +37,7 @@ from ..review.repository_truth_outputs import publish_repository_truth_outputs
 from ..review.sustainability_outputs import (
     publish_repository_output_sustainability_review,
 )
+from .nordic_source_selection import validate_nordic_selection, verify_nordic_selection
 from .paths import (
     AtlasBundlePaths,
     build_country_bundle_paths,
@@ -46,6 +49,9 @@ __all__ = ["publish_published_reports_tree"]
 
 
 class _AnimalMapOptions(TypedDict, total=False):
+    nordic_point_inputs: NordicPointInputs
+    neotoma_manifest_sha256: str
+    historical_chronology: HistoricalChronologyRequest
     source_resource_catalogue: AtlasResourceCatalogueInput
     animal_point_inputs: AnimalPointInputs
     animal_chronology_inputs: AnimalChronologyInputs
@@ -127,8 +133,20 @@ def publish_published_reports_tree(
     source_resource_catalogue: AtlasResourceCatalogueInput | None = None,
     animal_point_inputs: AnimalPointInputs | None = None,
     animal_chronology_inputs: AnimalChronologyInputs | None = None,
+    nordic_point_inputs: NordicPointInputs | None = None,
+    neotoma_manifest_sha256: str | None = None,
+    historical_chronology: HistoricalChronologyRequest | None = None,
 ) -> PublishedReportsReport:
     """Publish the full report tree as one world surface plus derived regional and country views."""
+    for destination in (output_root, staging_output_root):
+        validate_nordic_selection(
+            context_root,
+            destination,
+            nordic_point_inputs,
+            neotoma_manifest_sha256,
+            historical_chronology,
+        )
+    verify_nordic_selection(context_root, nordic_point_inputs, historical_chronology)
     validate_animal_map_inputs(
         context_root, animal_point_inputs, animal_chronology_inputs
     )
@@ -151,6 +169,12 @@ def publish_published_reports_tree(
         map_options["animal_point_inputs"] = animal_point_inputs
     if animal_chronology_inputs is not None:
         map_options["animal_chronology_inputs"] = animal_chronology_inputs
+    if nordic_point_inputs is not None:
+        map_options["nordic_point_inputs"] = nordic_point_inputs
+    if neotoma_manifest_sha256 is not None:
+        map_options["neotoma_manifest_sha256"] = neotoma_manifest_sha256
+    if historical_chronology is not None:
+        map_options["historical_chronology"] = historical_chronology
     published_output_root = (
         Path(published_output_root)
         if published_output_root is not None
@@ -335,6 +359,7 @@ def publish_published_reports_tree(
     verify_animal_map_source(
         context_root, animal_point_inputs, animal_chronology_inputs
     )
+    verify_nordic_selection(context_root, nordic_point_inputs, historical_chronology)
     return generated_report
 
 
