@@ -72,7 +72,8 @@ def projected_tabs(root: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, obj
 def diagram_script() -> str:
     """Actual packaged decoder, chart and drawer functions; no chart replacement."""
     return (
-        template_block("const DETAIL_TAB_DEFINITIONS", "const DEFAULT_COUNTRIES")
+        template.SOURCE_RECORD_EXPORT_CONTROLLER
+        + template_block("const DETAIL_TAB_DEFINITIONS", "const DEFAULT_COUNTRIES")
         + template_block("function escapeHtml", "function normalizedMediaLinks")
         + template_block("function detailTableShape", "function renderFocusCard")
         + template_block("function createSourceDiagrams", "// Counts describe supplied")

@@ -7,6 +7,10 @@ from typing import Any, cast
 
 import pytest
 
+from bijux_pollenomics.reporting.map_document.template import (
+    SOURCE_RECORD_EXPORT_CONTROLLER,
+)
+
 from ...support import run_node_json, template_block
 
 ORIGINAL = (
@@ -23,7 +27,8 @@ def observe(action: str) -> dict[str, Any]:
     return cast(
         dict[str, Any],
         run_node_json(
-            template_block("function escapeHtml", "function normalizedMediaLinks")
+            SOURCE_RECORD_EXPORT_CONTROLLER
+            + template_block("function escapeHtml", "function normalizedMediaLinks")
             + template_block(
                 "const DETAIL_TABLE_INTERNAL_KEYS", "function renderDetailValue"
             )
