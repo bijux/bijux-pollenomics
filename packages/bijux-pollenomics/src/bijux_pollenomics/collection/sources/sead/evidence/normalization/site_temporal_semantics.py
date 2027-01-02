@@ -151,6 +151,14 @@ def temporal_row_uncertainty_notes(row: Mapping[str, object]) -> list[str]:
             values.append(qualifier)
     if row.get("low_is_uncertain") or row.get("high_is_uncertain"):
         values.append("Upstream range bound marked uncertain")
+    native_endpoints = row.get("source_endpoint_uncertainty")
+    if isinstance(native_endpoints, Mapping):
+        for key, label in (
+            ("low_is_uncertain", "Lower"),
+            ("high_is_uncertain", "Upper"),
+        ):
+            if native_endpoints.get(key) is None:
+                values.append(f"{label} endpoint uncertainty unspecified")
     parent = row.get("dating_parent")
     if isinstance(parent, Mapping):
         if parent.get("is_uncertain") is True:
