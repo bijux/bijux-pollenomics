@@ -1,5 +1,14 @@
 """Finite chronology alternatives run through the maintained LOVE operator."""
 
+from fractions import Fraction
+from types import SimpleNamespace
+
+import pandas as pd
+import pytest
+
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.temporal_pooling import (
+    chronology_scenarios,
+)
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.temporal_pooling.chronology_scenarios import (
     TAXA,
     compare_synthetic_chronology,
@@ -52,3 +61,22 @@ def test_full_love_chronology_comparison_and_existing_subwindow_case() -> None:
     assert any(
         row["pooled_cereal"] != row["averaged_cereal"] for row in subwindow["rows"]
     )
+
+
+def test_changed_love_output_axis_refuses_all_scenario_mass(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def changed_axis(*args: object, **kwargs: object) -> SimpleNamespace:
+        return SimpleNamespace(
+            cover={
+                "mean": pd.DataFrame(
+                    [[0.4, 0.6]], columns=["tree", "herb"], index=[700]
+                )
+            }
+        )
+
+    monkeypatch.setattr(chronology_scenarios, "run_love", changed_axis)
+    result = chronology_scenarios.compare_synthetic_chronology()["calculation"]
+    assert result["status"] == "unavailable"
+    assert result["refused_probability"] == Fraction(1)
+    assert {row["reason"] for row in result["refused"]} == {"inverse_refused"}

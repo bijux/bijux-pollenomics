@@ -92,6 +92,10 @@ def compare_synthetic_chronology() -> dict[str, Any]:
         data = local.copy(deep=True)
         data.loc[:, list(TAXA)] = [1000 * item for item in composition]
         cover = run_love(data, regional, parameters, rings, config).cover["mean"]
+        if tuple(cover.columns) != TAXA or tuple(
+            float(item) for item in cover.index
+        ) != tuple(float(item) for item in rings["mean"]):
+            raise ValueError("LOVE output taxon or ring axis differs")
         return tuple(
             float(item)
             for row in cover.itertuples(index=False, name=None)
