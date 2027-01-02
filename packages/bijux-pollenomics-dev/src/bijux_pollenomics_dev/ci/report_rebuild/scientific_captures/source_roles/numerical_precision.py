@@ -142,6 +142,210 @@ def score_pollen(
 )
 
 
+_COMPOSITION_ADMISSION_SHA256 = (
+    "192cc3bff608e9c889483aa97c42d471fc0803a35feee91f9930d67c150a5c8b"
+)
+_COMPOSITION_ADMISSION_SPANS: tuple[tuple[bytes, bytes], ...] = (
+    (
+        (
+            b"        return {field: getattr(self, field) for field in self.__dataclass_fields__}\n"
+            b"\n"
+            b"\n"
+            b"@dataclass(frozen=True)\n"
+            b"class CompositionAdmission:\n"
+            b'    """Validated fractions and their signed binary64 mass residual."""\n'
+            b"\n"
+            b"    fractions: dict[str, float]\n"
+            b"    mass_residual: float\n"
+            b"\n"
+            b"\n"
+            b"def admit_composition(\n"
+            b"    values: Mapping[str, float], *, historical_arithmetic: bool = False\n"
+            b") -> CompositionAdmission:\n"
+            b'    """Validate the declared axis without altering supplied fraction values.\n'
+            b"\n"
+            b"    The existing absolute tolerance is an admission policy, not a numerical\n"
+            b"    error bound for every producer. The residual includes subtraction of one in\n"
+            b"    the compensated sum; weighted producers still require their own qualification.\n"
+            b'    """\n'
+            b"    if not values:\n"
+            b"        raise ValidationRefusal(\n"
+            b'            "empty_composition", "Composition must name at least one taxon"\n'
+        ),
+        (
+            b"        return {field: getattr(self, field) for field in self.__dataclass_fields__}\n"
+            b"\n"
+            b"\n"
+            b"def closed_composition(values: Mapping[str, float]) -> dict[str, float]:\n"
+            b'    """Require named fractions with an explicit closed taxon denominator."""\n'
+            b"    if not values:\n"
+            b"        raise ValidationRefusal(\n"
+            b'            "empty_composition", "Composition must name at least one taxon"\n'
+        ),
+    ),
+    (
+        (
+            b"        raise ValidationRefusal(\n"
+            b'            "invalid_composition", "Negative or out-of-range fractions cannot be scored"\n'
+            b"        )\n"
+            b"    residual = fsum(chain(result.values(), (-1.0,)))\n"
+            b"    admitted = (\n"
+            b"        isclose(sum(result.values()), 1.0, rel_tol=0, abs_tol=1e-9)\n"
+            b"        if historical_arithmetic\n"
+            b"        else abs(residual) <= 1e-9\n"
+            b"    )\n"
+            b"    if not admitted:\n"
+            b"        raise ValidationRefusal(\n"
+            b'            "unclosed_composition",\n'
+            b'            "Fractions must sum to one without implicit renormalization. "\n'
+            b'            f"Signed mass residual: {residual:.17g}",\n'
+            b"        )\n"
+            b"    return CompositionAdmission(result, residual)\n"
+            b"\n"
+            b"\n"
+            b"def closed_composition(\n"
+            b"    values: Mapping[str, float], *, historical_arithmetic: bool = False\n"
+            b") -> dict[str, float]:\n"
+            b'    """Require named fractions with an explicit closed taxon denominator."""\n'
+            b"    return admit_composition(\n"
+            b"        values, historical_arithmetic=historical_arithmetic\n"
+            b"    ).fractions\n"
+            b"\n"
+            b"\n"
+            b"def _checked_unit_distance(\n"
+        ),
+        (
+            b"        raise ValidationRefusal(\n"
+            b'            "invalid_composition", "Negative or out-of-range fractions cannot be scored"\n'
+            b"        )\n"
+            b"    if not isclose(sum(result.values()), 1.0, rel_tol=0, abs_tol=1e-9):\n"
+            b"        raise ValidationRefusal(\n"
+            b'            "unclosed_composition",\n'
+            b'            "Fractions must sum to one without implicit renormalization",\n'
+            b"        )\n"
+            b"    return result\n"
+            b"\n"
+            b"\n"
+            b"def _checked_unit_distance(\n"
+        ),
+    ),
+    (
+        (
+            b'    """\n'
+            b'    if arithmetic_profile not in ("stable", "source-compatible-22c6e480"):\n'
+            b'        raise ValueError("Unknown Hellinger arithmetic profile")\n'
+            b'    historical = arithmetic_profile == "source-compatible-22c6e480"\n'
+            b"    prediction = closed_composition(predicted, historical_arithmetic=historical)\n"
+            b"    observation = closed_composition(observed, historical_arithmetic=historical)\n"
+            b"    if set(prediction) != set(observation):\n"
+            b"        raise ValidationRefusal(\n"
+            b'            "taxon_denominator_mismatch", "Hellinger taxon keys must match"\n'
+        ),
+        (
+            b'    """\n'
+            b'    if arithmetic_profile not in ("stable", "source-compatible-22c6e480"):\n'
+            b'        raise ValueError("Unknown Hellinger arithmetic profile")\n'
+            b"    prediction = closed_composition(predicted)\n"
+            b"    observation = closed_composition(observed)\n"
+            b"    if set(prediction) != set(observation):\n"
+            b"        raise ValidationRefusal(\n"
+            b'            "taxon_denominator_mismatch", "Hellinger taxon keys must match"\n'
+        ),
+    ),
+    (
+        (
+            b"    *,\n"
+            b"    historical_arithmetic: bool = False,\n"
+            b") -> CompositionScore:\n"
+            b"    prediction = closed_composition(\n"
+            b"        predicted, historical_arithmetic=historical_arithmetic\n"
+            b"    )\n"
+            b"    if set(prediction) != set(observed):\n"
+            b"        raise ValidationRefusal(\n"
+            b'            "taxon_denominator_mismatch",\n'
+        ),
+        (
+            b"    *,\n"
+            b"    historical_arithmetic: bool = False,\n"
+            b") -> CompositionScore:\n"
+            b"    prediction = closed_composition(predicted)\n"
+            b"    if set(prediction) != set(observed):\n"
+            b"        raise ValidationRefusal(\n"
+            b'            "taxon_denominator_mismatch",\n'
+        ),
+    ),
+    (
+        (
+            b"        for key, value in observed.items()\n"
+            b"        if value is not None\n"
+            b"    }\n"
+            b"    if any(value < 0 or value > 1 for value in present.values()) or (\n"
+            b"        sum(present.values()) > 1 + 1e-9\n"
+            b"        if historical_arithmetic\n"
+            b"        else fsum(chain(present.values(), (-1.0,))) > 1e-9\n"
+            b"    ):\n"
+            b"        raise ValidationRefusal(\n"
+            b'            "invalid_composition",\n'
+        ),
+        (
+            b"        for key, value in observed.items()\n"
+            b"        if value is not None\n"
+            b"    }\n"
+            b"    if (\n"
+            b"        any(value < 0 or value > 1 for value in present.values())\n"
+            b"        or sum(present.values()) > 1 + 1e-9\n"
+            b"    ):\n"
+            b"        raise ValidationRefusal(\n"
+            b'            "invalid_composition",\n'
+        ),
+    ),
+    (
+        (
+            b"            None,\n"
+            b"            None,\n"
+            b"        )\n"
+            b"    closed_composition(present, historical_arithmetic=historical_arithmetic)\n"
+            b"    errors = [prediction[key] - present[key] for key in sorted(prediction)]\n"
+            b"    n = len(errors)\n"
+            b"    mean_squared_error = sum(value * value for value in errors) / n\n"
+        ),
+        (
+            b"            None,\n"
+            b"            None,\n"
+            b"        )\n"
+            b"    closed_composition(present)\n"
+            b"    errors = [prediction[key] - present[key] for key in sorted(prediction)]\n"
+            b"    n = len(errors)\n"
+            b"    mean_squared_error = sum(value * value for value in errors) / n\n"
+        ),
+    ),
+    (
+        (
+            b'    """\n'
+            b'    if deviance_profile not in ("bounded-decimal", "source-compatible-f2c3fd6d"):\n'
+            b'        raise ValueError("Unknown pollen deviance arithmetic profile")\n'
+            b'    historical_arithmetic = deviance_profile == "source-compatible-f2c3fd6d"\n'
+            b"    prediction = closed_composition(\n"
+            b"        predicted, historical_arithmetic=historical_arithmetic\n"
+            b"    )\n"
+            b"    if set(prediction) != set(observed_counts):\n"
+            b"        raise ValidationRefusal(\n"
+            b'            "taxon_denominator_mismatch", "Pollen count keys must match predicted taxa"\n'
+        ),
+        (
+            b'    """\n'
+            b'    if deviance_profile not in ("bounded-decimal", "source-compatible-f2c3fd6d"):\n'
+            b'        raise ValueError("Unknown pollen deviance arithmetic profile")\n'
+            b"    prediction = closed_composition(predicted)\n"
+            b'    historical_arithmetic = deviance_profile == "source-compatible-f2c3fd6d"\n'
+            b"    if set(prediction) != set(observed_counts):\n"
+            b"        raise ValidationRefusal(\n"
+            b'            "taxon_denominator_mismatch", "Pollen count keys must match predicted taxa"\n'
+        ),
+    ),
+)
+
+
 _UNIT_DISTANCE_METRICS_SHA256 = (
     "461498f2a52e6f50046f181b8a4339d2d5c754421245c46df9b0ac181036c60a"
 )
@@ -381,7 +585,16 @@ def _unit_distance_basis(current: bytes) -> bytes | None:
 
 
 def pollen_deviance_profile_basis(current: bytes) -> bytes | None:
-    """Reverse the declared distance and deviance changes in order."""
+    """Reverse the pinned admission, distance and deviance changes in order."""
+    if b"class CompositionAdmission:" in current:
+        if hashlib.sha256(current).hexdigest() != _COMPOSITION_ADMISSION_SHA256:
+            return None
+        for inserted, original in _COMPOSITION_ADMISSION_SPANS:
+            if current.count(inserted) != 1:
+                return None
+            current = current.replace(inserted, original, 1)
+        if hashlib.sha256(current).hexdigest() != _UNIT_DISTANCE_METRICS_SHA256:
+            return None
     current_basis = _unit_distance_basis(current)
     if current_basis is None:
         return None
@@ -505,6 +718,13 @@ def validated_hellinger_precision_source(
         **(
             {"current_unit_distance_admission": "compensated_unit_interval_check"}
             if b"def _checked_unit_distance(" in current
+            else {}
+        ),
+        **(
+            {
+                "current_composition_admission": "compensated_mass_residual_with_explicit_historical_profile"
+            }
+            if b"class CompositionAdmission:" in current
             else {}
         ),
         "historical_native_software_equal_current_claimed": False,
