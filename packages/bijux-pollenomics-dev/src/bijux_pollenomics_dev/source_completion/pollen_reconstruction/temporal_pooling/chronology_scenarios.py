@@ -155,6 +155,8 @@ def compare_synthetic_chronology() -> dict[str, Any]:
             "sample-a": "synthetic-core-a",
             "sample-b": "synthetic-core-b",
         },
+        "love_age_label": 1.0,
+        "love_age_label_scope": "synthetic_placeholder_not_chronology_input",
         "sample_counts": tuple((sample.identity, sample.counts) for sample in samples),
         "regional_counts": {"herb": 400, "tree": 600},
         "parameters": parameters.to_dict(orient="records"),

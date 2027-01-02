@@ -36,7 +36,9 @@ background, parameters and two ring geometries. The LOVE entrypoint source
 SHA-256, assignments, age labels, count vectors and all output axes are
 included in the generated JSON. The mean-of-inversions and inversion-of-mean
 are actual separate LOVE calls; the printed differences are floating-point
-model outputs, not formal numerical enclosures.
+model outputs, not formal numerical enclosures. Synthetic ages select the
+window outside LOVE; each solver call receives the same placeholder age label
+`1.0`, not an observed or fitted age.
 
 One checked execution produced respective synthetic herb values `0.6894391615`
 and `0.6529756331` in the first ring, with a maximum absolute component

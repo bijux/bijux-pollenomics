@@ -29,6 +29,10 @@ def test_full_love_chronology_comparison_and_existing_subwindow_case() -> None:
     )
     assert len(report["love_entrypoint_source_sha256"]) == 64
     assert len(report["love_python_tree_sha256"]) == 64
+    assert report["love_age_label"] == 1.0
+    assert (
+        report["love_age_label_scope"] == "synthetic_placeholder_not_chronology_input"
+    )
     assert result["status"] == "computed"
     assert result["taxon_axis"] == TAXA
     assert result["state_denominators"] == (
