@@ -3,6 +3,9 @@
 This finite synthetic study measures dimensionless cover against forward time in
 arbitrary years; it contains no Swedish source or cultivation conclusion. A
 history is a continuous piecewise-linear function on explicitly dated knots.
+The chronology family is the singleton exact dating assignment shared by both
+example histories; it does not represent chronological uncertainty. The extra
+exact cover observation is the stated independent sampling constraint.
 For a positive threshold c₀ and duration d, an event has a closed start interval
 [s,s+d] wholly within one threshold-exceeding episode. Threshold equality counts.
 The consumer calculates every feasible start interval in every supplied history;
