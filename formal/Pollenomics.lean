@@ -131,6 +131,7 @@ import Pollenomics.Time.OptionalAgeExtrema
 import Pollenomics.Propagation.DeepestCardinality
 
 import Pollenomics.Time.FiniteMoment
+import Pollenomics.Time.FiniteAffinePooling
 
 import Pollenomics.Time.RationalBounds
 import Pollenomics.Time.RationalDepthBridge

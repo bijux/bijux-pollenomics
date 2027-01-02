@@ -828,6 +828,11 @@ AUDITS = (
         "finite-moment-checked-axioms.txt",
     ),
     Audit(
+        "Tests/Time/FiniteAffinePoolingAudit.lean",
+        "Pollenomics.FiniteAffinePooling.weighted_affine",
+        "finite-affine-pooling-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/FiniteMomentCenteredAudit.lean",
         "Pollenomics.FiniteMoment.centered",
         "finite-moment-centered-axioms.txt",
