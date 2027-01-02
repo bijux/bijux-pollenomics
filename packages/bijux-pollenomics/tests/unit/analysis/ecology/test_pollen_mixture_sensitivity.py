@@ -44,13 +44,18 @@ def test_modern_intrusion_extremes_and_source_age_validation() -> None:
     scenarios = (
         Mixture(F(1000), F(0), F(1), F(0), F(1, 4)),
         Mixture(F(1000), F(0), F(1), F(1), F(1, 4)),
+        Mixture(F(1000), F(0), F(0), F(1, 4), F(1, 4)),
     )
     result = mixture_bounds(
         F(1, 4), scenarios, source="modern_intrusion", max_fraction=F(1)
     )
     assert result is not None and (result.lower, result.upper) == (F(0), F(1))
+    zero = mixture_bounds(
+        F(1, 4), scenarios, source="modern_intrusion", max_fraction=F(0)
+    )
+    assert zero is not None and (zero.lower, zero.upper) == (F(1, 4), F(1, 4))
     assert (
-        mixture_bounds(F(1, 4), scenarios, source="modern_intrusion", max_fraction=F(0))
+        mixture_bounds(F(3, 4), scenarios, source="modern_intrusion", max_fraction=F(1))
         is None
     )
     with pytest.raises(ValueError, match="chronology"):

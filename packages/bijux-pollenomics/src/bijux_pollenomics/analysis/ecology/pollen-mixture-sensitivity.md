@@ -8,11 +8,21 @@ source at 2000 BP with (α,p,r)=(1/2,0,1/2) and the no-redeposition scenario
 contemporary bounds [0,1/4]. A separately justified α=0 leaves p=1/4. This is
 an exact two-scenario certificate, not a bound over all possible mixtures.
 
+| Site and sample | Sediment age (BP) | Contaminant age (BP) | Source role | α | Contemporary p | Contaminant r | y |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| SYN-SED-1 | 1000 | 2000 | older redeposition | 1/2 | 0 | 1/2 | 1/4 |
+| SYN-SED-1 | 1000 | 2000 | older source, unused | 0 | 1/4 | 1/2 | 1/4 |
+| SYN-SED-1 | 1000 | 0 | modern intrusion | 1 | 0 | 1/4 | 1/4 |
+| SYN-SED-1 | 1000 | 0 | modern intrusion | 1 | 1 | 1/4 | 1/4 |
+| SYN-SED-1 | 1000 | 0 | modern source, unused | 0 | 1/4 | 1/4 | 1/4 |
+
+These labels, ages and sample support are constructed examples. They have no
+qualified field source, dating uncertainty, sedimentology or use permissions.
+
 For the same synthetic sample, a source at 0 BP is younger modern intrusion.
 At α=1 the contaminant alone yields y=1/4 for both p=0 and p=1, so the
 contemporary composition is unidentified over the declared full endpoint
-family. At α=0 the synthetic α=1-only family is infeasible, not a claim that
-zero intrusion is impossible in another model. An incompatible observation
+family. At α=0 the retained no-intrusion scenario gives p=1/4. An incompatible observation
 also returns model–evidence conflict. Source-age checks distinguish pollen age
 from sediment age and refuse a source assigned the wrong orientation.
 
