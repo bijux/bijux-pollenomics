@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
+
 from bijux_pollenomics.reporting.map_document.template import (
     SOURCE_RECORD_EXPORT_CONTROLLER,
 )

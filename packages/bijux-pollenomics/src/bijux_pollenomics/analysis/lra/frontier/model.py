@@ -172,9 +172,7 @@ def _feasible_validated(problem: Problem, history: History) -> bool:
         for cell in problem.cells
         if cell.identity in active and active[cell.identity][0] > 0
     )
-    if problem.maximum_new_area is not None and area > problem.maximum_new_area:
-        return False
-    return True
+    return problem.maximum_new_area is None or area <= problem.maximum_new_area
 
 
 def feasible(problem: Problem, history: History) -> bool:

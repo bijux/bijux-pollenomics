@@ -24,6 +24,7 @@ from bijux_pollenomics.analysis.fieldwork.evidence_richness.temporal import (
 from bijux_pollenomics.reporting.adna.country_outputs.service import (
     build_selected_country_animal_output_bundle,
 )
+
 from .test_report.support import _locality, _svar_polygon_feature
 
 pytestmark = pytest.mark.generated_artifacts

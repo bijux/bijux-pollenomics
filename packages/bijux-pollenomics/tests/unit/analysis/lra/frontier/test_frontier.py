@@ -196,8 +196,8 @@ def test_checker_reconstructs_small_universes_with_distinct_conditions() -> None
 
 
 def test_synthetic_figure_reproduces_the_checked_objective_witnesses() -> None:
-    import json
     from importlib.resources import files
+    import json
     from xml.etree import ElementTree
 
     from bijux_pollenomics.analysis.lra.frontier.example import (

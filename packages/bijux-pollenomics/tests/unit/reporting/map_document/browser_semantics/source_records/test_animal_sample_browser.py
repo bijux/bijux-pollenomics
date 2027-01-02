@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-import json
 from copy import deepcopy
+import json
 from pathlib import Path
 
 import pytest
+
 from bijux_pollenomics.reporting.map_document import render
 from bijux_pollenomics.reporting.map_document.static_assets import (
     write_static_atlas_assets,
@@ -54,16 +55,16 @@ def test_packaged_search_and_revisit_open_the_same_sample(
     ]
     output = tmp_path / "atlas"
     output.mkdir()
-    arguments = dict(
-        title="Animal evidence",
-        version="retained-member",
-        generated_on="Retained fixture",
-        countries=("Denmark",),
-        policy=MAP_SCOPE_POLICIES["custom"],
-        point_layers=layers,
-        polygon_layers=[],
-        asset_base_path="_map_assets",
-    )
+    arguments = {
+        "title": "Animal evidence",
+        "version": "retained-member",
+        "generated_on": "Retained fixture",
+        "countries": ("Denmark",),
+        "policy": MAP_SCOPE_POLICIES["custom"],
+        "point_layers": layers,
+        "polygon_layers": [],
+        "asset_base_path": "_map_assets",
+    }
     if transport == "chunk":
         assets = write_static_atlas_assets(
             output,
