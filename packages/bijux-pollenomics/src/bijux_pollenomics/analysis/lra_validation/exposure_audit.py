@@ -6,8 +6,8 @@ the exposure history of any historical Pollenomics experiment.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Iterable, Mapping
+import json
 
 from .contracts import Fold, SiteRecord, ValidationRefusal
 from .splits import assert_allowed_inputs, grouped_leave_one_out
