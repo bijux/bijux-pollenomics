@@ -52,7 +52,7 @@ def sequence_witnesses(
     settlement_support: Interval,
     pollen_support: Interval,
 ) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """Return observation-compatible histories and those with settlement first.
+    """Return compatible histories and those with settlement strictly first.
 
     Times are on one forward calendar axis. The shared offset applies once to
     each dated proxy; the calibration label belongs to the whole history. A
@@ -92,5 +92,5 @@ def sequence_witnesses(
         and pollen_support[0] <= h.pollen + h.shared_offset <= pollen_support[1]
     )
     return tuple(h.identity for h in retained), tuple(
-        h.identity for h in retained if h.settlement <= h.pollen
+        h.identity for h in retained if h.settlement < h.pollen
     )

@@ -30,8 +30,9 @@ the observations therefore do not force that order. A third candidate with
 shared shift 4 lies outside the supports. The executable finite roster retains
 one calibration identity and one shared shift per complete history; separate
 shifts for the two proxies cannot be combined into a claimed joint witness.
-It returns both all observation-compatible histories and those satisfying the
-stated order, and returns empty sets for a model–evidence conflict. Times use
+A simultaneous event does not satisfy the strictly earlier settlement claim.
+The checker returns all compatible histories and those satisfying the strict
+order, and returns empty sets for a model–evidence conflict. Times use
 one abstract year scale and exact rational arithmetic.
 
 This is a synthetic sequence, not a qualified Swedish chronology. The

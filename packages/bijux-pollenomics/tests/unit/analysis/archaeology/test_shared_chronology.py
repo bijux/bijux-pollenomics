@@ -17,10 +17,11 @@ def test_common_forcing_can_produce_a_compatible_noncausal_sequence() -> None:
             "common-forcing", "shared-calibration", F(9), F(1), F(2), F(1)
         ),
         JointHistory("reversed", "shared-calibration", F(9), F(11), F(10), F(1)),
+        JointHistory("simultaneous", "shared-calibration", F(9), F(10), F(10), F(1)),
         JointHistory("outside-support", "other-calibration", F(9), F(10), F(11), F(4)),
     )
     retained, ordered = sequence_witnesses(histories, (F(11), F(12)), (F(11), F(12)))
-    assert retained == ("common-forcing", "reversed")
+    assert retained == ("common-forcing", "reversed", "simultaneous")
     assert ordered == ("common-forcing",)
     assert sequence_witnesses(histories, (F(15), F(15)), (F(15), F(15))) == ((), ())
 
