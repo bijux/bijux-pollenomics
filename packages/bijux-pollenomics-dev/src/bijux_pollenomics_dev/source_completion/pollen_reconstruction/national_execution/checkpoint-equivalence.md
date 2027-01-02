@@ -41,3 +41,12 @@ uses constructed source rows and is not a clean replay of a source-qualified
 Swedish cohort. Such a replay requires independently permitted and complete
 source material, qualified scientific configuration and the full #2884
 comparison; missing inputs remain missing rather than a passing result.
+
+Separately, the maintained host LRA cache keys a canonical request and engine
+identity and revalidates outputs on a hit. A synthetic controlled adapter uses
+the actual REVEALS engine to rerun a request when one taxon's PPE changes from
+4 to 5: the cache key and numerical reconstruction change, and the changed
+output agrees byte-for-byte with a fresh cache execution. Engine binding is
+supplied explicitly by the test; package installation discovery and historical
+data are not qualified by this control. This numerical path is separate from
+the native-depth worker's fixed configuration.
