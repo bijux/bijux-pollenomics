@@ -115,6 +115,11 @@ def reconcile_saved_supplement_inventory(data_root: Path) -> dict[str, object]:
             reviewed is not None
             and reviewed.get("recovery_status") == "confirmed_absent"
         )
+        # Recovery status is a claim about a source, not proof of local availability.
+        presence_claim = reviewed is not None and reviewed.get("recovery_status") in {
+            "archived_and_parseable",
+            "local_reference_staged_needs_repo_ingestion",
+        }
         rows.append(
             {
                 "paper_doi": doi,
@@ -125,9 +130,12 @@ def reconcile_saved_supplement_inventory(data_root: Path) -> dict[str, object]:
                 and not confirmed_absence,
                 "confirmed_no_supplements": confirmed_absence
                 and not by_doi[doi]
-                and not declared_paths,
+                and not declared_paths
+                and not presence_claim,
                 "absence_claim_with_supplement_records": confirmed_absence
                 and bool(by_doi[doi] or declared_paths),
+                "absence_claim_conflicts_presence_status": confirmed_absence
+                and presence_claim,
                 "available_artifact_ids": present_ids,
                 "unavailable_artifact_ids": sorted(unavailable[doi]),
                 "unavailable_declared_paths": sorted(
