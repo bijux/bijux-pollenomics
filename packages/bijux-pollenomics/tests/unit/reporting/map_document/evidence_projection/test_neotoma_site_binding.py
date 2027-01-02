@@ -342,7 +342,13 @@ def test_full_map_uses_bound_neotoma_projection(
     root = tmp_path / "data"
     pins = source_inputs(root)
     for role, member in POINTS.items():
-        native = "20" if role == "neotoma-pollen" else "synthetic"
+        native = (
+            "20"
+            if role == "neotoma-pollen"
+            else "1:synthetic"
+            if role == "sweden-archaeology-site-discovery"
+            else "synthetic"
+        )
         lon = 2.0 if wrong_point and role == "neotoma-pollen" else 1.0
         feature = {
             "type": "Feature",
@@ -369,13 +375,18 @@ def test_full_map_uses_bound_neotoma_projection(
     ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         for layer in layers:
             for feature in layer["features"]:
-                feature["record_id"] = "sead:site:synthetic"
+                feature["record_id"] = (
+                    "sead:site:1"
+                    if layer["key"] == "sweden-archaeology-site-discovery"
+                    else "sead:site:synthetic"
+                )
         return (
             [
                 {
-                    "record_id": "sead:site:synthetic",
+                    "record_id": identity,
                     "tabs": {key: {"status": "unavailable"} for key in DETAIL_TAB_KEYS},
                 }
+                for identity in ("sead:site:synthetic", "sead:site:1")
             ],
             {},
         )
