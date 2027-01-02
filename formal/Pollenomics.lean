@@ -1,4 +1,5 @@
 import Pollenomics.Statistics.ChronologyWarp
+import Pollenomics.Time.SharedCalibration
 import Pollenomics.Statistics.FusionWeights
 import Pollenomics.Statistics.FiniteDesignControls
 import Pollenomics.Statistics.DirichletMultinomialControls

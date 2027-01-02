@@ -28,6 +28,11 @@ AUDITS = (
         "reciprocal-chord-margin-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SharedCalibrationAudit.lean",
+        "Pollenomics.SharedCalibration.equal_shared_error_cancels",
+        "shared-calibration-cancellation-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/ChronologyWarpAudit.lean",
         "Pollenomics.ChronologyWarp.depth_reading_invariant",
         "chronology-warp-invariance-axioms.txt",
