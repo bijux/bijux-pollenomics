@@ -464,10 +464,16 @@ def _time_aware_ratio(points: Sequence[ContextPointRecord]) -> float:
     return round(time_aware / len(points), 4)
 
 
-def _context_point_has_numeric_interval(point: ContextPointRecord) -> bool:
+def _context_point_has_numeric_interval(
+    point: ContextPointRecord | LakeEvidenceSourceAnchor,
+) -> bool:
     return bool(
         occurrence_support_intervals(
-            source_layer_key=point.layer_key,
+            source_layer_key=(
+                point.layer_key
+                if isinstance(point, ContextPointRecord)
+                else point.source_layer_key
+            ),
             temporal_semantics=point.temporal_semantics,
             time_start_bp=point.time_start_bp,
             time_end_bp=point.time_end_bp,
