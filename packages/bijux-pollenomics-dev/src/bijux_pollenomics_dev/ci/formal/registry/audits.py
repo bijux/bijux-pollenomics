@@ -18,6 +18,21 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/ChronologyWarpAudit.lean",
+        "Pollenomics.ChronologyWarp.depth_reading_invariant",
+        "chronology-warp-invariance-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/FusionWeightsAudit.lean",
+        "Pollenomics.FusionWeights.shared_scale_lower",
+        "fusion-weights-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/FiniteDesignControlsAudit.lean",
+        "Pollenomics.FiniteDesignControls.two_cell_unbiased",
+        "finite-design-controls-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/DirichletMultinomialControlsAudit.lean",
         "Pollenomics.DirichletMultinomialControls.symmetric_variance",
         "dirichlet-multinomial-controls-axioms.txt",

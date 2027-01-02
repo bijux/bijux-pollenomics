@@ -15,8 +15,7 @@ def _run_identity(path: Path, read_json: Callable[[Path], Any]) -> dict[str, Any
     value = read_json(path)
     if not isinstance(value, dict):
         raise ValueError("Saved run manifest is invalid")
-    value.pop("generated_at_utc", None)
-    return value
+    return {key: item for key, item in value.items() if key != "generated_at_utc"}
 
 
 def _run_digest(identity: dict[str, Any]) -> str:

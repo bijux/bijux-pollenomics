@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import tempfile
 
@@ -433,3 +434,66 @@ def test_state_matrix_embeds_exact_capability_audit_cardinality() -> None:
     assert audit["source_count"] == payload["row_count"] == 11
     assert audit["dimension_count"] == 17
     assert audit["row_count"] == 187
+
+
+@pytest.mark.parametrize("count", [True, 1.0, "1", -1, None])
+def test_versioned_source_counts_require_exact_integer_identity(
+    tmp_path: Path, count: object
+) -> None:
+    repository_path = "data/adna/governance/source_library/project_registry.json"
+    root = tmp_path / "data"
+    registry = root / repository_path.removeprefix("data/")
+    registry.parent.mkdir(parents=True)
+
+    def present(value: object) -> bool:
+        registry.write_text(
+            json.dumps(
+                {
+                    "schema_version": "adna-source-library.v1",
+                    "row_count": value,
+                    "rows": [{"project_accession": "one"}],
+                }
+            ),
+            encoding="utf-8",
+        )
+        payload = build_source_capability_audit_payload(
+            root, coverage_metrics_by_source={}, source_blockers={}
+        )
+        row = next(
+            item
+            for item in _rows(payload["rows"])
+            if item["source_key"] == "animal_adna"
+            and item["dimension"] == "taxon_identity"
+        )
+        return repository_path in row["present_evidence_paths"]
+
+    assert present(1)
+    assert not present(count)
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        '{"schema_version":"adna-source-library.v1","row_count":2,"row_count":1,"rows":[{}]}',
+        '{"schema_version":"adna-source-library.v1","row_count":1,"rows":[{"id":"a","id":"b"}]}',
+        '{"schema_version":"adna-source-library.v1","row_count":1,"rows":[{"value":NaN}]}',
+        '{"schema_version":"adna-source-library.v1","row_count":1,"rows":[{"value":1e400}]}',
+    ],
+)
+def test_capability_audit_refuses_ambiguous_evidence_json(
+    tmp_path: Path, content: str
+) -> None:
+    repository_path = "data/adna/governance/source_library/project_registry.json"
+    root = tmp_path / "data"
+    registry = root / repository_path.removeprefix("data/")
+    registry.parent.mkdir(parents=True)
+    registry.write_text(content, encoding="utf-8")
+    payload = build_source_capability_audit_payload(
+        root, coverage_metrics_by_source={}, source_blockers={}
+    )
+    row = next(
+        item
+        for item in _rows(payload["rows"])
+        if item["source_key"] == "animal_adna" and item["dimension"] == "taxon_identity"
+    )
+    assert repository_path not in row["present_evidence_paths"]

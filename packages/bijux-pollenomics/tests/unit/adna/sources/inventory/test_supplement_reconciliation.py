@@ -130,3 +130,71 @@ def test_absence_and_recorded_supplement_claims_are_reported_without_epoch_infer
     assert row["absence_claim_with_supplement_records"] is True
     assert row["confirmed_no_supplements"] is False
     assert row["unavailable_artifact_ids"] == ["s1"]
+
+
+@pytest.mark.parametrize(
+    "status", ["archived_and_parseable", "local_reference_staged_needs_repo_ingestion"]
+)
+def test_conflicting_recovery_presence_does_not_confirm_absence(
+    tmp_path: Path, status: str
+) -> None:
+    registry = adna_source_library_root(tmp_path)
+    doi = "10.1234/conflicting"
+    _save(
+        registry,
+        "paper_registry.json",
+        [
+            {
+                "paper_doi": doi,
+                "supplementary_verification_status": "supplement_confirmed_absent",
+            }
+        ],
+    )
+    _save(
+        registry,
+        "supplement_recovery_audit.json",
+        [
+            {
+                "paper_doi": doi,
+                "recovery_status": status,
+            }
+        ],
+    )
+    _save(registry, "supplement_registry.json", [])
+    _save(registry, "source_artifact_index.json", [])
+    row = reconcile_saved_supplement_inventory(tmp_path)["rows"][0]
+    assert row["absence_claim_conflicts_presence_status"] is True
+    assert row["confirmed_no_supplements"] is False
+    assert row["absence_claim_with_supplement_records"] is False
+
+
+def test_unresolved_recovery_does_not_contradict_an_absence_claim(
+    tmp_path: Path,
+) -> None:
+    registry = adna_source_library_root(tmp_path)
+    doi = "10.1234/unresolved"
+    _save(
+        registry,
+        "paper_registry.json",
+        [
+            {
+                "paper_doi": doi,
+                "supplementary_verification_status": "supplement_confirmed_absent",
+            }
+        ],
+    )
+    _save(
+        registry,
+        "supplement_recovery_audit.json",
+        [
+            {
+                "paper_doi": doi,
+                "recovery_status": "not_found_yet",
+            }
+        ],
+    )
+    _save(registry, "supplement_registry.json", [])
+    _save(registry, "source_artifact_index.json", [])
+    row = reconcile_saved_supplement_inventory(tmp_path)["rows"][0]
+    assert row["absence_claim_conflicts_presence_status"] is False
+    assert row["confirmed_no_supplements"] is True

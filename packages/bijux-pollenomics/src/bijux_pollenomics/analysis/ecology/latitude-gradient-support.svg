@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120" role="img" aria-label="Synthetic south and north receiver support">
+<title>Two synthetic receiver supports</title>
+<line x1="40" y1="70" x2="280" y2="70" stroke="black"/>
+<circle cx="70" cy="70" r="6" fill="black"/><circle cx="250" cy="70" r="6" fill="black"/>
+<text x="42" y="100">south: −1</text><text x="218" y="100">north: +1</text>
+<text x="75" y="25">dimensionless latitude scores</text>
+</svg>

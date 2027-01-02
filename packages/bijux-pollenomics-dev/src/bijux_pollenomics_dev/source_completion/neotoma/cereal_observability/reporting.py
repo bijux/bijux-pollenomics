@@ -134,7 +134,7 @@ def reporting_state(
                 "reported_cell_conflicts_with_unmeasured_convention",
                 number,
             )
-            if number is not None
+            if present
             else result("not_measured", "source_convention_excludes_this_channel")
         )
     if reported_below_limit:

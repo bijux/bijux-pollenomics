@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 160" role="img" aria-label="Synthetic beta sensitivity to nuisance bounds">
+<title>Sharp synthetic beta bounds</title>
+<line x1="120" y1="25" x2="120" y2="130" stroke="black"/><text x="114" y="150">0</text>
+<line x1="165" y1="55" x2="195" y2="55" stroke="#146f43" stroke-width="6"/><text x="10" y="60">h=1/16</text><text x="220" y="60">[3/16, 5/16]</text>
+<line x1="90" y1="105" x2="270" y2="105" stroke="#8c3322" stroke-width="6"/><text x="10" y="110">h=3/8</text><text x="280" y="110">[−1/8, 5/8]</text>
+</svg>

@@ -82,7 +82,7 @@ def validate_reveals_child(
     child = read_json(child_path)
     if not isinstance(child, dict) or child.get("algorithm") != "REVEALS":
         raise ValueError("Paired REVEALS run identity is invalid")
-    child.pop("generated_at_utc", None)
+    child = {key: value for key, value in child.items() if key != "generated_at_utc"}
     encoded = json.dumps(
         child,
         sort_keys=True,

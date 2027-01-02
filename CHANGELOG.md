@@ -2,6 +2,29 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2918](https://github.com/bijux/bijux-pollenomics/pull/2918) — Certify chronology, sampling and evidence support
+
+- [#2621](https://github.com/bijux/bijux-pollenomics/issues/2621) Retain multimodal chronology and check marked observation-intensity weighting.
+- [#2668](https://github.com/bijux/bijux-pollenomics/issues/2668) Bound information in a declared clustered cemetery model and examine selection-dependent sampling.
+- [#2639](https://github.com/bijux/bijux-pollenomics/issues/2639) Certify exclusion and retain unresolved overlap for declared trajectory envelopes.
+- [#2609](https://github.com/bijux/bijux-pollenomics/issues/2609) Derive finite-design inclusion variance and state transport assumptions.
+- [#2688](https://github.com/bijux/bijux-pollenomics/issues/2688) Bound a regional gradient under a shared nuisance scale.
+- [#2610](https://github.com/bijux/bijux-pollenomics/issues/2610) Bound finite spatial fields and common-mask area under declared regularity.
+- [#2633](https://github.com/bijux/bijux-pollenomics/issues/2633) Bound fusion and temporal-contrast variance under stated covariance families.
+- [#2642](https://github.com/bijux/bijux-pollenomics/issues/2642) Check lower-star persistence and threshold topology under a finite field-error bound.
+- [#2583](https://github.com/bijux/bijux-pollenomics/issues/2583) Characterize chronology-warp symmetry, rates and oriented integrals.
+- [#2680](https://github.com/bijux/bijux-pollenomics/issues/2680) Characterize compositional mixture and local-fraction fibers.
+- [#1910](https://github.com/bijux/bijux-pollenomics/issues/1910) Round admitted decimal BP values exactly; source-specific chronology qualification remains.
+- [#1870](https://github.com/bijux/bijux-pollenomics/issues/1870) Refuse duplicate JSON members, non-finite values and non-integer capability counts; full source and stage reconciliation remains.
+- [#1496](https://github.com/bijux/bijux-pollenomics/issues/1496) Reject conflicting archive labels and malformed UTF-8; qualified sample ownership across sources remains.
+- [#2178](https://github.com/bijux/bijux-pollenomics/issues/2178) Retain one-pass footprint supports across validation and coverage; qualified Swedish geometries remain.
+- [#2119](https://github.com/bijux/bijux-pollenomics/issues/2119) Preserve malformed and null source cells as ambiguous rather than unmeasured; protocol and national assessment remain.
+- [#2134](https://github.com/bijux/bijux-pollenomics/issues/2134) Enforce single-draw source accounting and demonstrate shared-error effects; a source-qualified joint uncertainty ledger remains.
+- [#2136](https://github.com/bijux/bijux-pollenomics/issues/2136) Check pairwise design variance and a selection-dependent target counterexample; Swedish inclusion and attrition evidence remains.
+- [#2341](https://github.com/bijux/bijux-pollenomics/issues/2341) Use UTF-8 for Linux reference replay text; other replay paths and retained Linux/R comparison remain.
+- [#1872](https://github.com/bijux/bijux-pollenomics/issues/1872) Expose contradictory supplement absence and presence claims; capture epochs, source roles and reuse rights remain unresolved.
+- [#1927](https://github.com/bijux/bijux-pollenomics/issues/1927) Preserve reader-owned manifests in LOVE and REVEALS identity projections; producer-version-qualified defaults and route conformance remain.
+
 ### [#2917](https://github.com/bijux/bijux-pollenomics/pull/2917) — Certify conditional scientific models and evidence boundaries
 
 - [#2578](https://github.com/bijux/bijux-pollenomics/issues/2578) Check finite composition moments and declared-identity separation certificates.

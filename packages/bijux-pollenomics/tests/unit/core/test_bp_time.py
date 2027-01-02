@@ -125,3 +125,28 @@ def test_midpoint_is_exact_without_float_overflow(
     assert midpoint_bp_year(start, end) == expected
     assert midpoint_bp_year(end, start) == expected
     assert mean_bp_year_from_interval((start, end)) == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("9,007,199,254,740,993", 9007199254740993),
+        ("2.5000000000000001", 3),
+        ("2.4999999999999999", 2),
+        ("-2.5000000000000001", -3),
+        ("-2.4999999999999999", -2),
+        ("2.5", 2),
+        ("3.5", 4),
+    ],
+)
+def test_admitted_decimal_source_is_rounded_without_binary64_loss(
+    value: str, expected: int
+) -> None:
+    assert parse_numeric_bp_year(value) == expected
+
+
+def test_window_parser_preserves_large_source_endpoints() -> None:
+    assert parse_bp_window_label("9007199254740993-9007199254740995 BP") == (
+        9007199254740993,
+        9007199254740995,
+    )

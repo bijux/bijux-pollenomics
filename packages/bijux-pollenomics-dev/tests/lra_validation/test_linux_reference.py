@@ -5,7 +5,10 @@ from __future__ import annotations
 import csv
 from hashlib import sha256 as hash_bytes
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 from typing import Any
 
 import pytest
@@ -24,6 +27,36 @@ ROOT = next(
     for parent in Path(__file__).parents
     if (parent / "configs/pytest.ini").is_file()
 )
+
+
+def test_json_receipt_decodes_utf8_in_ascii_locale(tmp_path: Path) -> None:
+    receipt = tmp_path / "röster.json"
+    receipt.write_text('{"label":"Ängsmark"}\n', encoding="utf-8")
+    env = {
+        **os.environ,
+        "LC_ALL": "C",
+        "PYTHONUTF8": "0",
+        "PYTHONCOERCECLOCALE": "0",
+        "PYTHONPATH": os.pathsep.join(
+            str(ROOT / path)
+            for path in (
+                "packages/bijux-pollenomics/src",
+                "packages/bijux-pollenomics-dev/src",
+            )
+        ),
+    }
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; from pathlib import Path; "
+            "from bijux_pollenomics_dev.lra_validation.linux_reference import _json; "
+            "assert _json(Path(sys.argv[1]))['label'] == '\\u00c4ngsmark'",
+            str(receipt),
+        ],
+        env=env,
+        check=True,
+    )
 
 
 def test_container_uses_read_only_inputs_and_bounded_offline_execution(

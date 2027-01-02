@@ -1,0 +1,3 @@
+import Pollenomics.Statistics.FiniteDesignControls
+
+#print axioms Pollenomics.FiniteDesignControls.two_cell_unbiased
