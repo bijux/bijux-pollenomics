@@ -23,7 +23,11 @@ holds for `r<1/√2`, while equality is feasible at the boundary. Exact rational
 controls bracket this transition: at r=7/10 the lower margin is 1/100; at
 r=71/100 it is −41/10000, witnessed by both perturbations equal to 71/100.
 A strict-positive largest *attained* radius does not exist because the boundary
-is equality; its supremum is 1/√2. This is a sufficient model-defined
+is equality; its supremum is 1/√2. If the support or evidence constraints
+change with the radius, nesting can fail: a radius-1/2 roster with `(0,0)` and
+`(1/2,1/2)` has lower margin 1/4, whereas a radius-3/4 roster containing only
+`(0,0)` has lower margin 1/2. The second roster has discarded a feasible
+smaller-radius state, so it cannot be used to infer nested-family monotonicity. This is a sufficient model-defined
 precision target, not evidence that such precision can be achieved.
 
 For paired local and regional cover, let `R=1/2` and `L=1/2+q(t,0)` under
@@ -34,9 +38,17 @@ PPE family is restricted to `|t|≤1/2`, reversal is unreachable. These paired
 values are cover fractions on the same support; a local-to-regional ratio would
 be a different estimand.
 
-For a separate one-dimensional physical-departure model, let d be a
-nonnegative relative transport-discrepancy norm, with `0≤d≤5/4`, and let the
-coupled contrast be `(1−d²)/2`. The nearest nonpositive contrast occurs at
+For a separate physical-departure control, take a source interval x∈[0,1] km,
+a constant unit dimensionless source field and the unnormalized deposition
+operator `T_d f = ∫₀¹ (1+d x/(1 km)) f(x) dx/(1 km)`, for `0≤d≤5/4`.
+Its nonnegative dimensionless kernel is `K_d(x)=1+d x/(1 km)`, and the
+explicit relative kernel discrepancy is `d=||K_d−K_0||∞ / 1` on this same
+one-kilometre support. In the stated uniform input, `T_d 1=1+d/2`; the
+coupled synthetic reconstruction sets new cover to `1−[2(T_d1−T_01)]²/2`
+and old cover to 1/2. Both covers are feasible on this domain. Thus the
+modeled new-minus-old contrast is exactly `(1−d²)/2`. This operator is an
+explicit toy transport law, not a claim of a qualified atmospheric pollen
+kernel or a probability-conserving transfer. The nearest nonpositive contrast occurs at
 d=1 with an attaining witness. At zero departure it is 1/2, and a domain
 `[0,1/2]` contains no reversal. If instead the admitted set is the open family
 `1<d≤5/4`, the infimum of its distance to a negative contrast is 1 but is not

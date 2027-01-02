@@ -29,10 +29,17 @@ def local_regional_margin(calibration_delta: Q) -> Q:
     return national_change(calibration_delta, Q(0))
 
 
-def physical_change(relative_departure: Q) -> Q:
-    """Return the declared transport-departure contrast on a bounded domain."""
+def transport_response(relative_departure: Q) -> Q:
+    """Integrate the declared one-kilometre kernel against unit input."""
     if type(relative_departure) is not Q or not 0 <= relative_departure <= Q(5, 4):
         raise ValueError(
             "exact relative departure within the supported domain required"
         )
-    return (1 - relative_departure**2) / 2
+    return 1 + relative_departure / 2
+
+
+def physical_change(relative_departure: Q) -> Q:
+    """Return the coupled cover contrast for this explicit transport family."""
+    response = transport_response(relative_departure)
+    represented_norm = 2 * (response - 1)
+    return (1 - represented_norm**2) / 2

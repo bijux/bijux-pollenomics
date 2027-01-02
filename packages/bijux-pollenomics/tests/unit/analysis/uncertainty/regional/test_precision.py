@@ -9,6 +9,7 @@ from bijux_pollenomics.analysis.uncertainty.regional.precision import (
     national_change,
     physical_change,
     radius_bounds,
+    transport_response,
 )
 
 
@@ -29,8 +30,20 @@ def test_shared_ppe_and_physical_reversal_witnesses() -> None:
     assert local_regional_margin(Q(0)) == Q(1, 2)
     assert local_regional_margin(Q(1, 2)) == Q(3, 8)
     assert local_regional_margin(Q(1)) == 0
+    assert transport_response(Q(0)) == 1
+    assert transport_response(Q(1)) == Q(3, 2)
     assert physical_change(Q(0)) == Q(1, 2)
     assert physical_change(Q(1)) == 0
     assert physical_change(Q(5, 4)) == Q(-9, 32)
     with pytest.raises(ValueError, match="supported domain"):
         physical_change(Q(2))
+
+
+def test_changing_evidence_or_nonnested_families_need_not_nest_bounds() -> None:
+    smaller_family = (national_change(Q(0), Q(0)), national_change(Q(1, 2), Q(1, 2)))
+    larger_radius_but_changed_family = (national_change(Q(0), Q(0)),)
+    assert min(smaller_family) == Q(1, 4)
+    assert min(larger_radius_but_changed_family) == Q(1, 2)
+    assert physical_change(Q(101, 100)) < 0
+    assert physical_change(Q(1001, 1000)) < 0
+    assert abs(physical_change(Q(1001, 1000))) < abs(physical_change(Q(101, 100)))
