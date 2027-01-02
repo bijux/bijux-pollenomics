@@ -40,8 +40,23 @@ class CompositionScore:
         return {field: getattr(self, field) for field in self.__dataclass_fields__}
 
 
-def closed_composition(values: Mapping[str, float]) -> dict[str, float]:
-    """Require named fractions with an explicit closed taxon denominator."""
+@dataclass(frozen=True)
+class CompositionAdmission:
+    """Validated fractions and their signed binary64 mass residual."""
+
+    fractions: dict[str, float]
+    mass_residual: float
+
+
+def admit_composition(
+    values: Mapping[str, float], *, historical_arithmetic: bool = False
+) -> CompositionAdmission:
+    """Validate the declared axis without altering supplied fraction values.
+
+    The existing absolute tolerance is an admission policy, not a numerical
+    error bound for every producer. The residual includes subtraction of one in
+    the compensated sum; weighted producers still require their own qualification.
+    """
     if not values:
         raise ValidationRefusal(
             "empty_composition", "Composition must name at least one taxon"
@@ -53,12 +68,28 @@ def closed_composition(values: Mapping[str, float]) -> dict[str, float]:
         raise ValidationRefusal(
             "invalid_composition", "Negative or out-of-range fractions cannot be scored"
         )
-    if not isclose(sum(result.values()), 1.0, rel_tol=0, abs_tol=1e-9):
+    residual = fsum(chain(result.values(), (-1.0,)))
+    admitted = (
+        isclose(sum(result.values()), 1.0, rel_tol=0, abs_tol=1e-9)
+        if historical_arithmetic
+        else abs(residual) <= 1e-9
+    )
+    if not admitted:
         raise ValidationRefusal(
             "unclosed_composition",
-            "Fractions must sum to one without implicit renormalization",
+            "Fractions must sum to one without implicit renormalization. "
+            f"Signed mass residual: {residual:.17g}",
         )
-    return result
+    return CompositionAdmission(result, residual)
+
+
+def closed_composition(
+    values: Mapping[str, float], *, historical_arithmetic: bool = False
+) -> dict[str, float]:
+    """Require named fractions with an explicit closed taxon denominator."""
+    return admit_composition(
+        values, historical_arithmetic=historical_arithmetic
+    ).fractions
 
 
 def _checked_unit_distance(
@@ -96,8 +127,9 @@ def hellinger_distance(
     """
     if arithmetic_profile not in ("stable", "source-compatible-22c6e480"):
         raise ValueError("Unknown Hellinger arithmetic profile")
-    prediction = closed_composition(predicted)
-    observation = closed_composition(observed)
+    historical = arithmetic_profile == "source-compatible-22c6e480"
+    prediction = closed_composition(predicted, historical_arithmetic=historical)
+    observation = closed_composition(observed, historical_arithmetic=historical)
     if set(prediction) != set(observation):
         raise ValidationRefusal(
             "taxon_denominator_mismatch", "Hellinger taxon keys must match"
@@ -163,7 +195,9 @@ def _score(
     *,
     historical_arithmetic: bool = False,
 ) -> CompositionScore:
-    prediction = closed_composition(predicted)
+    prediction = closed_composition(
+        predicted, historical_arithmetic=historical_arithmetic
+    )
     if set(prediction) != set(observed):
         raise ValidationRefusal(
             "taxon_denominator_mismatch",
@@ -175,9 +209,10 @@ def _score(
         for key, value in observed.items()
         if value is not None
     }
-    if (
-        any(value < 0 or value > 1 for value in present.values())
-        or sum(present.values()) > 1 + 1e-9
+    if any(value < 0 or value > 1 for value in present.values()) or (
+        sum(present.values()) > 1 + 1e-9
+        if historical_arithmetic
+        else fsum(chain(present.values(), (-1.0,))) > 1e-9
     ):
         raise ValidationRefusal(
             "invalid_composition",
@@ -196,7 +231,7 @@ def _score(
             None,
             None,
         )
-    closed_composition(present)
+    closed_composition(present, historical_arithmetic=historical_arithmetic)
     errors = [prediction[key] - present[key] for key in sorted(prediction)]
     n = len(errors)
     mean_squared_error = sum(value * value for value in errors) / n
@@ -276,8 +311,10 @@ def score_pollen(
     """
     if deviance_profile not in ("bounded-decimal", "source-compatible-f2c3fd6d"):
         raise ValueError("Unknown pollen deviance arithmetic profile")
-    prediction = closed_composition(predicted)
     historical_arithmetic = deviance_profile == "source-compatible-f2c3fd6d"
+    prediction = closed_composition(
+        predicted, historical_arithmetic=historical_arithmetic
+    )
     if set(prediction) != set(observed_counts):
         raise ValidationRefusal(
             "taxon_denominator_mismatch", "Pollen count keys must match predicted taxa"
