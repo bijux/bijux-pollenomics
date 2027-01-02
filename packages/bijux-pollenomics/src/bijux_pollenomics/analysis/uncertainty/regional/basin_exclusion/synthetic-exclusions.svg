@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="180" viewBox="0 0 580 180" role="img" aria-label="Synthetic basin-exclusion bounds">
+<title>Conditional synthetic basin-exclusion bounds</title>
+<rect width="580" height="180" fill="white"/>
+<text x="20" y="25" font-family="sans-serif" font-size="16">Synthetic fixed-target lower bounds; not Swedish estimates</text>
+<line x1="300" x2="300" y1="40" y2="160" stroke="#444"/>
+<text x="20" y="65" font-family="sans-serif">No exclusion</text><rect x="300" y="50" width="90" height="18" fill="#356b93"/><text x="400" y="65" font-family="sans-serif">+1/5</text>
+<text x="20" y="95" font-family="sans-serif">Exclude basin A</text><rect x="210" y="80" width="90" height="18" fill="#a24936"/><text x="165" y="95" font-family="sans-serif">−1/5</text>
+<text x="20" y="125" font-family="sans-serif">Exclude basin B</text><rect x="300" y="110" width="90" height="18" fill="#356b93"/><text x="400" y="125" font-family="sans-serif">+1/5</text>
+<text x="20" y="155" font-family="sans-serif">Exclude basin C</text><rect x="300" y="140" width="90" height="18" fill="#356b93"/><text x="400" y="155" font-family="sans-serif">+1/5</text>
+</svg>
