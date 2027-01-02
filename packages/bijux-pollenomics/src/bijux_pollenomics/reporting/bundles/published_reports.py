@@ -4,13 +4,22 @@ from collections.abc import Callable
 import json
 import os
 from pathlib import Path
+from typing import TypedDict
 
 from ...adna.governance.audit_catalogs import (
     build_public_animal_output_audit,
     render_public_animal_output_audit_markdown,
 )
+from ...adna.governance.atlas_candidates.point_inputs import (
+    AnimalPointInputs,
+    capture_animal_point_inputs,
+)
 from ..adna.foundation_outputs import publish_animal_foundation_outputs
 from ..adna.public_outputs import publish_public_animal_reporting_outputs
+from ..adna.sample_chronology_context.captured_inputs import (
+    AnimalChronologyInputs,
+    capture_animal_chronology_inputs,
+)
 from ..geography import (
     GeographicScope,
     PublishedGeographyPlan,
@@ -36,6 +45,69 @@ from .report_partitions.planning import build_report_partition_plan
 __all__ = ["publish_published_reports_tree"]
 
 
+class _AnimalMapOptions(TypedDict, total=False):
+    source_resource_catalogue: AtlasResourceCatalogueInput
+    animal_point_inputs: AnimalPointInputs
+    animal_chronology_inputs: AnimalChronologyInputs
+
+
+def validate_animal_map_inputs(
+    context_root: Path | None,
+    animal_point_inputs: AnimalPointInputs | None,
+    animal_chronology_inputs: AnimalChronologyInputs | None,
+) -> None:
+    """Keep held animal map inputs bound to their selected context root."""
+    if animal_point_inputs is not None and (
+        type(animal_point_inputs) is not AnimalPointInputs
+        or context_root is None
+        or Path(context_root).absolute() != animal_point_inputs.context_root
+    ):
+        raise ValueError("animal point capture requires its bound context")
+    if animal_chronology_inputs is not None and (
+        type(animal_chronology_inputs) is not AnimalChronologyInputs
+        or context_root is None
+        or Path(context_root).absolute() != animal_chronology_inputs.context_root
+    ):
+        raise ValueError("animal chronology capture requires its bound context")
+
+
+def validate_animal_map_output(
+    context_root: Path | None,
+    output_root: Path,
+    animal_point_inputs: AnimalPointInputs | None,
+    animal_chronology_inputs: AnimalChronologyInputs | None,
+) -> None:
+    """Keep staged publication disjoint from the selected input tree."""
+    if animal_point_inputs is None and animal_chronology_inputs is None:
+        return
+    if context_root is None:
+        raise ValueError("animal map capture requires its bound context")
+    context = Path(context_root).resolve()
+    output = Path(output_root).resolve()
+    if (
+        output == context
+        or output.is_relative_to(context)
+        or context.is_relative_to(output)
+    ):
+        raise ValueError("animal map output overlaps the selected context")
+
+
+def verify_animal_map_source(
+    context_root: Path | None,
+    animal_point_inputs: AnimalPointInputs | None,
+    animal_chronology_inputs: AnimalChronologyInputs | None,
+) -> None:
+    """Refuse observable drift where sibling report outputs still read the root."""
+    if animal_point_inputs is not None:
+        assert context_root is not None
+        capture_animal_point_inputs(context_root, animal_point_inputs.expected_sha256)
+    if animal_chronology_inputs is not None:
+        assert context_root is not None
+        capture_animal_chronology_inputs(
+            context_root, animal_chronology_inputs.expected_sha256
+        )
+
+
 def publish_published_reports_tree(
     staging_output_root: Path,
     *,
@@ -53,8 +125,32 @@ def publish_published_reports_tree(
     slugify_fn: Callable[[str], str],
     write_summary_json_fn: Callable[[Path, dict[str, object]], None],
     source_resource_catalogue: AtlasResourceCatalogueInput | None = None,
+    animal_point_inputs: AnimalPointInputs | None = None,
+    animal_chronology_inputs: AnimalChronologyInputs | None = None,
 ) -> PublishedReportsReport:
     """Publish the full report tree as one world surface plus derived regional and country views."""
+    validate_animal_map_inputs(
+        context_root, animal_point_inputs, animal_chronology_inputs
+    )
+    validate_animal_map_output(
+        context_root, output_root, animal_point_inputs, animal_chronology_inputs
+    )
+    validate_animal_map_output(
+        context_root,
+        staging_output_root,
+        animal_point_inputs,
+        animal_chronology_inputs,
+    )
+    verify_animal_map_source(
+        context_root, animal_point_inputs, animal_chronology_inputs
+    )
+    map_options: _AnimalMapOptions = {}
+    if source_resource_catalogue is not None:
+        map_options["source_resource_catalogue"] = source_resource_catalogue
+    if animal_point_inputs is not None:
+        map_options["animal_point_inputs"] = animal_point_inputs
+    if animal_chronology_inputs is not None:
+        map_options["animal_chronology_inputs"] = animal_chronology_inputs
     published_output_root = (
         Path(published_output_root)
         if published_output_root is not None
@@ -88,11 +184,7 @@ def publish_published_reports_tree(
             *world_scope.output_dir_parts
         ),
         geography_scope=world_scope,
-        **(
-            {"source_resource_catalogue": source_resource_catalogue}
-            if source_resource_catalogue is not None
-            else {}
-        ),
+        **map_options,
     )
     scope_reports[world_scope.key] = map_report
 
@@ -110,11 +202,7 @@ def publish_published_reports_tree(
                 *scope.output_dir_parts
             ),
             geography_scope=scope,
-            **(
-                {"source_resource_catalogue": source_resource_catalogue}
-                if source_resource_catalogue is not None
-                else {}
-            ),
+            **map_options,
         )
         scope_reports[scope.key] = scope_report
         regional_output_dirs.append(scope_dir)
@@ -244,6 +332,9 @@ def publish_published_reports_tree(
     if enforce_release_gates and not bool(repository_claim_audit.get("overall_ok")):
         raise ValueError("Repository claim audit failed")
     scientific_artifacts.update(report_portal_artifacts)
+    verify_animal_map_source(
+        context_root, animal_point_inputs, animal_chronology_inputs
+    )
     return generated_report
 
 
