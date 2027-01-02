@@ -144,6 +144,11 @@ def _read_ncbi_sra_experiments(
         label = unescape(_HTML_TAG.sub("", match.group("label"))).strip()
         if not label:
             continue
+        previous = rows.get(accession)
+        if previous is not None and previous.source_native_sample_label != label:
+            raise ValueError(
+                f"archive experiment {accession} has conflicting source labels"
+            )
         rows[accession] = AdnaArchiveProjectSample(
             archive_native_sample_id="",
             archive_native_experiment_id=accession,

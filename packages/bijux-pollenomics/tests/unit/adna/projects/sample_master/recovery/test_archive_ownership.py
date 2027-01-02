@@ -133,3 +133,20 @@ def test_ncbi_fallback_remains_experiment_only_and_unverified(tmp_path: Path) ->
     assert rows[0].archive_native_sample_id == ""
     assert rows[0].source_native_identity_kind == "sequencing_experiment_accession"
     assert rows[0].sample_identity_resolution == "provisional"
+
+
+def test_ncbi_duplicate_experiment_label_conflicts_never_choose_by_order(
+    tmp_path: Path,
+) -> None:
+    project = "PRJEB30282"
+    first = '<a href="/sra/SRX123[accn]">Example A</a>'
+    second = '<a href="/sra/SRX123[accn]">Example B</a>'
+    _archive(tmp_path, project, first + first)
+    rows = build_project_sample_master_rows(tmp_path, project)
+    assert len(rows) == 1
+    assert rows[0].archive_native_experiment_id == "SRX123"
+    assert rows[0].sample_identity_resolution == "provisional"
+    for source in (first + second, second + first):
+        _archive(tmp_path, project, source)
+        with pytest.raises(ValueError, match="SRX123.*conflicting source labels"):
+            build_project_sample_master_rows(tmp_path, project)
