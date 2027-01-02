@@ -1,3 +1,4 @@
+import Pollenomics.Statistics.FusionWeights
 import Pollenomics.Statistics.FiniteDesignControls
 import Pollenomics.Statistics.DirichletMultinomialControls
 import Pollenomics.Statistics.OwnerOmissionControls

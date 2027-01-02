@@ -18,6 +18,11 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/FusionWeightsAudit.lean",
+        "Pollenomics.FusionWeights.shared_scale_lower",
+        "fusion-weights-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/FiniteDesignControlsAudit.lean",
         "Pollenomics.FiniteDesignControls.two_cell_unbiased",
         "finite-design-controls-axioms.txt",
