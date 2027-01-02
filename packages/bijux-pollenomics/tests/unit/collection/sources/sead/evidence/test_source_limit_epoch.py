@@ -7,6 +7,9 @@ import pytest
 from bijux_pollenomics.collection.sources.sead.evidence.claims import (
     build_sead_chronology_claim_bundle_from_snapshot,
 )
+from bijux_pollenomics.collection.sources.sead.evidence.normalization.site_temporal_semantics import (
+    temporal_row_uncertainty_notes,
+)
 from tests.unit.collection.sources.sead.acquisition.scoped.support import (
     _PostgrestFixture,
 )
@@ -345,6 +348,15 @@ def test_parent_date_roles_survive_projection_refresh_and_claim_admission(
         )
         for parent, child, _, _, _, low, high in examples
     ]
+    tables["tbl_analysis_dating_ranges"][1].update(
+        low_is_uncertain=None, high_is_uncertain=False
+    )
+    tables["tbl_analysis_dating_ranges"][2].update(
+        low_is_uncertain=True, high_is_uncertain=False
+    )
+    tables["tbl_analysis_dating_ranges"][4].update(
+        low_is_uncertain=False, high_is_uncertain=False
+    )
     if route == "captured":
         sites, _ = build_sead_site_rows_from_acquisition_tables(
             tables, include_dating_parent_context=True
@@ -366,6 +378,29 @@ def test_parent_date_roles_survive_projection_refresh_and_claim_admission(
         assert qualification["analysis_value"] == literal
         assert qualification["is_uncertain"] is uncertain
 
+    assert rows[964]["source_endpoint_uncertainty"] == {
+        "low_is_uncertain": None,
+        "high_is_uncertain": False,
+    }
+    assert rows[965]["source_endpoint_uncertainty"] == {
+        "low_is_uncertain": True,
+        "high_is_uncertain": False,
+    }
+    assert rows[967]["source_endpoint_uncertainty"] == {
+        "low_is_uncertain": False,
+        "high_is_uncertain": False,
+    }
+    assert "Lower endpoint uncertainty unspecified" in temporal_row_uncertainty_notes(
+        rows[964]
+    )
+    assert "Upstream range bound marked uncertain" in temporal_row_uncertainty_notes(
+        rows[965]
+    )
+    assert not any(
+        "endpoint uncertainty unspecified" in note
+        for note in temporal_row_uncertainty_notes(rows[967])
+    )
+
     assert [row["analysis_value_id"] for row in site["held_dating_parent_rows"]] == [
         70001
     ]
@@ -378,6 +413,11 @@ def test_parent_date_roles_survive_projection_refresh_and_claim_admission(
     assert rows[967]["time_start_bp"] == 250 and rows[967]["time_end_bp"] == 251
     assert rows[968]["time_start_bp"] == rows[968]["time_end_bp"] == 251
     groups = group_site_temporal_rows(site)
+    assert any(
+        "Lower endpoint uncertainty unspecified" in group["uncertainty_notes"]
+        and 964 in group["source_record_ids"]
+        for group in groups
+    )
     assert any(
         "Estimated felling year" in group["label"]
         and group["source_record_ids"] == (964,)
@@ -401,3 +441,9 @@ def test_parent_date_roles_survive_projection_refresh_and_claim_admission(
     )
     assert "unsuccessful_dendrochronology_suggestion" in rejected["reason_codes"]
     assert "dating_parent" not in original[0][0]["dating_range_rows"][0]
+    if route == "captured":
+        tables["tbl_analysis_dating_ranges"][1]["low_is_uncertain"] = "false"
+        with pytest.raises(ValueError, match="endpoint uncertainty"):
+            build_sead_site_rows_from_acquisition_tables(
+                tables, include_dating_parent_context=True
+            )

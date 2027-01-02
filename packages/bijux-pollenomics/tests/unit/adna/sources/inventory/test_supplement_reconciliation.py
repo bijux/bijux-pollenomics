@@ -20,6 +20,94 @@ def _save(root: Path, name: str, rows: list[dict[str, object]]) -> None:
     )
 
 
+@pytest.mark.parametrize(
+    "name,duplicate",
+    [
+        ("paper_registry.json", '{"paper_doi":"10/a","paper_doi":"10/b"}'),
+        (
+            "supplement_recovery_audit.json",
+            '{"paper_doi":"10/a","recovery_status":"confirmed_absent","recovery_status":"archived_and_parseable"}',
+        ),
+        (
+            "supplement_registry.json",
+            '{"artifact_id":"a","artifact_id":"b","paper_doi":"10/a"}',
+        ),
+        (
+            "source_artifact_index.json",
+            '{"artifact_id":"a","storage_path":"x","storage_path":"y"}',
+        ),
+    ],
+)
+def test_reconciliation_rejects_ambiguous_saved_owners(
+    tmp_path: Path, name: str, duplicate: str
+) -> None:
+    root = adna_source_library_root(tmp_path)
+    for other in (
+        "paper_registry.json",
+        "supplement_recovery_audit.json",
+        "supplement_registry.json",
+        "source_artifact_index.json",
+    ):
+        _save(root, other, [])
+    source = root / name
+    source.write_text(
+        '{"schema_version":"saved-fixture.v1","rows":[' + duplicate + "]}",
+        encoding="utf-8",
+    )
+    original = source.read_bytes()
+    with pytest.raises(ValueError, match="Duplicate saved inventory member"):
+        reconcile_saved_supplement_inventory(tmp_path)
+    assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize("count", [True, 0.0, "0", 1, -1, None])
+def test_reconciliation_refuses_invalid_saved_row_counts(
+    tmp_path: Path, count: object
+) -> None:
+    root = adna_source_library_root(tmp_path)
+    for name in (
+        "paper_registry.json",
+        "supplement_recovery_audit.json",
+        "supplement_registry.json",
+        "source_artifact_index.json",
+    ):
+        _save(root, name, [])
+    source = root / "supplement_recovery_audit.json"
+    source.write_text(
+        json.dumps(
+            {"schema_version": "saved-fixture.v1", "row_count": count, "rows": []}
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="row count differs"):
+        reconcile_saved_supplement_inventory(tmp_path)
+    source.write_text(
+        '{"schema_version":"saved-fixture.v1","row_count":0,"rows":[]}',
+        encoding="utf-8",
+    )
+    assert reconcile_saved_supplement_inventory(tmp_path)["recovery_doi_count"] == 0
+
+
+@pytest.mark.parametrize("number", ["NaN", "1e400"])
+def test_reconciliation_refuses_nonfinite_values_in_saved_inventory(
+    tmp_path: Path, number: str
+) -> None:
+    root = adna_source_library_root(tmp_path)
+    for name in (
+        "paper_registry.json",
+        "supplement_recovery_audit.json",
+        "supplement_registry.json",
+        "source_artifact_index.json",
+    ):
+        _save(root, name, [])
+    (root / "paper_registry.json").write_text(
+        '{"schema_version":"saved-fixture.v1","rows":[],"confidence":' + number + "}",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="Nonfinite saved inventory"):
+        reconcile_saved_supplement_inventory(tmp_path)
+
+
 def test_inventory_reconciles_roles_without_granting_completeness(
     tmp_path: Path,
 ) -> None:

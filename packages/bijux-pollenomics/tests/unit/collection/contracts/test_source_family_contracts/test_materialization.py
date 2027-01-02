@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -23,6 +24,111 @@ from bijux_pollenomics.collection.contracts.families import (
 )
 
 from .support import REPO_ROOT, _object, _rows
+
+
+@pytest.mark.parametrize("side", ["part", "manifest"])
+@pytest.mark.parametrize("invalid", [True, 1.0, "1"])
+def test_neotoma_capability_refuses_noninteger_owned_row_counts(
+    tmp_path: Path, side: str, invalid: object
+) -> None:
+    from bijux_pollenomics.collection.contracts.capabilities.evidence import (
+        _path_has_content,
+    )
+
+    part = tmp_path / "neotoma/relational/surfaces/sites/part-00001.json"
+    part.parent.mkdir(parents=True)
+    payload = {
+        "schema_version": "neotoma-relational-part.v1",
+        "source_family": "neotoma",
+        "surface": "sites",
+        "row_count": invalid if side == "part" else 1,
+        "rows": [{"site_id": "one"}],
+    }
+    body = json.dumps(payload).encode()
+    part.write_bytes(body)
+    entry = {
+        "path": "surfaces/sites/part-00001.json",
+        "row_count": invalid if side == "manifest" else 1,
+        "sha256": hashlib.sha256(body).hexdigest(),
+    }
+    manifest = part.parents[2] / "manifest.json"
+    manifest.write_text(
+        json.dumps({"surfaces": {"sites": {"parts": [entry]}}}), encoding="utf-8"
+    )
+    path = "data/neotoma/relational/surfaces/sites/part-00001.json"
+    assert not _path_has_content(part, path)
+
+
+def test_neotoma_capability_requires_unambiguous_manifest_owner(tmp_path: Path) -> None:
+    from bijux_pollenomics.collection.contracts.capabilities.evidence import (
+        _path_has_content,
+    )
+
+    part = tmp_path / "neotoma/relational/surfaces/sites/part-00001.json"
+    part.parent.mkdir(parents=True)
+    body = json.dumps(
+        {
+            "schema_version": "neotoma-relational-part.v1",
+            "source_family": "neotoma",
+            "surface": "sites",
+            "row_count": 1,
+            "rows": [{"site_id": "one"}],
+        }
+    ).encode()
+    part.write_bytes(body)
+    entry = {
+        "path": "surfaces/sites/part-00001.json",
+        "row_count": 1,
+        "sha256": hashlib.sha256(body).hexdigest(),
+    }
+    manifest = part.parents[2] / "manifest.json"
+    path = "data/neotoma/relational/surfaces/sites/part-00001.json"
+    manifest.write_text(
+        json.dumps({"surfaces": {"sites": {"parts": [entry]}}}), encoding="utf-8"
+    )
+    assert _path_has_content(part, path)
+    part.write_bytes(body + b" ")
+    assert not _path_has_content(part, path)
+    part.write_bytes(body)
+    manifest.write_text(
+        json.dumps({"surfaces": {"sites": {"parts": [entry, entry]}}}), encoding="utf-8"
+    )
+    assert not _path_has_content(part, path)
+    valid = json.dumps({"surfaces": {"sites": {"parts": [entry]}}})
+    manifest.write_text('{"surfaces":{},' + valid[1:], encoding="utf-8")
+    assert not _path_has_content(part, path)
+    manifest.write_text('{"diagnostic":NaN,' + valid[1:], encoding="utf-8")
+    assert not _path_has_content(part, path)
+
+
+@pytest.mark.parametrize("invalid", [True, 1.0, "1"])
+def test_neotoma_capability_manifest_requires_integer_part_count(
+    tmp_path: Path, invalid: object
+) -> None:
+    from bijux_pollenomics.collection.contracts.capabilities.evidence import (
+        _path_has_content,
+    )
+
+    root = tmp_path / "neotoma/relational"
+    root.mkdir(parents=True)
+    reconciliation = root / "reconciliation.json"
+    reconciliation.write_bytes(b"{}")
+    manifest = root / "manifest.json"
+    payload = {
+        "schema_version": "neotoma-relational-materialization-manifest.v1",
+        "source_family": "neotoma",
+        "reconciliation": {
+            "path": "reconciliation.json",
+            "sha256": hashlib.sha256(b"{}").hexdigest(),
+        },
+        "surfaces": {"sites": {"row_count": 1, "parts": [{}], "part_count": 1}},
+    }
+    manifest.write_text(json.dumps(payload), encoding="utf-8")
+    repository_path = "data/neotoma/relational/manifest.json"
+    assert _path_has_content(manifest, repository_path)
+    payload["surfaces"]["sites"]["part_count"] = invalid
+    manifest.write_text(json.dumps(payload), encoding="utf-8")
+    assert not _path_has_content(manifest, repository_path)
 
 
 def test_relative_and_absolute_data_roots_produce_identical_capability_audits(

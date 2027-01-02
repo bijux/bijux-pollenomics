@@ -54,7 +54,9 @@ def _path_has_content(path: Path, repository_path: str) -> bool:
     return False
 
 
-def _valid_json_evidence(path: Path, repository_path: str) -> bool:
+def _read_evidence_json(path: Path) -> object:
+    """Decode unambiguous finite JSON for both evidence and its owning manifest."""
+
     def unique_members(items: list[tuple[str, object]]) -> dict[str, object]:
         result: dict[str, object] = {}
         for key, value in items:
@@ -72,13 +74,17 @@ def _valid_json_evidence(path: Path, repository_path: str) -> bool:
     def invalid_constant(_text: str) -> None:
         raise ValueError("nonfinite JSON evidence constant")
 
+    return json.loads(
+        path.read_text(encoding="utf-8"),
+        object_pairs_hook=unique_members,
+        parse_float=finite_float,
+        parse_constant=invalid_constant,
+    )
+
+
+def _valid_json_evidence(path: Path, repository_path: str) -> bool:
     try:
-        payload = json.loads(
-            path.read_text(encoding="utf-8"),
-            object_pairs_hook=unique_members,
-            parse_float=finite_float,
-            parse_constant=invalid_constant,
-        )
+        payload = _read_evidence_json(path)
     except (OSError, UnicodeError, ValueError, RecursionError):
         return False
     if not isinstance(payload, dict):
@@ -198,30 +204,36 @@ def _valid_neotoma_part(path: Path, payload: Mapping[str, object]) -> bool:
         or payload.get("surface") != surface
         or not isinstance(rows, list)
         or not rows
-        or payload.get("row_count") != len(rows)
+        or _positive_int(payload.get("row_count")) != len(rows)
     ):
         return False
     manifest_path = path.parents[2] / "manifest.json"
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest = _read_evidence_json(manifest_path)
+        if not isinstance(manifest, dict):
+            return False
         surface_record = manifest["surfaces"][surface]
         relative_path = path.relative_to(path.parents[2]).as_posix()
-        part_record = next(
-            record
-            for record in surface_record["parts"]
-            if record.get("path") == relative_path
-        )
+        parts = surface_record["parts"]
+        if not isinstance(parts, list) or not all(
+            isinstance(record, dict) for record in parts
+        ):
+            return False
+        matches = [record for record in parts if record.get("path") == relative_path]
+        if len(matches) != 1:
+            return False
+        part_record = matches[0]
     except (
         OSError,
         UnicodeDecodeError,
-        json.JSONDecodeError,
+        ValueError,
+        RecursionError,
         KeyError,
-        StopIteration,
         TypeError,
     ):
         return False
     return bool(
-        part_record.get("row_count") == len(rows)
+        _positive_int(part_record.get("row_count")) == len(rows)
         and part_record.get("sha256") == hashlib.sha256(path.read_bytes()).hexdigest()
     )
 
@@ -248,7 +260,7 @@ def _valid_neotoma_manifest(path: Path, payload: Mapping[str, object]) -> bool:
                 isinstance(record, dict)
                 and _positive_int(record.get("row_count")) is not None
                 and isinstance(record.get("parts"), list)
-                and len(record["parts"]) == record.get("part_count")
+                and len(record["parts"]) == _positive_int(record.get("part_count"))
                 for record in surfaces.values()
             )
         )

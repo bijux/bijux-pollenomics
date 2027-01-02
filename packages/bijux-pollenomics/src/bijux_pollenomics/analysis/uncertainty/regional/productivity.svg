@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 150" role="img" aria-labelledby="title desc">
+<title id="title">Synthetic cereal cover under joint productivity constraints</title>
+<desc id="desc">The correlated diagonal gives one half; the independent box gives one third to two thirds. These are conditional ranges and not confidence intervals.</desc>
+<rect width="520" height="150" fill="white"/>
+<text x="12" y="22">Synthetic cereal-cover bounds (fraction)</text>
+<line x1="120" y1="115" x2="420" y2="115" stroke="black"/>
+<text x="116" y="137">0</text><text x="265" y="137">1/2</text><text x="414" y="137">1</text>
+<text x="10" y="58">correlated</text><circle cx="270" cy="53" r="5" fill="#21618c"/>
+<text x="10" y="93">independent box</text><line x1="220" y1="88" x2="320" y2="88" stroke="#b9770e" stroke-width="5"/>
+</svg>

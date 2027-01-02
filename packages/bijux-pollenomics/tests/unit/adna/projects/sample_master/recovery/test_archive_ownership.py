@@ -122,6 +122,18 @@ def test_public_horse_builder_refuses_conflicting_archive_owners(
         _archive(tmp_path, project, header + rows)
         with pytest.raises(ValueError, match="SAMEA1.*SAMEA2"):
             build_project_sample_master_rows(tmp_path, project)
+    unowned = f"{project}\t\tftp://example.org/Alpha_E2.fastq.gz\n"
+    for rows in (first + unowned, unowned + first):
+        _archive(tmp_path, project, header + rows)
+        with pytest.raises(ValueError, match="unresolved sample ownership.*alpha"):
+            build_project_sample_master_rows(tmp_path, project)
+    _archive(tmp_path, project, header + unowned)
+    [without_archive_accession] = build_project_sample_master_rows(tmp_path, project)
+    assert not without_archive_accession.archive_native_sample_id
+    unrelated = f"{project}\t\tftp://example.org/Beta_E1.fastq.gz\n"
+    _archive(tmp_path, project, header + first + unrelated)
+    [resolved] = build_project_sample_master_rows(tmp_path, project)
+    assert resolved.archive_native_sample_id == "SAMEA1"
 
 
 def test_ncbi_fallback_remains_experiment_only_and_unverified(tmp_path: Path) -> None:

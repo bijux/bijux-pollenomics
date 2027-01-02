@@ -290,6 +290,7 @@ def _build_archive_sample_accession_lookup(
     except ValueError:
         return {}
     owners: dict[str, set[str]] = {}
+    unowned: set[str] = set()
     for row in rows[1:]:
         fields = row.split("\t")
         if len(fields) <= max(sample_index, submitted_index):
@@ -302,11 +303,19 @@ def _build_archive_sample_accession_lookup(
             sample_label = re.sub(r"\.fastq\.gz$", "", basename, flags=re.IGNORECASE)
             sample_label = re.sub(r"_(?:E\d+|i\d+).*?$", "", sample_label)
             normalized = _normalize_sample_label(sample_label)
-            if normalized and sample_accession:
-                owners.setdefault(normalized, set()).add(sample_accession)
+            if normalized:
+                if sample_accession:
+                    owners.setdefault(normalized, set()).add(sample_accession)
+                else:
+                    unowned.add(normalized)
     conflicts = {
         label: sorted(values) for label, values in owners.items() if len(values) > 1
     }
     if conflicts:
         raise ValueError(f"archive filename ownership is ambiguous: {conflicts}")
+    uncertain = sorted(unowned.intersection(owners))
+    if uncertain:
+        raise ValueError(
+            f"archive filename has unresolved sample ownership: {uncertain}"
+        )
     return {label: next(iter(values)) for label, values in owners.items()}

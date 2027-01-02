@@ -2,7 +2,10 @@
 
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 from typing import Any, cast
 
 import pytest
@@ -10,6 +13,46 @@ import pytest
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.workflow import (
     validate_protocol,
 )
+
+
+def test_source_json_and_receipt_use_utf8_under_ascii_locale(tmp_path: Path) -> None:
+    source = tmp_path / "Böke.json"
+    output = tmp_path / "result.json"
+    original = '{"site":"Böke","taxon":"Ängsmark"}\n'.encode()
+    source.write_bytes(original)
+    repository = Path(__file__).resolve().parents[6]
+    env = {
+        **os.environ,
+        "LC_ALL": "C",
+        "PYTHONUTF8": "0",
+        "PYTHONCOERCECLOCALE": "0",
+        "PYTHONPATH": os.pathsep.join(
+            str(repository / path)
+            for path in (
+                "packages/bijux-pollenomics/src",
+                "packages/bijux-pollenomics-dev/src",
+            )
+        ),
+    }
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; from pathlib import Path; "
+            "from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.workflow import _json, _write; "
+            "value=_json(Path(sys.argv[1])); "
+            "assert value['taxon']=='\\u00c4ngsmark'; _write(Path(sys.argv[2]), value)",
+            str(source),
+            str(output),
+        ],
+        env=env,
+        check=True,
+    )
+    assert source.read_bytes() == original
+    assert json.loads(output.read_text(encoding="utf-8")) == {
+        "site": "Böke",
+        "taxon": "Ängsmark",
+    }
 
 
 @pytest.fixture

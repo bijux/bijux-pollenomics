@@ -436,6 +436,62 @@ def test_saved_count_boundary_rejects_inexact_declarations(
         build_repository_source_counts(tmp_path)
 
 
+@pytest.mark.parametrize(
+    "relative,member,document",
+    [
+        (
+            "landclim/normalized/landclim_summary.json",
+            "site_count",
+            '{"site_count":0,"site_count":2}',
+        ),
+        (
+            "raa/normalized/sweden_archaeology_layer.json",
+            "all_published_sites",
+            '{"counts":{"all_published_sites":0,"all_published_sites":2}}',
+        ),
+        (
+            "svar/normalized/svar_summary.json",
+            "lake_count",
+            '{"lake_count":0,"lake_count":2}',
+        ),
+    ],
+)
+def test_snapshot_refuses_ambiguous_source_count_members(
+    tmp_path: Path, relative: str, member: str, document: str
+) -> None:
+    source = tmp_path / relative
+    source.parent.mkdir(parents=True)
+    source.write_text(document, encoding="utf-8")
+    original = source.read_bytes()
+    with pytest.raises(ValueError, match=f"duplicate source count member: {member}"):
+        build_repository_source_counts(tmp_path)
+    assert source.read_bytes() == original
+
+
+def test_snapshot_preserves_explicit_zero_and_missing_count_documents(
+    tmp_path: Path,
+) -> None:
+    paths = (
+        ("landclim/normalized/landclim_summary.json", '{"site_count":0}'),
+        (
+            "raa/normalized/sweden_archaeology_layer.json",
+            '{"counts":{"all_published_sites":0}}',
+        ),
+        ("svar/normalized/svar_summary.json", '{"lake_count":0}'),
+    )
+    assert build_repository_source_counts(tmp_path)["svar_lake_count"] == 0
+    for relative, document in paths:
+        source = tmp_path / relative
+        source.parent.mkdir(parents=True)
+        source.write_text(document, encoding="utf-8")
+    counts = build_repository_source_counts(tmp_path)
+    assert (
+        counts["landclim_site_count"],
+        counts["raa_total_site_count"],
+        counts["svar_lake_count"],
+    ) == (0, 0, 0)
+
+
 def test_snapshot_distinguishes_release_members_and_unavailable_features(
     tmp_path: Path,
 ) -> None:

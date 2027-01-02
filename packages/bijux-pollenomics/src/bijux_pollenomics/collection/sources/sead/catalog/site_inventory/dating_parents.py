@@ -52,6 +52,17 @@ def dating_parent_evidence(
     }
 
 
+def dating_endpoint_uncertainty(row: Mapping[str, object]) -> dict[str, bool | None]:
+    """Retain native endpoint flags without interpreting a missing flag as false."""
+    result: dict[str, bool | None] = {}
+    for key in ("low_is_uncertain", "high_is_uncertain"):
+        value = row.get(key)
+        if value is not None and type(value) is not bool:
+            raise ValueError("SEAD endpoint uncertainty must be true, false or null")
+        result[key] = value
+    return result
+
+
 def dating_parent_interval_refusal(row: Mapping[str, object]) -> str | None:
     """Keep unsuccessful suggestions and unresolved cross-year values contextual."""
     parent = row.get("dating_parent")

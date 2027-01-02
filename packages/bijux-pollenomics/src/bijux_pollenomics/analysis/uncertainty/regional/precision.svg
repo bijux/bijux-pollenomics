@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 200" role="img" aria-labelledby="title desc">
+<title id="title">Synthetic change lower bound versus uncertainty radius</title>
+<desc id="desc">The lower bound declines from one half at radius zero, to one quarter at one half, to slightly below zero at 0.71, and to minus one half at one. Straight segments interpolate the displayed controls.</desc>
+<rect width="520" height="200" fill="white"/>
+<text x="15" y="20">Synthetic national-change lower margin</text>
+<line x1="70" y1="35" x2="70" y2="165" stroke="black"/><line x1="70" y1="100" x2="420" y2="100" stroke="#888"/>
+<polyline fill="none" stroke="#21618c" stroke-width="3" points="70,35 245,67.5 315,98.7 318.5,100.53 420,165"/>
+<text x="16" y="40">+1/2</text><text x="42" y="104">0</text><text x="18" y="169">−1/2</text>
+<text x="67" y="185">0</text><text x="238" y="185">1/2</text><text x="415" y="185">1</text><text x="200" y="198">relative radius</text>
+</svg>

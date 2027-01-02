@@ -20,7 +20,11 @@ from .chronology_records import (
     _dendro_date_interval,
     _geochronology_interval,
 )
-from .dating_parents import dating_parent_evidence, dating_parent_interval_refusal
+from .dating_parents import (
+    dating_endpoint_uncertainty,
+    dating_parent_evidence,
+    dating_parent_interval_refusal,
+)
 from .source_data.lookups import SeadLookupIndex, lookup_optional_reference
 from .source_data.relations import SeadRelationIndex
 from .source_data.source_tables import SeadInventorySourceRows
@@ -327,6 +331,9 @@ def project_site_chronology(
             )
             if "dating_parent" in checked_range:
                 projected["dating_parent"] = checked_range["dating_parent"]
+                projected["source_endpoint_uncertainty"] = dating_endpoint_uncertainty(
+                    dating_range
+                )
             if source_limits and uncertainty_id is not None:
                 projected["uncertainty_reference_status"] = checked_range[
                     "uncertainty_reference_status"

@@ -2,6 +2,29 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2919](https://github.com/bijux/bijux-pollenomics/pull/2919) — Qualify joint scientific observation and source support
+
+- [#2803](https://github.com/bijux/bijux-pollenomics/issues/2803) Bound settlement density under joint visibility, occupancy, size and preservation assumptions.
+- [#2762](https://github.com/bijux/bijux-pollenomics/issues/2762) Construct a simultaneous finite excursion region and distinguish positive area from national net change.
+- [#2775](https://github.com/bijux/bijux-pollenomics/issues/2775) Bound sustained-presence intervals over complete dated histories and detection constraints.
+- [#2678](https://github.com/bijux/bijux-pollenomics/issues/2678) Retain paired pollen-source mixtures and their chronological roles.
+- [#2751](https://github.com/bijux/bijux-pollenomics/issues/2751) Examine settlement–pollen association and shared-chronology sequence witnesses.
+- [#2663](https://github.com/bijux/bijux-pollenomics/issues/2663) Bound paired local and regional enrichment under shared calibration.
+- [#2664](https://github.com/bijux/bijux-pollenomics/issues/2664) Certify cover and temporal-drift bounds under correlated productivity.
+- [#2574](https://github.com/bijux/bijux-pollenomics/issues/2574) Compare checkpoint reuse with clean results and verify numerical cache invalidation.
+- [#2665](https://github.com/bijux/bijux-pollenomics/issues/2665) Bound sign robustness under explicit calibration, observation and transport perturbations.
+- [#2667](https://github.com/bijux/bijux-pollenomics/issues/2667) Bound genetic replacement detection under finite ascertainment, drift and related sampling.
+- [#2341](https://github.com/bijux/bijux-pollenomics/issues/2341) Use UTF-8 for Bokesjön pilot JSON and receipts; other replay paths and source-qualified replay remain.
+- [#1870](https://github.com/bijux/bijux-pollenomics/issues/1870) Validate Neotoma part ownership, manifest counts and unambiguous JSON; complete source-stage reconciliation remains.
+- [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Reject duplicate nested members in source-count snapshots; historical population reconciliation remains.
+- [#1633](https://github.com/bijux/bijux-pollenomics/issues/1633) Preserve source endpoint uncertainty in the qualified SEAD parent projection; deployed and broader chronology readers remain.
+- [#1872](https://github.com/bijux/bijux-pollenomics/issues/1872) Reject ambiguous or inconsistent saved supplement inventories; capture epochs and rights remain unresolved.
+- [#2178](https://github.com/bijux/bijux-pollenomics/issues/2178) Certify finite weighted receiver coverage and compare greedy selection with the exact optimum; Swedish geometry remains unqualified.
+- [#2134](https://github.com/bijux/bijux-pollenomics/issues/2134) Condition complete chronology draws jointly and retain excluded mass; the source-qualified joint posterior remains unavailable.
+- [#2136](https://github.com/bijux/bijux-pollenomics/issues/2136) Demonstrate that distinct missingness mechanisms can induce the same observed law; the actual Swedish selection mechanism remains unqualified.
+- [#2119](https://github.com/bijux/bijux-pollenomics/issues/2119) Preserve unavailable and unmeasured states in a finite reporting model; source-specific protocol evidence remains.
+- [#1496](https://github.com/bijux/bijux-pollenomics/issues/1496) Refuse accession attribution where a normalized archive filename also has an ownerless row; full cross-project ownership remains unresolved.
+
 ### [#2918](https://github.com/bijux/bijux-pollenomics/pull/2918) — Certify chronology, sampling and evidence support
 
 - [#2621](https://github.com/bijux/bijux-pollenomics/issues/2621) Retain multimodal chronology and check marked observation-intensity weighting.

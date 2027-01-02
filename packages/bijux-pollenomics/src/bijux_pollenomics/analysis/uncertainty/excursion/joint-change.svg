@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="195" viewBox="0 0 650 195" role="img" aria-labelledby="title desc">
+<title id="title">Synthetic gain field on two unequal cells</title>
+<desc id="desc">Cell zero covers one tenth of the area and has positive change one. Cell one covers nine tenths and has negative change one eighteenth. The map is not geographic.</desc>
+<rect width="650" height="195" fill="white"/>
+<text x="20" y="28" font-family="sans-serif" font-size="18">Synthetic gain state; not a geographic map</text>
+<rect x="30" y="52" width="56" height="70" fill="#39845d"/>
+<rect x="86" y="52" width="504" height="70" fill="#bd7764"/>
+<text x="30" y="145" font-family="sans-serif" font-size="14">cell 0: area 1/10, Δ = 1</text>
+<text x="280" y="145" font-family="sans-serif" font-size="14">cell 1: area 9/10, Δ = −1/18</text>
+<text x="30" y="175" font-family="sans-serif" font-size="14">Q = 1/20 area; A₊ = 1/10 area</text>
+</svg>

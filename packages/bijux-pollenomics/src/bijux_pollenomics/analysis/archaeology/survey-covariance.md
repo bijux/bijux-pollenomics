@@ -15,3 +15,28 @@ In the first row `Cov(S₁,A₂)=0`, yet observed covariance is `1/8−(1/4)²=1
 If independently measured survey data supply positive `dˢᵢ(U)`, `dᵃⱼ(U)` and `dˢᵃᵢⱼ(U)` in every stratum, and the conditional factorization is justified, the three true moments within each stratum equal their recorded counterparts divided by the corresponding detection moments. Weighting over the known stratum distribution identifies this finite covariance. Zero pair-detection probability leaves that cross moment unsupported, and knowledge of marginal detection alone does not identify correlated joint detection. A randomized survey or independent effort measurements can support these quantities only under their own verified sampling model.
 
 Actual Swedish RAÄ phase identity, archaeological survey intensity, preservation, chronology, spatial support and reuse rights remain unqualified. These finite indicators do not imply continuously occupied sites, population size, causal agricultural effects or a historical clustered process. Coordinate #2749, #2751 and #2803.
+
+## Shared chronology and sequence
+
+For an exact finite example on forward calendar time, a common climatic event
+occurs at 9, a settlement appears at 10 and a pollen transition at 11. The
+observed date of each proxy is its event time plus one shared calibration
+shift of 1, so both observations lie within [11,12]. The two proxy outcomes
+are separate responses to the common forcing, with no settlement-to-pollen
+causal arrow in this declared model. This is a feasible noncausal history for
+the settlement-before-pollen sequence. A second retained history reverses the
+proxy order and is also compatible with the same overlapping date supports;
+the observations therefore do not force that order. A third candidate with
+shared shift 4 lies outside the supports. The executable finite roster retains
+one calibration identity and one shared shift per complete history; separate
+shifts for the two proxies cannot be combined into a claimed joint witness.
+A simultaneous event does not satisfy the strictly earlier settlement claim.
+The checker returns all compatible histories and those satisfying the strict
+order, and returns empty sets for a model–evidence conflict. Times use
+one abstract year scale and exact rational arithmetic.
+
+This is a synthetic sequence, not a qualified Swedish chronology. The
+independent archaeology needed for a quantitative land-cover change bound has
+not been established here, so no minimum change or exclusion of zero is
+asserted. Survey detection, spatial support, pollen response, source rights and
+actual calibrated date uncertainties remain separate prerequisites.

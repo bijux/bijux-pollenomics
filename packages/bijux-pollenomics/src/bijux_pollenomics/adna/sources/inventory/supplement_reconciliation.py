@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from hashlib import sha256
 import json
+import math
 from pathlib import Path
 from typing import cast
 
@@ -18,6 +19,37 @@ _INPUTS = (
     "supplement_registry.json",
     "source_artifact_index.json",
 )
+
+
+def _decode_inventory(raw: bytes, name: str) -> dict[str, object]:
+    def unique_members(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"Duplicate saved inventory member in {name}: {key}")
+            result[key] = value
+        return result
+
+    def finite_float(text: str) -> float:
+        value = float(text)
+        if not math.isfinite(value):
+            raise ValueError(f"Nonfinite saved inventory value in {name}")
+        return value
+
+    def invalid_constant(_text: str) -> None:
+        raise ValueError(f"Nonfinite saved inventory value in {name}")
+
+    payload = json.loads(
+        raw,
+        object_pairs_hook=unique_members,
+        parse_float=finite_float,
+        parse_constant=invalid_constant,
+    )
+    if not isinstance(payload, dict) or not isinstance(
+        payload.get("schema_version"), str
+    ):
+        raise ValueError(f"Invalid saved inventory: {name}")
+    return payload
 
 
 def _unique(
@@ -53,13 +85,15 @@ def reconcile_saved_supplement_inventory(data_root: Path) -> dict[str, object]:
     inputs = {}
     for name in _INPUTS:
         raw = (source_root / name).read_bytes()
-        payload = json.loads(raw)
-        if not isinstance(payload, dict) or not isinstance(
-            payload.get("schema_version"), str
+        payload = _decode_inventory(raw, name)
+        inventory_rows = require_record_rows(payload, "rows")
+        if "row_count" in payload and (
+            type(payload["row_count"]) is not int
+            or payload["row_count"] != len(inventory_rows)
         ):
-            raise ValueError(f"Invalid saved inventory: {name}")
+            raise ValueError(f"Saved inventory row count differs: {name}")
         inputs[name] = (
-            require_record_rows(payload, "rows"),
+            inventory_rows,
             {
                 "sha256": sha256(raw).hexdigest(),
                 "schema_version": payload["schema_version"],
