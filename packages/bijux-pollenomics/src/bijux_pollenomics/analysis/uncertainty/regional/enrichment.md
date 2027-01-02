@@ -9,8 +9,10 @@ LOVE/REVEALS transfer, physical terrestrial source areas, temporal alignment,
 taxon concept and joint uncertainty have not been qualified here.
 
 For a concrete common-calibration observation model, take the synthetic
-binary response `F(c;t)=c/(c+t)` with one positive shared baseline t, cereal
-cover c, and its complementary observation `1−F`. Require local and regional
+binary response `F(c;t)=c/(c+t)` with cereal cover c and its complementary
+observation `1−F`. The cereal response coefficient is fixed at 1; the same
+positive t is the other-taxon productivity multiplied by a fixed background
+source contribution for both local and regional observations. Require local and regional
 observations `2/3` and `1/2` simultaneously. These imply `local=2t` and
 `regional=t`. The declared admissible baseline family is exactly
 `t∈{1/10,2/5}`, yielding the two joint feasible states below. The checked
