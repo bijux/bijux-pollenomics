@@ -32,7 +32,7 @@ class RotationFrame:
         if (
             not 1 <= n <= 6
             or any(type(y) is not int for y in self.years)
-            or any(b != a + 1 for a, b in zip(self.years, self.years[1:]))
+            or any(b != a + 1 for a, b in zip(self.years, self.years[1:], strict=False))
             or len(self.allowed) != n
             or any(
                 not a or len(a) != len(set(a)) or set(a) - set(MODES)

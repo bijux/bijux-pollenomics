@@ -77,11 +77,11 @@ def summarize(model: HiddenModel, horizon: int) -> HiddenSummary:
     transitions = [[Fraction(0)] * n for _ in range(n)]
     for path in product(range(n), repeat=horizon):
         probability = model.initial[path[0]]
-        for left, right in zip(path, path[1:]):
+        for left, right in zip(path, path[1:], strict=False):
             probability *= model.transition[left][right]
         for state in path:
             occupancy[state] += probability
-        for left, right in zip(path, path[1:]):
+        for left, right in zip(path, path[1:], strict=False):
             transitions[left][right] += probability
         mass = [Fraction(1)]
         for state in path:

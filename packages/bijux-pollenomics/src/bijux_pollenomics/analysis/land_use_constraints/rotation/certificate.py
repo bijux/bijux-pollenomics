@@ -1,8 +1,8 @@
 """Encode and independently verify finite hybrid history certificates."""
 
 import json
-import sys
 from pathlib import Path
+import sys
 
 from .checker import check
 from .hybrid import History, RotationFrame

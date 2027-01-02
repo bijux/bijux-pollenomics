@@ -1,7 +1,7 @@
 """Reproduce synthetic finite aggregate and hybrid rotation controls."""
 
-import json
 from fractions import Fraction as F
+import json
 
 from .certificate import encode, verify
 from .checker import check

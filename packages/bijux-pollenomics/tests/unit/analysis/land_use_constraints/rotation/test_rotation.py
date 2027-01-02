@@ -6,11 +6,11 @@ import json
 
 import pytest
 
-from bijux_pollenomics.analysis.land_use_constraints.rotation.checker import check
 from bijux_pollenomics.analysis.land_use_constraints.rotation.certificate import (
     encode,
     verify,
 )
+from bijux_pollenomics.analysis.land_use_constraints.rotation.checker import check
 from bijux_pollenomics.analysis.land_use_constraints.rotation.control import report
 from bijux_pollenomics.analysis.land_use_constraints.rotation.hidden import (
     HiddenModel,

@@ -16,7 +16,10 @@ def check(frame: RotationFrame, claimed: tuple[History, ...]) -> None:
     for modes in product(*frame.allowed):
         if not frame.minimum <= modes.count("C") <= frame.maximum:
             continue
-        if any(left == "A" and right != "A" for left, right in zip(modes, modes[1:])):
+        if any(
+            left == "A" and right != "A"
+            for left, right in zip(modes, modes[1:], strict=False)
+        ):
             continue
         for climate in product((0, 1), repeat=len(frame.years)):
             level = 2
