@@ -264,3 +264,12 @@ def test_composition_admission_lineage_reconstructs_the_exact_predecessor() -> N
         assert damaged != current
         assert source.pollen_deviance_profile_basis(damaged) is None
     assert source.pollen_deviance_profile_basis(current + b"\n") is None
+    marker = b"class CompositionAdmission:"
+    assert current.count(marker) == 1
+    assert (
+        source.pollen_deviance_profile_basis(
+            current.replace(marker, b"class CompositionAdmissionAltered:", 1)
+        )
+        is None
+    )
+    assert source.pollen_deviance_profile_basis(current.replace(marker, b"", 1)) is None
