@@ -18,6 +18,11 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/FiniteDesignControlsAudit.lean",
+        "Pollenomics.FiniteDesignControls.two_cell_unbiased",
+        "finite-design-controls-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/DirichletMultinomialControlsAudit.lean",
         "Pollenomics.DirichletMultinomialControls.symmetric_variance",
         "dirichlet-multinomial-controls-axioms.txt",
