@@ -165,8 +165,10 @@ def validate_site_binding(
                 or type(source_start) is not int
                 or type(source_end) is not int
                 or not 0 <= source_start <= source_end
-                or source_semantics.get("time_start_bp") != source_start
-                or source_semantics.get("time_end_bp") != source_end
+                or _canonical(source_semantics.get("time_start_bp"))
+                != _canonical(source_start)
+                or _canonical(source_semantics.get("time_end_bp"))
+                != _canonical(source_end)
                 or any(
                     feature.get(key) is not None
                     for key in (

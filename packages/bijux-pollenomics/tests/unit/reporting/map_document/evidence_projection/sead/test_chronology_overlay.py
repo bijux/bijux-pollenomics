@@ -243,6 +243,35 @@ def test_site_binding_explicitly_accepts_only_contextual_bound_withholding(
             validate_site_binding(
                 tmp_path, pin, rows, candidate, allow_contextual_withholding=True
             )
+    bad = deepcopy(source)
+    properties = bad["features"][0]["properties"]
+    properties["time_start_bp"] = 1
+    properties["time_end_bp"] = 2
+    properties["temporal_semantics"]["time_start_bp"] = True
+    properties["temporal_semantics"]["time_end_bp"] = 2
+    bad_bytes = json.dumps(bad).encode()
+    (normalized / "nordic_environmental_sites.geojson").write_bytes(bad_bytes)
+    bad_lineage = {
+        "normalized_surface_sha256": {
+            "normalized/nordic_environmental_sites.geojson": hashlib.sha256(
+                bad_bytes
+            ).hexdigest()
+        }
+    }
+    bad_lineage_bytes = json.dumps(bad_lineage).encode()
+    (normalized / "source_lineage.json").write_bytes(bad_lineage_bytes)
+    bad_layer = build_external_point_layer(
+        bad, source_path=Path("nordic_environmental_sites.geojson")
+    )
+    with pytest.raises(ValueError, match="withholding"):
+        validate_site_binding(
+            tmp_path,
+            hashlib.sha256(bad_lineage_bytes).hexdigest(),
+            {"1": properties},
+            [bad_layer],
+            allow_contextual_withholding=True,
+        )
+    (normalized / "source_lineage.json").write_bytes(lineage_bytes)
     source["features"][0]["properties"]["temporal_semantics"]["time_end_bp"] = 5251
     tampered = json.dumps(source).encode()
     (normalized / "nordic_environmental_sites.geojson").write_bytes(tampered)
