@@ -108,7 +108,7 @@ def _workbook_binding(
 
 
 def _json(path: Path) -> Any:
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _csv(path: Path, encoding: str = "utf-8") -> list[dict[str, str]]:
@@ -117,7 +117,10 @@ def _csv(path: Path, encoding: str = "utf-8") -> list[dict[str, str]]:
 
 
 def _write(path: Path, value: Any) -> None:
-    path.write_text(json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    path.write_text(
+        json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
 
 
 def run(

@@ -181,7 +181,7 @@ def compute(
         )
         if (path / factor_path).read_bytes() != factor_bytes:
             raise ValueError("PPE sensitivity deposition factors differ")
-        actual_request = json.loads((path / "request.json").read_text())
+        actual_request = json.loads((path / "request.json").read_text(encoding="utf-8"))
         if (
             [row["taxon"] for row in actual_request["parameters"]]
             != list(ancient_three_taxon.TAXA)
