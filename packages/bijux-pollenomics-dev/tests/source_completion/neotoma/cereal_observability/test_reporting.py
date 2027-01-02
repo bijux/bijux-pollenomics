@@ -77,6 +77,13 @@ def test_unmeasured_protocol_does_not_erase_an_explicit_source_cell() -> None:
     )
     state = reporting_state(present=True, value=2, convention=excluded)
     assert state["status"] == "ambiguous" and state["reported_value"] == "2"
+    for value in (None, "not-a-number"):
+        malformed = reporting_state(present=True, value=value, convention=excluded)
+        assert malformed["status"] == "ambiguous"
+        assert (
+            malformed["reason"] == "reported_cell_conflicts_with_unmeasured_convention"
+        )
+        assert malformed["reported_value"] is None
     assert (
         reporting_state(present=True, value=2, panel_present=False)["status"]
         == "ambiguous"
