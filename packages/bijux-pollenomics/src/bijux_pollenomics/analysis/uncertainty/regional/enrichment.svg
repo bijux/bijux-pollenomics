@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 150" role="img" aria-labelledby="title desc">
+<title id="title">Synthetic local and regional cover scenarios</title>
+<desc id="desc">Low calibration local 0.2 regional 0.1; high calibration local 0.8 regional 0.4. Both paired ratios equal two.</desc>
+<rect width="480" height="150" fill="white"/>
+<text x="10" y="22">Synthetic paired cereal cover (fraction)</text>
+<text x="10" y="58">low</text><rect x="70" y="42" width="60" height="14" fill="#21618c"/><rect x="70" y="60" width="30" height="14" fill="#b9770e"/>
+<text x="10" y="108">high</text><rect x="70" y="92" width="240" height="14" fill="#21618c"/><rect x="70" y="110" width="120" height="14" fill="#b9770e"/>
+<text x="330" y="58">local</text><text x="330" y="78">regional</text><text x="330" y="108">scale: 300 px = 1</text>
+</svg>
